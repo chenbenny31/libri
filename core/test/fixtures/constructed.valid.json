@@ -1,0 +1,602 @@
+{
+ "schema_version": "libri-b-candidate-0.11-local",
+ "rule_version": "hand-authored/1",
+ "artifact_type": "hand_authored_core_fixture_not_extractor_output",
+ "note": "Written by hand for core tests in the extractor's v0.11 shape, with only the fields the core requires. Not produced by the extractor and not evidence about its behaviour.",
+ "records": [
+  {
+   "id": "c-unicode-code-identifier",
+   "input": {
+    "id": "c-unicode-code-identifier",
+    "text": "The café worker opens `队列🙂`."
+   },
+   "target_span": [
+    0,
+    28
+   ],
+   "runtime_status": "ok",
+   "candidate": {
+    "status": "pattern_covered",
+    "reasons": [],
+    "evidence": {
+     "text": "The café worker opens `队列🙂`.",
+     "spans": [
+      [
+       0,
+       28
+      ]
+     ],
+     "word_ids": []
+    },
+    "candidate_structure": {
+     "kind": "frame",
+     "frame": "f1"
+    },
+    "frames": [
+     {
+      "id": "f1",
+      "kind": "event",
+      "predicate": {
+       "text": "opens",
+       "spans": [
+        [
+         16,
+         21
+        ]
+       ],
+       "word_ids": [],
+       "lemma": "open"
+      },
+      "roles": [
+       {
+        "role": "subject",
+        "phrase": {
+         "text": "The café worker",
+         "spans": [
+          [
+           0,
+           15
+          ]
+         ],
+         "word_ids": []
+        },
+        "mention_type": "nominal",
+        "reference_status": "source_mention_only"
+       },
+       {
+        "role": "object",
+        "phrase": {
+         "text": "队列🙂",
+         "spans": [
+          [
+           23,
+           26
+          ]
+         ],
+         "word_ids": []
+        },
+        "mention_type": "nominal",
+        "reference_status": "source_mention_only"
+       }
+      ],
+      "qualifier_ids": [],
+      "subject_status": "explicit",
+      "is_independent_assertion": false
+     }
+    ],
+    "qualifiers": []
+   }
+  },
+  {
+   "id": "c-must-not",
+   "input": {
+    "id": "c-must-not",
+    "text": "The worker must not release memory."
+   },
+   "target_span": [
+    0,
+    35
+   ],
+   "runtime_status": "ok",
+   "candidate": {
+    "status": "pattern_covered",
+    "reasons": [],
+    "evidence": {
+     "text": "The worker must not release memory.",
+     "spans": [
+      [
+       0,
+       35
+      ]
+     ],
+     "word_ids": []
+    },
+    "candidate_structure": {
+     "kind": "modal",
+     "force": "necessity",
+     "child": {
+      "kind": "negation",
+      "child": {
+       "kind": "frame",
+       "frame": "f1"
+      }
+     }
+    },
+    "frames": [
+     {
+      "id": "f1",
+      "kind": "event",
+      "predicate": {
+       "text": "release",
+       "spans": [
+        [
+         20,
+         27
+        ]
+       ],
+       "word_ids": [],
+       "lemma": "release"
+      },
+      "roles": [
+       {
+        "role": "subject",
+        "phrase": {
+         "text": "The worker",
+         "spans": [
+          [
+           0,
+           10
+          ]
+         ],
+         "word_ids": []
+        },
+        "mention_type": "nominal",
+        "reference_status": "source_mention_only"
+       },
+       {
+        "role": "object",
+        "phrase": {
+         "text": "memory",
+         "spans": [
+          [
+           28,
+           34
+          ]
+         ],
+         "word_ids": []
+        },
+        "mention_type": "nominal",
+        "reference_status": "source_mention_only"
+       }
+      ],
+      "qualifier_ids": [
+       "q1",
+       "q2"
+      ],
+      "subject_status": "explicit",
+      "is_independent_assertion": false
+     }
+    ],
+    "qualifiers": [
+     {
+      "id": "q1",
+      "kind": "modal",
+      "cue": {
+       "text": "must",
+       "spans": [
+        [
+         11,
+         15
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "supported",
+      "modal_force": "necessity",
+      "negation_scope": "modal_over_negation"
+     },
+     {
+      "id": "q2",
+      "kind": "negation",
+      "cue": {
+       "text": "not",
+       "spans": [
+        [
+         16,
+         19
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "supported"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c-not-required",
+   "input": {
+    "id": "c-not-required",
+    "text": "The worker is not required to release memory."
+   },
+   "target_span": [
+    0,
+    45
+   ],
+   "runtime_status": "ok",
+   "candidate": {
+    "status": "pattern_covered",
+    "reasons": [],
+    "evidence": {
+     "text": "The worker is not required to release memory.",
+     "spans": [
+      [
+       0,
+       45
+      ]
+     ],
+     "word_ids": []
+    },
+    "candidate_structure": {
+     "kind": "negation",
+     "child": {
+      "kind": "modal",
+      "force": "necessity",
+      "child": {
+       "kind": "frame",
+       "frame": "f1"
+      }
+     }
+    },
+    "frames": [
+     {
+      "id": "f1",
+      "kind": "event",
+      "predicate": {
+       "text": "release",
+       "spans": [
+        [
+         30,
+         37
+        ]
+       ],
+       "word_ids": [],
+       "lemma": "release"
+      },
+      "roles": [
+       {
+        "role": "subject",
+        "phrase": {
+         "text": "The worker",
+         "spans": [
+          [
+           0,
+           10
+          ]
+         ],
+         "word_ids": []
+        },
+        "mention_type": "nominal",
+        "reference_status": "source_mention_only"
+       },
+       {
+        "role": "object",
+        "phrase": {
+         "text": "memory",
+         "spans": [
+          [
+           38,
+           44
+          ]
+         ],
+         "word_ids": []
+        },
+        "mention_type": "nominal",
+        "reference_status": "source_mention_only"
+       }
+      ],
+      "qualifier_ids": [
+       "q1",
+       "q2"
+      ],
+      "subject_status": "explicit",
+      "is_independent_assertion": false
+     }
+    ],
+    "qualifiers": [
+     {
+      "id": "q1",
+      "kind": "negation",
+      "cue": {
+       "text": "not",
+       "spans": [
+        [
+         14,
+         17
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "supported"
+     },
+     {
+      "id": "q2",
+      "kind": "modal",
+      "cue": {
+       "text": "required",
+       "spans": [
+        [
+         18,
+         26
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "supported",
+      "modal_force": "necessity",
+      "negation_scope": "negation_over_modal"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c-may-not",
+   "input": {
+    "id": "c-may-not",
+    "text": "The worker may not stop."
+   },
+   "target_span": [
+    0,
+    24
+   ],
+   "runtime_status": "ok",
+   "candidate": {
+    "status": "ambiguous",
+    "reasons": [],
+    "evidence": {
+     "text": "The worker may not stop.",
+     "spans": [
+      [
+       0,
+       24
+      ]
+     ],
+     "word_ids": []
+    },
+    "candidate_structure": null,
+    "frames": [
+     {
+      "id": "f1",
+      "kind": "event",
+      "predicate": {
+       "text": "stop",
+       "spans": [
+        [
+         19,
+         23
+        ]
+       ],
+       "word_ids": [],
+       "lemma": "stop"
+      },
+      "roles": [
+       {
+        "role": "subject",
+        "phrase": {
+         "text": "The worker",
+         "spans": [
+          [
+           0,
+           10
+          ]
+         ],
+         "word_ids": []
+        },
+        "mention_type": "nominal",
+        "reference_status": "source_mention_only"
+       }
+      ],
+      "qualifier_ids": [
+       "q1",
+       "q2"
+      ],
+      "subject_status": "explicit",
+      "is_independent_assertion": false
+     }
+    ],
+    "qualifiers": [
+     {
+      "id": "q1",
+      "kind": "modal",
+      "cue": {
+       "text": "may",
+       "spans": [
+        [
+         11,
+         14
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "supported",
+      "modal_force": "possibility"
+     },
+     {
+      "id": "q2",
+      "kind": "negation",
+      "cue": {
+       "text": "not",
+       "spans": [
+        [
+         15,
+         18
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "supported"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c-if-can",
+   "input": {
+    "id": "c-if-can",
+    "text": "If the worker stops, the scheduler can release memory."
+   },
+   "target_span": [
+    0,
+    54
+   ],
+   "runtime_status": "ok",
+   "candidate": {
+    "status": "partial",
+    "reasons": [],
+    "evidence": {
+     "text": "If the worker stops, the scheduler can release memory.",
+     "spans": [
+      [
+       0,
+       54
+      ]
+     ],
+     "word_ids": []
+    },
+    "candidate_structure": null,
+    "frames": [
+     {
+      "id": "f1",
+      "kind": "event",
+      "predicate": {
+       "text": "release",
+       "spans": [
+        [
+         39,
+         46
+        ]
+       ],
+       "word_ids": [],
+       "lemma": "release"
+      },
+      "roles": [
+       {
+        "role": "subject",
+        "phrase": {
+         "text": "the scheduler",
+         "spans": [
+          [
+           21,
+           34
+          ]
+         ],
+         "word_ids": []
+        },
+        "mention_type": "nominal",
+        "reference_status": "source_mention_only"
+       },
+       {
+        "role": "object",
+        "phrase": {
+         "text": "memory",
+         "spans": [
+          [
+           47,
+           53
+          ]
+         ],
+         "word_ids": []
+        },
+        "mention_type": "nominal",
+        "reference_status": "source_mention_only"
+       }
+      ],
+      "qualifier_ids": [
+       "q1",
+       "q2"
+      ],
+      "subject_status": "explicit",
+      "is_independent_assertion": false
+     },
+     {
+      "id": "f2",
+      "kind": "event",
+      "predicate": {
+       "text": "stops",
+       "spans": [
+        [
+         14,
+         19
+        ]
+       ],
+       "word_ids": [],
+       "lemma": "stop"
+      },
+      "roles": [
+       {
+        "role": "subject",
+        "phrase": {
+         "text": "the worker",
+         "spans": [
+          [
+           3,
+           13
+          ]
+         ],
+         "word_ids": []
+        },
+        "mention_type": "nominal",
+        "reference_status": "source_mention_only"
+       }
+      ],
+      "qualifier_ids": [],
+      "subject_status": "explicit",
+      "is_independent_assertion": false
+     }
+    ],
+    "qualifiers": [
+     {
+      "id": "q1",
+      "kind": "modal",
+      "cue": {
+       "text": "can",
+       "spans": [
+        [
+         35,
+         38
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "supported",
+      "modal_force": "possibility"
+     },
+     {
+      "id": "q2",
+      "kind": "if",
+      "cue": {
+       "text": "If",
+       "spans": [
+        [
+         0,
+         2
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "supported",
+      "condition_frame": "f2"
+     }
+    ]
+   }
+  }
+ ]
+}

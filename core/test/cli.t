@@ -1,0 +1,527 @@
+Import the four real example records from the v0.11 extractor and save them.
+
+  $ EX=fixtures/b-v0.11/examples.candidates.plain.json
+  $ libri import $EX -o ex.snapshot
+  bundle 755fbfcbcbda schema=libri-b-candidate-0.11-local rule=libri-b-local-0.11
+    records: 4 (added 4, already present 0)
+    status: partial=1 pattern_covered=2 unsupported=1
+    frames: 4  qualifiers: 8 (unresolved 3)  with structure: 2
+    warnings: 0
+  saved ex.snapshot: 4 records from 1 bundle(s)
+
+The record whose restriction the extractor could not interpret. The clause
+limiting support to patch releases must stay attached to f1, marked
+unresolved, with its exact source range.
+
+  $ libri show $EX nr-docker-patch-only-11
+  record: nr-docker-patch-only-11
+  status: partial
+  runtime: ok
+  bundle: 755fbfcbcbda
+  reasons: nondeclarative_or_complex_punctuation; unmodeled_predicate_attachment:iobj:you; unmodeled_predicate_attachment:xcomp:keep; unmodeled_predicate_attachment:conj:support
+  source: https://docs.docker.com/engine/daemon/live-restore/ @ dc98e192e787 section "Live restore during upgrades"
+  sentence [0,183): "Live restore allows you to keep containers running across Docker daemon updates, but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades."
+  
+  (no scope structure proposed; each restriction is under what it restricts)
+  allow [f1]
+  |-- subject: "Live restore"
+  |-- unmodeled, unresolved: "you"
+  |-- unmodeled, unresolved: "to keep containers running across Docker daemon updates"
+  `-- unmodeled, unresolved: ", but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades"
+  note: 3 restrictions are unresolved: the words are attached, their meaning is not decided
+  
+  details:
+    structure: (none proposed)
+    frame f1 [event] allow "allows" [13,19) subject=explicit  (kept, not interpreted: clause_form, head_word_id, voice)
+      position: no structure proposed for this sentence; not an independent statement
+      subject: "Live restore" [0,12) nominal/source_mention_only
+    restriction q1 [unmodeled] -> f1 (unresolved; words only)
+      cue: "you" [20,23)
+    restriction q2 [unmodeled] -> f1 (unresolved; words only)
+      cue: "to keep containers running across Docker daemon updates" [24,79)
+    restriction q3 [unmodeled] -> f1 (unresolved; words only)
+      cue: ", but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades" [79,182)
+
+The view from the saved snapshot is the same as the view from the bundle.
+
+  $ libri show $EX nr-docker-patch-only-11 > before.txt
+  $ libri show ex.snapshot nr-docker-patch-only-11 > after.txt
+  $ diff before.txt after.txt
+
+A necessary condition: the policy taking effect requires a successful start.
+The direction is kept as the extractor stated it.
+
+  $ libri show ex.snapshot docker-restart-prerequisite-001
+  record: docker-restart-prerequisite-001
+  status: pattern_covered
+  runtime: ok
+  bundle: 755fbfcbcbda
+  reasons: (none)
+  source: https://docs.docker.com/engine/containers/start-containers-automatically/ @ dc98e192e787 section "Restart policy details"
+  sentence [0,73): "A restart policy only takes effect after a container starts successfully."
+  
+  conditional only_after: "only after"   (main_requires_condition; neither side is stated to occur)
+  |-- condition
+  |   `-- start [f2]
+  |       |-- subject: "container"
+  |       `-- manner: "successfully"
+  `-- consequent
+      `-- take effect [f1]
+          `-- subject: "restart policy"
+  
+  details:
+    structure:
+      conditional relation=only_after direction=main_requires_condition; neither side is stated to occur  (kept, not interpreted: condition)
+        condition:
+          frame f2
+        consequent:
+          frame f1
+    frame f1 [event] take effect "takes effect" [22,34) subject=explicit  (kept, not interpreted: clause_form, head_word_id, voice)
+      position: consequent of only_after (main_requires_condition) > f1; not an independent statement
+      subject: "restart policy" [2,16) nominal/source_mention_only
+    frame f2 [event] start "starts" [53,59) subject=explicit  (kept, not interpreted: clause_form, head_word_id, voice)
+      position: condition of only_after (main_requires_condition) > f2; condition for restriction q2; not an independent statement
+      subject: "container" [43,52) nominal/source_mention_only
+    restriction q1 [manner] -> f2 (supported; modifier)
+      cue: "successfully" [60,72)
+    restriction q2 [only_after] -> f1 (supported; condition cue only_after) condition=f2
+      cue: "only after" [17,21)+[35,40)
+      kept, not interpreted: condition_evidence, condition_status, condition_structure, unresolved_reasons
+
+Nesting order is kept: default over modal over negation.
+
+  $ libri show ex.snapshot git-add-default-001
+  record: git-add-default-001
+  status: pattern_covered
+  runtime: ok
+  bundle: 755fbfcbcbda
+  reasons: (none)
+  source: https://git-scm.com/docs/git-add @ a018953688f1 section "DESCRIPTION"
+  sentence [0,58): "The git add command will not add ignored files by default."
+  
+  default: "by default"
+  `-- modal(prediction): "will"
+      `-- negation: "not"
+          `-- add [f1]
+              |-- subject: "git add command"
+              `-- object: "ignored files"
+  
+  details:
+    structure:
+      default
+        modal force=prediction
+          negation
+            frame f1
+    frame f1 [event] add "add" [29,32) subject=explicit  (kept, not interpreted: clause_form, head_word_id, voice)
+      position: default > modal(prediction) > negation > f1; not an independent statement
+      subject: "git add command" [4,19) nominal/source_mention_only
+      object: "ignored files" [33,46) nominal/source_mention_only
+    restriction q1 [modal] -> f1 (supported; modal cue force=prediction modal over negation)
+      cue: "will" [20,24)
+      kept, not interpreted: modal_flavor
+    restriction q2 [negation] -> f1 (supported; negation cue)
+      cue: "not" [25,28)
+    restriction q3 [default] -> f1 (supported; default cue)
+      cue: "by default" [47,57)
+      kept, not interpreted: scope_candidate, scope_candidate_excluded_qualifier_ids, scope_candidate_is_complete_claim, scope_candidate_scope
+
+A record the extractor could not handle is still a record.
+
+  $ libri show ex.snapshot docker-policy-only-containers-003
+  record: docker-policy-only-containers-003
+  status: unsupported
+  runtime: ok
+  bundle: 755fbfcbcbda
+  reasons: missing_explicit_subject; subjectless_parataxis_not_supported
+  source: https://docs.docker.com/engine/containers/start-containers-automatically/ @ dc98e192e787 section "Restart policy details"
+  sentence [0,42): "Restart policies only apply to containers."
+  
+  (nothing was extracted from this sentence)
+  
+  details:
+    structure: (none proposed)
+    frames: (none)
+    restrictions: (none)
+
+  $ libri list ex.snapshot
+  docker-restart-prerequisite-001	pattern_covered
+  git-add-default-001	pattern_covered
+  nr-docker-patch-only-11	partial
+  docker-policy-only-containers-003	unsupported
+
+Importing the same bundle twice adds nothing, and saving again writes the
+same bytes.
+
+  $ libri import $EX $EX -o again.snapshot
+  bundle 755fbfcbcbda schema=libri-b-candidate-0.11-local rule=libri-b-local-0.11
+    records: 4 (added 4, already present 0)
+    status: partial=1 pattern_covered=2 unsupported=1
+    frames: 4  qualifiers: 8 (unresolved 3)  with structure: 2
+    warnings: 0
+  bundle 755fbfcbcbda schema=libri-b-candidate-0.11-local rule=libri-b-local-0.11
+    records: 4 (added 0, already present 4)
+    status: partial=1 pattern_covered=2 unsupported=1
+    frames: 4  qualifiers: 8 (unresolved 3)  with structure: 2
+    warnings: 0
+  saved again.snapshot: 4 records from 1 bundle(s)
+  $ cmp ex.snapshot again.snapshot
+
+A keyword query answers with one tree per statement: the extractor's scope
+operators outside, the frame inside, every restriction under what it
+restricts. The keyword matches other forms of the word through the parser's
+lemma, and each result says what it rests on.
+
+  $ libri query ex.snapshot keyword policy
+  query: keyword "policy"
+  2 of 4 records matched
+  
+  [1] docker-restart-prerequisite-001  status=pattern_covered  basis=structured
+    match: "policy" [10,16): subject of f1
+    source: https://docs.docker.com/engine/containers/start-containers-automatically/ @ dc98e192e787 section "Restart policy details"
+    sentence: "A restart policy only takes effect after a container starts successfully."
+    conditional only_after: "only after"   (main_requires_condition; neither side is stated to occur)
+    |-- condition
+    |   `-- start [f2]
+    |       |-- subject: "container"
+    |       `-- manner: "successfully"
+    `-- consequent
+        `-- take effect [f1]
+            `-- subject: "restart policy"   <== match
+  
+  [2] docker-policy-only-containers-003  status=unsupported  basis=source text only
+    match: "policies" [8,16): in the sentence, outside everything extracted
+    source: https://docs.docker.com/engine/containers/start-containers-automatically/ @ dc98e192e787 section "Restart policy details"
+    sentence: "Restart policies only apply to containers."
+    (nothing was extracted from this sentence)
+
+A match on a frame that is only a condition comes back inside its
+conditional.
+
+  $ libri query ex.snapshot predicate start
+  query: predicate "start"
+  1 of 4 records matched
+  
+  [1] docker-restart-prerequisite-001  status=pattern_covered  basis=structured
+    match: "starts" [53,59): predicate of f2
+    source: https://docs.docker.com/engine/containers/start-containers-automatically/ @ dc98e192e787 section "Restart policy details"
+    sentence: "A restart policy only takes effect after a container starts successfully."
+    conditional only_after: "only after"   (main_requires_condition; neither side is stated to occur)
+    |-- condition
+    |   `-- start [f2]   <== match
+    |       |-- subject: "container"
+    |       `-- manner: "successfully"
+    `-- consequent
+        `-- take effect [f1]
+            `-- subject: "restart policy"
+
+Nesting order is the meaning: default over modal over negation.
+
+  $ libri query ex.snapshot predicate add
+  query: predicate "add"
+  1 of 4 records matched
+  
+  [1] git-add-default-001  status=pattern_covered  basis=structured
+    match: "add" [29,32): predicate of f1
+    source: https://git-scm.com/docs/git-add @ a018953688f1 section "DESCRIPTION"
+    sentence: "The git add command will not add ignored files by default."
+    default: "by default"
+    `-- modal(prediction): "will"
+        `-- negation: "not"
+            `-- add [f1]   <== match
+                |-- subject: "git add command"
+                `-- object: "ignored files"
+
+Words that survive only in an unresolved restriction are found and labelled.
+No operator is invented when the extractor proposed no structure.
+
+  $ libri query ex.snapshot keyword patch releases
+  query: keyword "patch releases"
+  1 of 4 records matched
+  
+  [1] nr-docker-patch-only-11  status=partial  basis=attached words only
+    match: "patch releases" [119,133): words of restriction q3 (unresolved)
+    source: https://docs.docker.com/engine/daemon/live-restore/ @ dc98e192e787 section "Live restore during upgrades"
+    sentence: "Live restore allows you to keep containers running across Docker daemon updates, but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades."
+    (no scope structure proposed; each restriction is under what it restricts)
+    allow [f1]
+    |-- subject: "Live restore"
+    |-- unmodeled, unresolved: "you"
+    |-- unmodeled, unresolved: "to keep containers running across Docker daemon updates"
+    `-- unmodeled, unresolved: ", but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades"   <== match
+    note: 3 restrictions are unresolved: the words are attached, their meaning is not decided
+
+Nothing found is reported as nothing found here, not as absent from the
+sources.
+
+  $ libri query ex.snapshot keyword kubernetes
+  query: keyword "kubernetes"
+  0 of 4 records matched. This does not show that the sources lack it.
+
+The same query with scope removed returns the same record. What changes is
+what is shown: the condition now reads as a statement of its own.
+
+  $ libri query ex.snapshot predicate start --scope-removed
+  query: predicate "start"
+  1 of 4 records matched
+  
+  [1] docker-restart-prerequisite-001  status=pattern_covered  basis=structured
+    match: "starts" [53,59): predicate of f2
+    source: https://docs.docker.com/engine/containers/start-containers-automatically/ @ dc98e192e787 section "Restart policy details"
+    sentence: "A restart policy only takes effect after a container starts successfully."
+    (view: scope removed; left out: the proposed structure and default, if, modal, negation, only_after, purpose, unresolved_condition)
+    take effect [f1]
+    `-- subject: "restart policy"
+    (not connected to the above)
+    start [f2]   <== match
+    |-- subject: "container"
+    `-- manner: "successfully"
+
+A fixed query set, written as JSON for an evaluator that knows nothing about
+the core's internals.
+
+  $ libri run fixtures/queries.example.json ex.snapshot --no-timing -o full.json
+  wrote full.json: 5 queries over 4 records
+  $ libri run fixtures/queries.example.json ex.snapshot --no-timing --scope-removed -o noscope.json
+  wrote noscope.json: 5 queries over 4 records
+  $ grep -c '"record"' full.json noscope.json
+  full.json:6
+  noscope.json:6
+  $ grep '"record"\|"basis"' full.json > a.txt; grep '"record"\|"basis"' noscope.json > b.txt; cmp a.txt b.txt
+  $ sed -n '1,/"results"/p' full.json
+  {
+    "format": "libri-query-results",
+    "version": 1,
+    "view": "full",
+    "removed_restriction_kinds": null,
+    "offsets": {
+      "unit": "unicode_code_point",
+      "interval": "half_open",
+      "relative_to": "the record's paragraph, the extractor's input.text"
+    },
+    "collection": {
+      "records": 4,
+      "by_extraction_status": {
+        "partial": 1,
+        "pattern_covered": 2,
+        "unsupported": 1
+      },
+      "bundles": [
+        {
+          "stable_digest": "755fbfcbcbdaa06e5e01e5d1899dc728a85cf70e0d673010030be7cab1deb07d",
+          "schema_version": "libri-b-candidate-0.11-local",
+          "rule_version": "libri-b-local-0.11"
+        }
+      ]
+    },
+    "queries": [
+      {
+        "id": "kw-policy",
+        "kind": "keyword",
+        "text": "policy",
+        "forms": [ [ "policy" ] ],
+        "problem": null,
+        "searched": 4,
+        "matched": 2,
+        "by_basis": { "source_only": 1, "structured": 1 },
+        "neighbouring_sentence_only": [],
+        "results": [
+
+One result in full.
+
+  $ libri run fixtures/queries.example.json ex.snapshot --no-timing | sed -n '/"id": "kw-patch-releases"/,/"id": "kw-not"/p'
+        "id": "kw-patch-releases",
+        "kind": "keyword",
+        "text": "patch releases",
+        "forms": [ [ "patch" ], [ "releases", "release" ] ],
+        "problem": null,
+        "searched": 4,
+        "matched": 1,
+        "by_basis": { "attached_words": 1 },
+        "neighbouring_sentence_only": [],
+        "results": [
+          {
+            "record": "nr-docker-patch-only-11",
+            "basis": "attached_words",
+            "extraction_status": "partial",
+            "extractor_reports_complete": false,
+            "unresolved_restrictions": 3,
+            "source": {
+              "file": "sources/new-real-v09-2026-11-07/live-restore.md",
+              "file_sha256": "b6a26c1908d88ee141ed92f503e470b1bbc0f2dc57b98824eeefd457c363a76c",
+              "raw_lines_inclusive": [ 53, 55 ],
+              "raw_paragraph_sha256": "f12618451d405ec378aca37448a4103eecf698e24f2787c83a978704d582f1f1",
+              "raw_paragraph_span": [ 1965, 2152 ],
+              "raw_url": "https://raw.githubusercontent.com/docker/docs/dc98e192e7879ab36c55905844feda9685487324/content/manuals/engine/daemon/live-restore.md",
+              "revision": "dc98e192e7879ab36c55905844feda9685487324",
+              "section": "Live restore during upgrades",
+              "url": "https://docs.docker.com/engine/daemon/live-restore/"
+            },
+            "sentence": {
+              "text": "Live restore allows you to keep containers running across Docker daemon updates, but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades.",
+              "span": [ 0, 183 ]
+            },
+            "paragraph_sha256": "c6e86680948eec689984b5301913cb36b73702860dec3814578af74e0b4f66dd",
+            "matches": [
+              {
+                "text": "patch releases",
+                "spans": [ [ 119, 133 ] ],
+                "in": "restriction",
+                "restriction": "q3",
+                "interpretation": "unresolved"
+              }
+            ],
+            "statement": {
+              "frames": [
+                {
+                  "id": "f1",
+                  "kind": "event",
+                  "predicate": {
+                    "lemma": "allow",
+                    "text": "allows",
+                    "spans": [ [ 13, 19 ] ]
+                  },
+                  "participants": [
+                    {
+                      "role": "subject",
+                      "text": "Live restore",
+                      "spans": [ [ 0, 12 ] ],
+                      "mention_type": "nominal",
+                      "reference_status": "source_mention_only"
+                    }
+                  ],
+                  "subject_status": "explicit",
+                  "independent_statement": false
+                }
+              ],
+              "restrictions": [
+                {
+                  "id": "q1",
+                  "kind": "unmodeled",
+                  "text": "you",
+                  "spans": [ [ 20, 23 ] ],
+                  "applies_to": { "frame": "f1" },
+                  "condition_frame": null,
+                  "interpretation": "unresolved"
+                },
+                {
+                  "id": "q2",
+                  "kind": "unmodeled",
+                  "text": "to keep containers running across Docker daemon updates",
+                  "spans": [ [ 24, 79 ] ],
+                  "applies_to": { "frame": "f1" },
+                  "condition_frame": null,
+                  "interpretation": "unresolved"
+                },
+                {
+                  "id": "q3",
+                  "kind": "unmodeled",
+                  "text": ", but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades",
+                  "spans": [ [ 79, 182 ] ],
+                  "applies_to": { "frame": "f1" },
+                  "condition_frame": null,
+                  "interpretation": "unresolved"
+                }
+              ],
+              "structure": null
+            },
+            "rendered": "(no scope structure proposed; each restriction is under what it restricts)\nallow [f1]\n|-- subject: \"Live restore\"\n|-- unmodeled, unresolved: \"you\"\n|-- unmodeled, unresolved: \"to keep containers running across Docker daemon updates\"\n`-- unmodeled, unresolved: \", but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades\"   <== match\nnote: 3 restrictions are unresolved: the words are attached, their meaning is not decided\n"
+          }
+        ]
+      },
+      {
+        "id": "kw-not",
+
+One process, many commands: load once, add a second bundle, query across
+both, save.
+
+  $ libri repl <<'END'
+  > load ex.snapshot
+  > import fixtures/constructed.valid.json
+  > query predicate release
+  > save both.snapshot
+  > load fixtures/b-v0.11/examples.candidates.plain.json
+  > stats
+  > END
+  loaded ex.snapshot
+  records: 4  bundles: 1
+    status: partial=1 pattern_covered=2 unsupported=1
+    frames: 4  qualifiers: 8 (unresolved 3)  with structure: 2
+  bundle 7a8c24acd3f0 schema=libri-b-candidate-0.11-local rule=hand-authored/1
+    records: 5 (added 5, already present 0)
+    status: ambiguous=1 partial=1 pattern_covered=3
+    frames: 6  qualifiers: 8 (unresolved 0)  with structure: 3
+    warnings: 0
+  query: predicate "release"
+  3 of 9 records matched
+  
+  [1] c-must-not  status=pattern_covered  basis=structured
+    match: "release" [20,27): predicate of f1
+    source: (not recorded)
+    sentence: "The worker must not release memory."
+    modal(necessity): "must"
+    `-- negation: "not"
+        `-- release [f1]   <== match
+            |-- subject: "The worker"
+            `-- object: "memory"
+  
+  [2] c-not-required  status=pattern_covered  basis=structured
+    match: "release" [30,37): predicate of f1
+    source: (not recorded)
+    sentence: "The worker is not required to release memory."
+    negation: "not"
+    `-- modal(necessity): "required"
+        `-- release [f1]   <== match
+            |-- subject: "The worker"
+            `-- object: "memory"
+  
+  [3] c-if-can  status=partial  basis=structured
+    match: "release" [39,46): predicate of f1
+    source: (not recorded)
+    sentence: "If the worker stops, the scheduler can release memory."
+    (no scope structure proposed; each restriction is under what it restricts)
+    release [f1]   <== match
+    |-- subject: "the scheduler"
+    |-- object: "memory"
+    |-- modal: "can"
+    `-- if: "If"
+        `-- condition
+            `-- stop [f2]
+                `-- subject: "the worker"
+  saved both.snapshot: 9 records from 2 bundle(s)
+  error[snapshot.unknown_format] format: not a libri-core-snapshot file
+  state unchanged
+  records: 9  bundles: 2
+    status: ambiguous=1 partial=2 pattern_covered=5 unsupported=1
+    frames: 10  qualifiers: 16 (unresolved 3)  with structure: 5
+
+A cross-check, not part of any answer: wherever the extractor proposed a
+structure, composing its flat restrictions by fixed rules gives the same
+tree.
+
+  $ libri audit ex.snapshot
+  docker-restart-prerequisite-001              pattern_covered  operators=1 readings=1 residual=0 whole    extractor: same tree
+  git-add-default-001                          pattern_covered  operators=3 readings=1 residual=0 whole    extractor: same tree
+  nr-docker-patch-only-11                      partial          operators=0 readings=1 residual=3 partial  extractor: no structure
+  docker-policy-only-containers-003            unsupported      operators=0 readings=0 residual=0 partial  extractor: no structure
+  records: 4
+  extractor proposed a structure: 2 (same tree here: 2, different: 0)
+  extractor proposed none, composed here with at least one operator: 0
+  whole sentences: 2
+  operators placed: 4
+
+A bundle with a broken reference is refused and no snapshot is written.
+
+  $ sed 's/"target": "f1"/"target": "f9"/' $EX > broken.json
+  $ libri import broken.json -o broken.snapshot 2>&1 | head -3
+  error[ref.dangling] records[0].candidate.qualifiers[1].target (docker-restart-prerequisite-001): no frame or qualifier f9 in this record
+  error[ref.dangling] records[1].candidate.qualifiers[0].target (git-add-default-001): no frame or qualifier f9 in this record
+  error[ref.dangling] records[1].candidate.qualifiers[1].target (git-add-default-001): no frame or qualifier f9 in this record
+  $ test -e broken.snapshot || echo "no snapshot written"
+  no snapshot written
+
+A different schema version is refused before anything is read.
+
+  $ sed 's/libri-b-candidate-0.11-local/libri-b-candidate-0.12/' $EX > newer.json
+  $ libri import newer.json
+  error[bundle.unknown_profile] schema_version: this importer reads libri-b-candidate-0.11-local, not "libri-b-candidate-0.12"
+  [1]

@@ -1,0 +1,34 @@
+(** Query results for the benchmark, in plain JSON that does not use the
+    core's internal representation. An evaluator needs only this file and
+    its own annotations.
+
+    One run takes a fixed set of queries and writes, for each, the complete
+    statements returned: predicate and participants, every restriction with
+    its words and whether the extractor decided its meaning, the extractor's
+    scope structure if it proposed one, the source evidence, what the match
+    rests on (structured extraction, attached words, or source text only),
+    and how long the lookup took.
+
+    The same run can be written with scope removed. The records returned
+    and their order are identical in every view, because matching never
+    looks at the view; only what is shown of each statement changes. *)
+
+val format_name : string
+val version : int
+
+type query = { id : string; request : Query.request }
+
+val parse_queries : string -> (query list, Diagnostic.t list) result
+(** Reads a query set:
+    [{"queries": [{"id": "q1", "keyword": "store"}, {"id": "q2", "predicate": "add"}]}]. *)
+
+val statement : Chain.view -> Record.t -> Json.t
+(** One record's statement as shown in the given view. *)
+
+val run : ?timing:int -> view:Chain.view -> Runtime.t -> query list -> Json.t
+(** [timing] is how many times each query is repeated to measure latency;
+    without it no times are recorded and the output is a function of the
+    collection and the queries only. *)
+
+val to_string : Json.t -> string
+(** Indented, for people and for diffs. *)

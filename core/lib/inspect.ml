@@ -1,0 +1,346 @@
+open Model
+
+let span (s : Text.span) = Printf.sprintf "[%d,%d)" s.start s.stop
+let spans l = String.concat "+" (List.map span l)
+let evidence (e : evidence) = Printf.sprintf "%s %s" (Json.quote e.text) (spans e.spans)
+let fid (id : Id.Frame.t) = (id :> string)
+let qid (id : Id.Qualifier.t) = (id :> string)
+let plural n = if n = 1 then "" else "s"
+
+let kept = function
+  | [] -> ""
+  | extra -> "  (kept, not interpreted: " ^ String.concat ", " (List.map fst extra) ^ ")"
+
+(* ---- the chain: one tree per record ---- *)
+
+type box = Box of string * box list
+
+let draw buf pad (Box (label, kids)) =
+  Buffer.add_string buf (pad ^ label ^ "\n");
+  let rec go prefix kids =
+    let n = List.length kids in
+    List.iteri
+      (fun i (Box (label, kids)) ->
+        let last = i = n - 1 in
+        Buffer.add_string buf (prefix ^ (if last then "`-- " else "|-- ") ^ label ^ "\n");
+        go (prefix ^ if last then "    " else "|   ") kids)
+      kids
+  in
+  go pad kids
+
+let qualifier_label (q : qualifier) =
+  Printf.sprintf "%s%s: %s" q.qualifier_kind
+    (match q.interpretation with
+    | Supported -> ""
+    | Unresolved -> ", unresolved"
+    | Other_interpretation s -> ", " ^ s)
+    (Json.quote q.cue.text)
+
+let rec chain_box (hits : Query.location list) (t : Chain.t) : box =
+  let mark loc = if List.mem loc hits then "   <== match" else "" in
+  match t with
+  | Reference id -> Box (Printf.sprintf "frame %s (shown elsewhere in this tree)" (fid id), [])
+  | Operator { operator; cue; branches } ->
+      let name =
+        match operator with
+        | Op_negation -> "negation"
+        | Op_default -> "default"
+        | Op_modal force -> Printf.sprintf "modal(%s)" force
+        | Op_opaque kind -> Printf.sprintf "%s (kept, not interpreted)" kind
+        | Op_conditional { relation; _ } -> "conditional " ^ relation
+      in
+      let words =
+        match cue with
+        | Some q -> ": " ^ Json.quote q.cue.text ^ mark (Cue_of q.qualifier_id)
+        | None -> ""
+      in
+      let note =
+        match operator with
+        | Op_conditional { direction; asserts_occurrence; _ } ->
+            Printf.sprintf "   (%s%s)"
+              (direction_to_string direction)
+              (match asserts_occurrence with
+              | Some false -> "; neither side is stated to occur"
+              | Some true -> "; both sides are stated to occur"
+              | None -> "")
+        | _ -> ""
+      in
+      Box
+        ( name ^ words ^ note,
+          List.map
+            (fun (role, child) ->
+              match role with
+              | None -> chain_box hits child
+              | Some role -> Box (role, [ chain_box hits child ]))
+            branches )
+  | Statement { frame = f; attached } ->
+      let subject =
+        if List.exists (fun (ro : role) -> ro.role = "subject") f.roles then []
+        else [ Box (Printf.sprintf "subject: (%s)" f.subject_status, []) ]
+      in
+      let roles =
+        List.map
+          (fun (ro : role) ->
+            Box
+              ( Printf.sprintf "%s: %s%s%s" ro.role (Json.quote ro.phrase.text)
+                  (if ro.reference_status = "unresolved" then " (reference unresolved)" else "")
+                  (mark (Role_of (f.frame_id, ro.role))),
+                [] ))
+          f.roles
+      in
+      Box
+        ( Printf.sprintf "%s [%s]%s" f.predicate.lemma (fid f.frame_id)
+            (mark (Predicate_of f.frame_id)),
+          subject @ roles @ List.map (attached_box hits) attached )
+
+and attached_box hits (a : Chain.attached) : box =
+  let mark =
+    if List.mem (Query.Cue_of a.qualifier.qualifier_id) hits then "   <== match" else ""
+  in
+  Box
+    ( qualifier_label a.qualifier ^ mark,
+      List.map (attached_box hits) a.nested
+      @
+      match a.condition with
+      | Some t -> [ Box ("condition", [ chain_box hits t ]) ]
+      | None -> [] )
+
+let view_note : Chain.view -> string option = function
+  | Full -> None
+  | Frames_only -> Some "(view: frames only; every restriction is left out)"
+  | Without_kinds kinds ->
+      Some
+        (Printf.sprintf "(view: scope removed; left out: the proposed structure and %s)"
+           (String.concat ", " kinds))
+
+let chain ?(view = Chain.Full) buf pad hits (r : Record.t) =
+  let line fmt = Printf.ksprintf (fun x -> Buffer.add_string buf (pad ^ x ^ "\n")) fmt in
+  let ch = Chain.of_record ~view r in
+  Option.iter (fun note -> line "%s" note) (view_note view);
+  (match (ch.roots, ch.proposed, view) with
+  | [], _, _ -> line "(nothing was extracted from this sentence)"
+  | _, false, Full ->
+      line "(no scope structure proposed; each restriction is under what it restricts)"
+  | _ -> ());
+  List.iteri
+    (fun i t ->
+      if i > 0 then line "(not connected to the above)";
+      draw buf pad (chain_box hits t))
+    ch.roots;
+  let unresolved =
+    List.length
+      (List.filter
+         (fun (q : qualifier) -> q.interpretation = Unresolved && Chain.kept view q)
+         r.candidate.qualifiers)
+  in
+  if unresolved > 0 then
+    line "note: %d restriction%s unresolved: the words are attached, their meaning is not decided"
+      unresolved
+      (if unresolved = 1 then " is" else "s are")
+
+let tree ?view ?(hits = []) r =
+  let buf = Buffer.create 512 in
+  chain ?view buf "" hits r;
+  Buffer.contents buf
+
+(* ---- details: every part with positions and kept fields ---- *)
+
+let rec structure buf indent (s : structure) =
+  let pad = String.make indent ' ' in
+  let line fmt =
+    Printf.ksprintf (fun x -> Buffer.add_string buf (pad ^ x ^ kept s.node_extra ^ "\n")) fmt
+  in
+  match s.node with
+  | Frame_ref id -> line "frame %s" (fid id)
+  | Negation c ->
+      line "negation";
+      structure buf (indent + 2) c
+  | Default c ->
+      line "default";
+      structure buf (indent + 2) c
+  | Modal { force; child } ->
+      line "modal force=%s" force;
+      structure buf (indent + 2) child
+  | Conditional { relation; direction; condition; consequent; asserts_occurrence } ->
+      line "conditional relation=%s direction=%s%s" relation
+        (direction_to_string direction)
+        (match asserts_occurrence with
+        | Some false -> "; neither side is stated to occur"
+        | Some true -> "; both sides are stated to occur"
+        | None -> "");
+      Buffer.add_string buf (pad ^ "  condition:\n");
+      structure buf (indent + 4) condition;
+      Buffer.add_string buf (pad ^ "  consequent:\n");
+      structure buf (indent + 4) consequent
+  | Opaque kind -> line "opaque kind=%s" kind
+
+let step : Query.step -> string = function
+  | Under_negation -> "negation"
+  | Under_modal force -> Printf.sprintf "modal(%s)" force
+  | Under_default -> "default"
+  | As_condition { relation; direction } ->
+      Printf.sprintf "condition of %s (%s)" relation (direction_to_string direction)
+  | As_consequent { relation; direction } ->
+      Printf.sprintf "consequent of %s (%s)" relation (direction_to_string direction)
+
+(* Where a frame stands, in words. Never says or implies "asserted". *)
+let position (c : candidate) (p : Query.placement) =
+  let where =
+    match (c.structure, p.paths) with
+    | None, _ -> [ "no structure proposed for this sentence" ]
+    | Some _, [] -> [ "not part of the proposed structure" ]
+    | Some _, paths ->
+        List.map
+          (function
+            | [] -> "root of the proposed structure"
+            | steps -> String.concat " > " (List.map step steps @ [ fid p.frame ]))
+          paths
+  in
+  let conditions = List.map (fun q -> "condition for restriction " ^ qid q) p.condition_for in
+  String.concat "; " (where @ conditions)
+  ^ if p.independent then "; offered as an independent statement" else "; not an independent statement"
+
+let source (r : Record.t) =
+  match List.assoc_opt "source" r.input_extra with
+  | Some (`Assoc kvs) ->
+      let get k = match List.assoc_opt k kvs with Some (`String s) -> Some s | _ -> None in
+      let short s = if String.length s > 12 then String.sub s 0 12 else s in
+      Some
+        (String.concat " "
+           (List.filter_map Fun.id
+              [
+                get "url";
+                Option.map (fun s -> "@ " ^ short s) (get "revision");
+                Option.map (fun s -> "section " ^ Json.quote s) (get "section");
+              ]))
+  | _ -> None
+
+let action : action -> string = function
+  | Negation_cue -> "negation cue"
+  | Default_cue -> "default cue"
+  | Condition_cue relation -> "condition cue " ^ relation
+  | Modifier -> "modifier"
+  | Words_only -> "words only"
+  | Modal_cue { force; order } ->
+      Printf.sprintf "modal cue force=%s%s"
+        (Option.value force ~default:"(none)")
+        (match order with
+        | Some Modal_over_negation -> " modal over negation"
+        | Some Negation_over_modal -> " negation over modal"
+        | None -> "")
+
+let details buf pad (r : Record.t) =
+  let line fmt = Printf.ksprintf (fun x -> Buffer.add_string buf (pad ^ x ^ "\n")) fmt in
+  let c = r.candidate in
+  let placements = Query.placements r in
+  (match c.structure with
+  | None -> line "structure: (none proposed)"
+  | Some s ->
+      line "structure:";
+      structure buf (String.length pad + 2) s);
+  if c.frames = [] then line "frames: (none)";
+  List.iter
+    (fun f ->
+      line "frame %s [%s] %s %s subject=%s%s" (fid f.frame_id) f.frame_kind
+        f.predicate.lemma (evidence f.predicate.anchor) f.subject_status
+        (kept f.frame_extra);
+      Option.iter
+        (fun p -> line "  position: %s" (position c p))
+        (List.find_opt
+           (fun (p : Query.placement) -> Id.Frame.equal p.frame f.frame_id)
+           placements);
+      List.iter
+        (fun (ro : role) ->
+          line "  %s: %s %s/%s" ro.role (evidence ro.phrase) ro.mention_type
+            ro.reference_status)
+        f.roles)
+    c.frames;
+  if c.qualifiers = [] then line "restrictions: (none)";
+  List.iter
+    (fun q ->
+      line "restriction %s [%s] -> %s (%s; %s)%s" (qid q.qualifier_id) q.qualifier_kind
+        (match q.target with Frame id -> fid id | Qualifier id -> qid id)
+        (interpretation_to_string q.interpretation)
+        (action q.action)
+        (match q.condition with Some id -> " condition=" ^ fid id | None -> "");
+      line "  cue: %s" (evidence q.cue);
+      if q.qualifier_extra <> [] then
+        line "  kept, not interpreted: %s"
+          (String.concat ", " (List.map fst q.qualifier_extra)))
+    c.qualifiers
+
+let record (r : Record.t) =
+  let buf = Buffer.create 1024 in
+  let line fmt = Printf.ksprintf (fun x -> Buffer.add_string buf (x ^ "\n")) fmt in
+  let c = r.candidate in
+  line "record: %s" (r.id :> string);
+  line "status: %s" (status_to_string c.status);
+  line "runtime: %s" r.runtime_status;
+  line "bundle: %s" (String.sub r.bundle_digest 0 (min 12 (String.length r.bundle_digest)));
+  line "reasons: %s" (if c.reasons = [] then "(none)" else String.concat "; " c.reasons);
+  line "source: %s" (Option.value (source r) ~default:"(not recorded)");
+  line "sentence %s: %s" (span r.target_span) (Json.quote (Record.sentence r));
+  line "";
+  chain buf "" [] r;
+  line "";
+  line "details:";
+  details buf "  " r;
+  Buffer.contents buf
+
+let basis : Query.basis -> string = function
+  | Structured -> "structured"
+  | Attached_words -> "attached words only"
+  | Source_only -> "source text only"
+
+let hit (r : Record.t) (h : Query.hit) =
+  let words =
+    Json.quote (String.concat " " (List.filter_map (Text.slice r.paragraph) h.spans))
+  in
+  let where =
+    match h.location with
+    | Predicate_of id -> "predicate of " ^ fid id
+    | Role_of (id, role) -> Printf.sprintf "%s of %s" role (fid id)
+    | Cue_of id -> (
+        "words of restriction " ^ qid id
+        ^
+        match Record.qualifier r id with
+        | Some { interpretation = Unresolved; _ } -> " (unresolved)"
+        | _ -> "")
+    | Sentence -> "in the sentence, outside everything extracted"
+  in
+  Printf.sprintf "%s %s: %s" words (spans h.spans) where
+
+let request : Query.request -> string = function
+  | Keyword s -> "keyword " ^ Json.quote s
+  | Predicate s -> "predicate " ^ Json.quote s
+  | Record s -> "record " ^ Json.quote s
+
+let response ?(view = Chain.Full) (resp : Query.response) =
+  let buf = Buffer.create 1024 in
+  let line fmt = Printf.ksprintf (fun x -> Buffer.add_string buf (x ^ "\n")) fmt in
+  line "query: %s" (request resp.request);
+  (match resp.problem with
+  | Some m -> line "cannot run: %s" m
+  | None -> (
+      let n = List.length resp.results in
+      line "%d of %d record%s matched%s" n resp.searched (plural resp.searched)
+        (if n = 0 then ". This does not show that the sources lack it." else "");
+      match resp.neighbours with
+      | [] -> ()
+      | ids ->
+          line "not counted, keyword only in a neighbouring sentence: %s"
+            (String.concat ", " (List.map Id.Record.to_string ids))));
+  List.iteri
+    (fun i (res : Query.result) ->
+      let r = res.record in
+      line "";
+      line "[%d] %s  status=%s  basis=%s" (i + 1)
+        (r.id :> string)
+        (status_to_string r.candidate.status)
+        (basis res.basis);
+      List.iter (fun h -> line "  match: %s" (hit r h)) res.hits;
+      line "  source: %s" (Option.value (source r) ~default:"(not recorded)");
+      line "  sentence: %s" (Json.quote (Record.sentence r));
+      chain ~view buf "  " (List.map (fun (h : Query.hit) -> h.location) res.hits) r)
+    resp.results;
+  Buffer.contents buf

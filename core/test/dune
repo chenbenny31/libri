@@ -1,0 +1,10 @@
+(test
+ (name test_core)
+ (libraries libri_core)
+ (deps
+  (glob_files_rec fixtures/*.json)))
+
+(cram
+ (deps
+  %{bin:libri}
+  (glob_files_rec fixtures/*.json)))
