@@ -26,7 +26,15 @@ unresolved, with its exact source range.
   |-- subject: "Live restore"
   |-- unmodeled, unresolved => participant(iobj): "you"
   |-- unmodeled, unresolved => complement: "to keep containers running across Docker daemon updates"
+  |   `-- core reads, complement(to): keep
+  |       |-- object: "containers"
+  |       `-- complement: run
+  |           `-- across: "across Docker daemon updates"
   `-- unmodeled, unresolved => contrast: ", but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades"
+      `-- core reads, but: support (passive)
+          |-- auxiliary, as written: "is"
+          |-- exclusive (what it singles out is not decided): "only"
+          `-- time(when) left as written ("not for major (YY.MM) daemon upgrades" is negated on its own; what that negation covers is not decided here): "when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades"
   coverage: partial (3 restrictions not composed; the extractor reports material it did not model); scope composed by the core
   
   details:
@@ -138,6 +146,7 @@ A record the extractor could not handle is still a record.
   sentence [0,42): "Restart policies only apply to containers."
   
   (nothing was extracted from this sentence)
+  core: left as written (the parser hung "policies only apply to containers" on this clause without a relation)
   coverage: partial (nothing was extracted from this sentence; the extractor reports material it did not model); scope composed by the core
   
   details:
@@ -196,6 +205,7 @@ lemma, and each result says what it rests on.
     source: https://docs.docker.com/engine/containers/start-containers-automatically/ @ dc98e192e787 section "Restart policy details"
     sentence: "Restart policies only apply to containers."
     (nothing was extracted from this sentence)
+    core: left as written (the parser hung "policies only apply to containers" on this clause without a relation)
     coverage: partial (nothing was extracted from this sentence; the extractor reports material it did not model); scope composed by the core
 
 A match on a frame that is only a condition comes back inside its
@@ -252,7 +262,15 @@ No operator is invented when the extractor proposed no structure.
     |-- subject: "Live restore"
     |-- unmodeled, unresolved => participant(iobj): "you"
     |-- unmodeled, unresolved => complement: "to keep containers running across Docker daemon updates"
+    |   `-- core reads, complement(to): keep
+    |       |-- object: "containers"
+    |       `-- complement: run
+    |           `-- across: "across Docker daemon updates"
     `-- unmodeled, unresolved => contrast: ", but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades"   <== match
+        `-- core reads, but: support (passive)
+            |-- auxiliary, as written: "is"
+            |-- exclusive (what it singles out is not decided): "only"
+            `-- time(when) left as written ("not for major (YY.MM) daemon upgrades" is negated on its own; what that negation covers is not decided here): "when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades"
     coverage: partial (3 restrictions not composed; the extractor reports material it did not model); scope composed by the core
 
 Nothing found is reported as nothing found here, not as absent from the
@@ -304,7 +322,15 @@ left as words. `--extractor-scope` shows only what the extractor emitted.
   |-- subject: "Live restore"
   |-- unmodeled, unresolved => participant(iobj): "you"
   |-- unmodeled, unresolved => complement: "to keep containers running across Docker daemon updates"
+  |   `-- core reads, complement(to): keep
+  |       |-- object: "containers"
+  |       `-- complement: run
+  |           `-- across: "across Docker daemon updates"
   `-- unmodeled, unresolved => contrast: ", but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades"
+      `-- core reads, but: support (passive)
+          |-- auxiliary, as written: "is"
+          |-- exclusive (what it singles out is not decided): "only"
+          `-- time(when) left as written ("not for major (YY.MM) daemon upgrades" is negated on its own; what that negation covers is not decided here): "when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades"
   coverage: partial (3 restrictions not composed; the extractor reports material it did not model); scope composed by the core
   
   details:
@@ -456,6 +482,66 @@ One result in full.
                     "relation": null,
                     "marker": "to",
                     "rule": "to-verb-xcomp"
+                  },
+                  "core_clause": {
+                    "joiner": null,
+                    "relation": {
+                      "kind": "complement",
+                      "relation": null,
+                      "marker": "to",
+                      "rule": "to-verb-xcomp"
+                    },
+                    "text": "to keep containers running across Docker daemon updates",
+                    "spans": [ [ 24, 79 ] ],
+                    "outside_attached_words": false,
+                    "read": {
+                      "predicate": { "lemma": "keep", "spans": [ [ 27, 31 ] ] },
+                      "passive": false,
+                      "auxiliaries_as_written": [],
+                      "negated_by": null,
+                      "participants": [
+                        {
+                          "label": "object",
+                          "text": "containers",
+                          "spans": [ [ 32, 42 ] ]
+                        }
+                      ],
+                      "modifiers": [],
+                      "clauses": [
+                        {
+                          "joiner": null,
+                          "relation": {
+                            "kind": "complement",
+                            "relation": null,
+                            "marker": "",
+                            "rule": "top-complement"
+                          },
+                          "text": "running across Docker daemon updates",
+                          "spans": [ [ 43, 79 ] ],
+                          "outside_attached_words": false,
+                          "read": {
+                            "predicate": {
+                              "lemma": "run",
+                              "spans": [ [ 43, 50 ] ]
+                            },
+                            "passive": false,
+                            "auxiliaries_as_written": [],
+                            "negated_by": null,
+                            "participants": [],
+                            "modifiers": [
+                              {
+                                "label": "across",
+                                "text": "across Docker daemon updates",
+                                "spans": [ [ 51, 79 ] ]
+                              }
+                            ],
+                            "clauses": []
+                          },
+                          "left_as_written": null
+                        }
+                      ]
+                    },
+                    "left_as_written": null
                   }
                 },
                 {
@@ -471,6 +557,50 @@ One result in full.
                     "relation": null,
                     "marker": "but",
                     "rule": "lead-but"
+                  },
+                  "core_clause": {
+                    "joiner": "but",
+                    "relation": null,
+                    "text": ", but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades",
+                    "spans": [ [ 79, 182 ] ],
+                    "outside_attached_words": false,
+                    "read": {
+                      "predicate": {
+                        "lemma": "support",
+                        "spans": [ [ 93, 102 ] ]
+                      },
+                      "passive": true,
+                      "auxiliaries_as_written": [ "is" ],
+                      "negated_by": null,
+                      "participants": [],
+                      "modifiers": [
+                        {
+                          "label": "exclusive",
+                          "text": "only",
+                          "spans": [ [ 88, 92 ] ]
+                        }
+                      ],
+                      "clauses": [
+                        {
+                          "joiner": null,
+                          "relation": {
+                            "kind": "time",
+                            "relation": "when",
+                            "marker": "when",
+                            "rule": "lead-when"
+                          },
+                          "text": "when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades",
+                          "spans": [ [ 103, 182 ] ],
+                          "outside_attached_words": false,
+                          "read": null,
+                          "left_as_written": {
+                            "reason": "negation_inside_phrase",
+                            "detail": "\"not for major (YY.MM) daemon upgrades\" is negated on its own; what that negation covers is not decided here"
+                          }
+                        }
+                      ]
+                    },
+                    "left_as_written": null
                   }
                 }
               ],
@@ -478,10 +608,11 @@ One result in full.
               "composed": {
                 "claims": [ { "readings": [ { "frame": "f1" } ] } ],
                 "whole_sentence": false,
+                "core_sentence": null,
                 "not_composed": [ "q1", "q2", "q3" ]
               }
             },
-            "rendered": "allow [f1]\n|-- subject: \"Live restore\"\n|-- unmodeled, unresolved => participant(iobj): \"you\"\n|-- unmodeled, unresolved => complement: \"to keep containers running across Docker daemon updates\"\n`-- unmodeled, unresolved => contrast: \", but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades\"   <== match\ncoverage: partial (3 restrictions not composed; the extractor reports material it did not model); scope composed by the core\n"
+            "rendered": "allow [f1]\n|-- subject: \"Live restore\"\n|-- unmodeled, unresolved => participant(iobj): \"you\"\n|-- unmodeled, unresolved => complement: \"to keep containers running across Docker daemon updates\"\n|   `-- core reads, complement(to): keep\n|       |-- object: \"containers\"\n|       `-- complement: run\n|           `-- across: \"across Docker daemon updates\"\n`-- unmodeled, unresolved => contrast: \", but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades\"   <== match\n    `-- core reads, but: support (passive)\n        |-- auxiliary, as written: \"is\"\n        |-- exclusive (what it singles out is not decided): \"only\"\n        `-- time(when) left as written (\"not for major (YY.MM) daemon upgrades\" is negated on its own; what that negation covers is not decided here): \"when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades\"\ncoverage: partial (3 restrictions not composed; the extractor reports material it did not model); scope composed by the core\n"
           }
         ]
       },
@@ -568,6 +699,15 @@ tree.
   extractor proposed none, composed here with at least one operator: 0
   whole sentences: 2
   operators placed: 4
+  restrictions the extractor left undecided: 3
+    kind named from the introducing word: 3
+    a clause, read by the core: 2
+    a clause, returned as written: 0
+    a phrase, kind named and nothing more to read: 1
+    nothing added (the extractor's own cue, or no rule): 0
+  sentences with no frame: 1 (read by the core: 0)
+  clauses read in all, counting those inside others: 3
+  regions returned as written, counting those inside read clauses: 2 (loose_clause 1, negation_inside_phrase 1)
 
 A bundle with a broken reference is refused and no snapshot is written.
 
@@ -585,3 +725,83 @@ A different schema version is refused before anything is read.
   $ libri import newer.json
   error[bundle.unknown_profile] schema_version: this importer reads libri-b-candidate-0.11-local, not "libri-b-candidate-0.12"
   [1]
+
+The core reads the clauses inside words the extractor left undecided. The
+fixture below is written by hand, with a hand-written parse per sentence.
+
+  $ P=fixtures/constructed.parsed.json
+  $ libri show $P p-nested | sed -n '/^sentence/,/^coverage/p'
+  sentence [0,76): "Docker provides policies to control whether containers start when they exit."
+  
+  provide [f1]
+  |-- subject: "Docker"
+  `-- unmodeled, unresolved => purpose: "to control whether containers start when they exit"
+      `-- core reads, purpose(to): control
+          `-- complement(whether): start
+              |-- subject: "containers"
+              `-- time(when): exit
+                  `-- subject: "they"
+  coverage: partial (1 restriction not composed; the extractor reports material it did not model); scope composed by the core
+
+When the parse of those words does not hold together, nothing is read from
+them: they come back as written, with the reason.
+
+  $ libri show $P p-until-misattached | sed -n '/^sentence/,/^coverage/p'
+  sentence [0,40): "The worker stops until the queue drains."
+  
+  stop [f1]
+  |-- subject: "The worker"
+  `-- unmodeled, unresolved => time(until): "until the queue drains"
+      `-- core: left as written (the parser attached "until" to something other than the clause it introduces)
+  coverage: partial (1 restriction not composed; the extractor reports material it did not model); scope composed by the core
+  $ libri show $P p-code-grammar | sed -n '/^sentence/,/^coverage/p'
+  sentence [0,21): "Use the --force flag."
+  
+  use [f1]
+  |-- subject: (explicit)
+  `-- unmodeled, unresolved: "the --force flag"
+      `-- core: left as written (the parser read the inline code "--force" as grammar)
+  coverage: partial (1 restriction not composed; the extractor reports material it did not model); scope composed by the core
+
+A predicate read this way can be found. The result says it rests on the
+core's reading; with --extractor-scope it is not counted.
+
+  $ libri query $P predicate exit | grep '^\[\|match:'
+  [1] p-even-if-passive  status=partial  basis=structured
+    match: "Exit" [0,4): predicate of f1
+  [2] p-even-if-empty  status=partial  basis=structured
+    match: "Exit" [0,4): predicate of f1
+  [3] p-nested  status=partial  basis=read by the core from undecided words
+    match: "exit" [71,75): predicate exit, read by the core inside restriction q1
+  $ libri query $P predicate exit --extractor-scope | grep '^\[\|match:'
+  [1] p-even-if-passive  status=partial  basis=structured
+    match: "Exit" [0,4): predicate of f1
+  [2] p-even-if-empty  status=partial  basis=structured
+    match: "Exit" [0,4): predicate of f1
+
+A sentence the extractor gave nothing for: read if the parse holds, returned
+as written if not.
+
+  $ libri show $P p-sentence-read | sed -n '/^sentence/,/^coverage/p'
+  sentence [0,19): "Restart the worker."
+  
+  (nothing was extracted from this sentence)
+  core reads: restart
+  `-- object: "the worker"
+  coverage: partial (nothing was extracted from this sentence; the extractor reports material it did not model); scope composed by the core
+  $ libri show ex.snapshot docker-policy-only-containers-003 | sed -n '/^sentence/,/^coverage/p'
+  sentence [0,42): "Restart policies only apply to containers."
+  
+  (nothing was extracted from this sentence)
+  core: left as written (the parser hung "policies only apply to containers" on this clause without a relation)
+  coverage: partial (nothing was extracted from this sentence; the extractor reports material it did not model); scope composed by the core
+  $ libri audit $P | sed -n '/^restrictions the extractor/,$p'
+  restrictions the extractor left undecided: 13
+    kind named from the introducing word: 11
+    a clause, read by the core: 6
+    a clause, returned as written: 6
+    a phrase, kind named and nothing more to read: 1
+    nothing added (the extractor's own cue, or no rule): 0
+  sentences with no frame: 2 (read by the core: 1)
+  clauses read in all, counting those inside others: 9
+  regions returned as written, counting those inside read clauses: 7 (broken_phrase 1, code_as_grammar 1, marker_elsewhere 1, no_predicate 1, passive_without_auxiliary 1, several_heads 1, unplaced_words 1)

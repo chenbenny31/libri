@@ -16,7 +16,7 @@ val import_string :
 (** Decode, validate and ingest one extractor bundle. The diagnostics in the
     [Ok] case are warnings. *)
 
-val query : t -> Query.request -> Query.response
+val query : ?derived:bool -> t -> Query.request -> Query.response
 
 val forms : t -> string -> string list
 (** {!Index.expand} on the current index: what a keyword is allowed to match. *)

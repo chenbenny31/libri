@@ -9,6 +9,7 @@ let check name ok =
 let read p = In_channel.with_open_bin p In_channel.input_all
 let examples = read "fixtures/b-v0.11/examples.candidates.plain.json"
 let constructed = read "fixtures/constructed.valid.json"
+let parsed = read "fixtures/constructed.parsed.json"
 
 let json s = match Json.parse s with Ok j -> j | Error m -> failwith m
 
@@ -665,6 +666,243 @@ let () =
          List.for_all (fun q -> Refine.restriction r q = None) r.candidate.qualifiers)
        (Collection.records k));
 
+  (* --- clauses inside words the extractor left undecided --- *)
+  let p = collection_of parsed in
+  let first_restriction (r : Record.t) = List.hd r.candidate.qualifiers in
+  let link id = Clause.of_restriction (get p id) (first_restriction (get p id)) in
+  let clause_of id = match link id with Some { body = Read cl; _ } -> Some cl | _ -> None in
+  let sent_back id =
+    match link id with Some { body = Words r; _ } -> Some (Clause.reason_code r) | _ -> None
+  in
+  let parts (cl : Clause.clause) =
+    List.map (fun (x : Clause.phrase) -> (x.label, x.text)) cl.participants
+  in
+  check "clause: a clause is read with its predicate and participants"
+    (match clause_of "p-until" with
+    | Some cl -> cl.lemma = "drain" && parts cl = [ ("subject", "the queue") ] && cl.joined = []
+    | None -> false);
+  check "clause: an introducing word the parser hung elsewhere sends the words back"
+    (clause_of "p-until-misattached" = None
+    && sent_back "p-until-misattached" = Some "marker_elsewhere");
+  check "clause: inline code stands as one participant, whatever the parser made of its inside"
+    (match clause_of "p-code-object" with
+    | Some cl -> parts cl = [ ("subject", "you"); ("object", "git gc") ]
+    | None -> false);
+  check "clause: inline code read as a verb sends the words back"
+    (sent_back "p-code-grammar" = Some "code_as_grammar");
+  check "clause: a passive subject without a passive auxiliary sends the words back"
+    (sent_back "p-even-if-passive" = Some "passive_without_auxiliary");
+  check "clause: from the introducing word alone, the clause is found and marked as outside the cue"
+    (match link "p-even-if-empty" with
+    | Some { beyond_cue = true; text; body = Read cl; _ } ->
+        text = "even if the queue is empty" && cl.lemma = "empty" && cl.auxiliaries = [ "is" ]
+    | _ -> false);
+  check "clause: a word with no place sends the whole clause back, not the clause without it"
+    (sent_back "p-but-not-if" = Some "unplaced_words");
+  check "clause: negation and auxiliary are kept as written"
+    (match clause_of "p-negated" with
+    | Some cl -> cl.negation = Some "not" && cl.auxiliaries = [ "does" ]
+    | None -> false);
+  check "clause: clauses inside clauses, each with the word that introduces it"
+    (match clause_of "p-nested" with
+    | Some
+        {
+          lemma = "control";
+          joined =
+            [
+              {
+                reading = Some { kind = Complement; marker = "whether"; _ };
+                body =
+                  Read
+                    {
+                      lemma = "start";
+                      joined =
+                        [ { reading = Some { kind = Time "when"; _ }; body = Read { lemma = "exit"; _ }; _ } ];
+                      _;
+                    };
+                _;
+              };
+            ];
+          _;
+        } ->
+        true
+    | _ -> false);
+  check "clause: a phrase is not a clause: nothing to read and nothing wrong"
+    (link "p-phrase" = None && Refine.restriction (get p "p-phrase") (first_restriction (get p "p-phrase")) <> None);
+  check "clause: words that are not one phrase are sent back"
+    (sent_back "p-two-heads" = Some "several_heads");
+  check "clause: a participant that is not one run of words sends the clause back"
+    (sent_back "p-broken" = Some "broken_phrase");
+  check "clause: a particle belongs to the predicate"
+    (match clause_of "p-particle" with
+    | Some cl -> cl.lemma = "shut down" && List.length cl.anchor = 2
+    | None -> false);
+  check "clause: a sentence with no frame is read when its parse holds together, sent back when not"
+    ((match Clause.of_sentence (get p "p-sentence-read") with
+     | Some { body = Read cl; _ } -> cl.lemma = "restart" && parts cl = [ ("object", "the worker") ]
+     | _ -> false)
+    && (match Clause.of_sentence (get p "p-sentence-pronoun") with
+       | Some { body = Words (No_predicate "PRON"); _ } -> true
+       | _ -> false)
+    && Clause.of_sentence (get p "p-until") = None);
+  check "clause: extractor's example: a phrase negated on its own is not hung on a clause"
+    (match
+       Clause.of_restriction (get c "nr-docker-patch-only-11")
+         (List.nth (get c "nr-docker-patch-only-11").candidate.qualifiers 2)
+     with
+    | Some
+        {
+          joiner = Some "but";
+          body =
+            Read { lemma = "support"; passive = true; joined = [ { body = Words (Negation_inside _); _ } ]; _ };
+          _;
+        } ->
+        true
+    | _ -> false);
+  check "clause: extractor's example: a loosely hung clause sends the whole sentence back"
+    (match Clause.of_sentence (get c "docker-policy-only-containers-003") with
+    | Some { body = Words (Loose_clause _); _ } -> true
+    | _ -> false);
+  check "clause: restrictions the extractor decided are not read again"
+    (List.for_all
+       (fun (r : Record.t) ->
+         List.for_all
+           (fun (q : Model.qualifier) ->
+             q.interpretation <> Model.Supported || Clause.of_restriction r q = None)
+           r.candidate.qualifiers)
+       (Collection.records c @ Collection.records k));
+  (* Whatever is returned says exactly what the source says at the spans it
+     gives, lies inside the sentence, and no two parts of a clause share a
+     word. *)
+  let hull (spans : Text.span list) : Text.span =
+    {
+      start = List.fold_left (fun a (x : Text.span) -> min a x.start) max_int spans;
+      stop = List.fold_left (fun a (x : Text.span) -> max a x.stop) 0 spans;
+    }
+  in
+  let rec sound (r : Record.t) (outer : Text.span) (l : Clause.link) =
+    let says text spans =
+      String.concat " " (List.filter_map (Text.slice r.paragraph) spans) = text
+    in
+    let within (x : Text.span) = outer.start <= x.start && x.stop <= outer.stop in
+    let apart (a : Text.span) (b : Text.span) = a.stop <= b.start || b.stop <= a.start in
+    let rec disjoint = function
+      | [] -> true
+      | x :: tl -> List.for_all (apart x) tl && disjoint tl
+    in
+    says l.text l.spans && l.spans <> []
+    && List.for_all within l.spans
+    &&
+    match l.body with
+    | Words _ -> true
+    | Read cl ->
+        let mine = hull l.spans in
+        let inside (x : Text.span) = mine.start <= x.start && x.stop <= mine.stop in
+        let phrases = cl.participants @ cl.modifiers in
+        let below =
+          List.filter
+            (fun (j : Clause.link) -> match j.body with Words (Broken_phrase _) -> false | _ -> true)
+            cl.joined
+        in
+        cl.lemma <> ""
+        && List.for_all (fun (x : Clause.phrase) -> says x.text x.spans && List.for_all inside x.spans) phrases
+        && List.for_all inside cl.anchor
+        && disjoint
+             (cl.anchor
+             @ List.concat_map (fun (x : Clause.phrase) -> x.spans) phrases
+             @ List.concat_map (fun (j : Clause.link) -> j.spans) below)
+        && List.for_all (sound r mine) cl.joined
+  in
+  let all_sound (r : Record.t) =
+    List.for_all (fun (_, l) -> sound r r.target_span l) (Clause.of_record r)
+  in
+  check "clause: every reading quotes the source exactly, inside the sentence, with no word used twice"
+    (List.for_all all_sound (Collection.records c @ Collection.records p @ Collection.records k)
+    && List.exists (fun r -> Clause.of_record r <> []) (Collection.records c));
+  check "clause: each read clause and each region sent back is counted once"
+    (let read, back =
+       List.fold_left
+         (fun (n, b) (_, l) ->
+           let n', b' = Clause.tally l in
+           (n + n', b + List.length b'))
+         (0, [] |> List.length)
+         (List.concat_map Clause.of_record (Collection.records p))
+     in
+     read = 9 && back = 7);
+  let prt = runtime_of parsed in
+  check "query: a predicate the core read is found, after what the extractor framed, and named as such"
+    (let resp = Runtime.query prt (Query.Predicate "exit") in
+     ids resp = [ "p-even-if-passive"; "p-even-if-empty"; "p-nested" ]
+     && List.map (fun (r : Query.result) -> r.basis) resp.results
+        = [ Structured; Structured; Core_read ]
+     && locations resp "p-nested" = [ Read_predicate (Restriction (qu "q1"), "exit") ]);
+  check "query: with the core's readings switched off, only the extractor's frames answer"
+    (ids (Runtime.query ~derived:false prt (Query.Predicate "exit"))
+     = [ "p-even-if-passive"; "p-even-if-empty" ]
+    && ids (Runtime.query ~derived:false prt (Query.Predicate "shut down")) = []
+    && ids (Runtime.query prt (Query.Predicate "shut down")) = [ "p-particle" ]);
+  check "query: a sentence the extractor gave nothing for is found through the core's reading"
+    (let resp = Runtime.query prt (Query.Predicate "restart") in
+     ids resp = [ "p-but-not-if"; "p-sentence-read" ]
+     && locations resp "p-sentence-read" = [ Read_predicate (Whole_sentence, "restart") ]);
+  check "query: a keyword in a read clause ranks above the same keyword in words sent back"
+    (let resp = Runtime.query prt (Query.Keyword "drains") in
+     ids resp = [ "p-until"; "p-negated"; "p-until-misattached"; "p-broken" ]
+     && List.map (fun (r : Query.result) -> r.basis) resp.results
+        = [ Core_read; Core_read; Attached_words; Attached_words ]);
+  check "clause: readings are the same after save and reload"
+    (match Snapshot.of_string (Snapshot.to_string p) with
+    | Ok p' ->
+        List.for_all
+          (fun (r : Record.t) ->
+            Inspect.record r = Inspect.record (get p' (r.id :> string)))
+          (Collection.records p)
+    | Error _ -> false);
+  (* A parse damaged at random: wrong heads, cycles, wrong relations. Every
+     reading that still comes out must be sound; nothing may raise or loop. *)
+  let parse_rng = Random.State.make [| 6120 |] in
+  let relations =
+    [ "nsubj"; "nsubj:pass"; "obj"; "obl"; "advcl"; "ccomp"; "xcomp"; "conj"; "cc"; "mark"; "advmod";
+      "aux"; "aux:pass"; "cop"; "case"; "det"; "amod"; "parataxis"; "root"; "compound:prt"; "punct" ]
+  in
+  let damaged () =
+    let j = json parsed in
+    let n_records = match j with `Assoc kvs -> (match List.assoc "records" kvs with `List l -> List.length l | _ -> 0) | _ -> 0 in
+    let rec hit j times =
+      if times = 0 then j
+      else
+        let ri = Random.State.int parse_rng n_records in
+        let wi = Random.State.int parse_rng 6 in
+        let at_word = [ K "records"; I ri; K "syntax"; I 0; K "words"; I wi ] in
+        let j =
+          match Random.State.int parse_rng 3 with
+          | 0 -> set (at_word @ [ K "head" ]) (`Int (Random.State.int parse_rng 9)) j
+          | 1 ->
+              set (at_word @ [ K "deprel" ])
+                (`String (List.nth relations (Random.State.int parse_rng (List.length relations))))
+                j
+          | _ ->
+              set (at_word @ [ K "upos" ])
+                (`String (List.nth [ "VERB"; "NOUN"; "ADJ"; "ADV"; "SCONJ"; "AUX"; "PUNCT" ] (Random.State.int parse_rng 7)))
+                j
+        in
+        hit j (times - 1)
+    in
+    hit j (1 + Random.State.int parse_rng 4)
+  in
+  check "robust: 400 randomly damaged parses, every reading still sound, none crashes"
+    (List.for_all Fun.id
+       (List.init 400 (fun _ ->
+            match Import_b.import_string (text_of (damaged ())) with
+            | Ok (b, _) -> (
+                match Collection.add Collection.empty b with
+                | Ok (col, _) -> (
+                    match List.for_all all_sound (Collection.records col) with
+                    | ok -> ok
+                    | exception _ -> false)
+                | Error _ -> true)
+            | Error _ -> true)));
+
   (* --- results for the benchmark --- *)
   let rec at (j : Json.t) path : Json.t =
     match (path, j) with
@@ -798,6 +1036,7 @@ let () =
                    let c = fst (Result.get_ok (Collection.add Collection.empty b)) in
                    (* ...and composition must still account for every qualifier. *)
                    assert (List.for_all accounted (Collection.records c));
+                   assert (List.for_all all_sound (Collection.records c));
                    assert (
                      match Snapshot.of_string (Snapshot.to_string c) with
                      | Ok c' -> Collection.equal c c'

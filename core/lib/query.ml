@@ -4,10 +4,11 @@ type location =
   | Predicate_of of Id.Frame.t
   | Role_of of Id.Frame.t * string
   | Cue_of of Id.Qualifier.t
+  | Read_predicate of Clause.origin * string
   | Sentence
 
 type hit = { location : location; spans : Text.span list }
-type basis = Structured | Attached_words | Source_only
+type basis = Structured | Core_read | Attached_words | Source_only
 
 type step =
   | Under_negation
@@ -73,7 +74,10 @@ let inside (outer : Text.span) (s : Text.span) = outer.start <= s.start && s.sto
 
 (* Every extracted part of the record whose words overlap the span, or
    [Sentence] when none does. *)
-let locate (r : Record.t) (s : Text.span) : location list =
+let overlaps (spans : Text.span list) (s : Text.span) =
+  List.exists (fun (x : Text.span) -> x.start < s.stop && s.start < x.stop) spans
+
+let locate clauses (r : Record.t) (s : Text.span) : location list =
   let c = r.candidate in
   let in_frames =
     List.concat_map
@@ -91,7 +95,16 @@ let locate (r : Record.t) (s : Text.span) : location list =
         if covers q.cue s then Some (Cue_of q.qualifier_id) else None)
       c.qualifiers
   in
-  match in_frames @ in_cues with [] -> [ Sentence ] | found -> found
+  let in_read =
+    List.concat_map
+      (fun (origin, link) ->
+        List.filter_map
+          (fun (lemma, anchor) ->
+            if overlaps anchor s then Some (Read_predicate (origin, lemma)) else None)
+          (Clause.predicates link))
+      clauses
+  in
+  match in_frames @ in_cues @ in_read with [] -> [ Sentence ] | found -> found
 
 let basis_of (r : Record.t) hits =
   let decided id =
@@ -105,25 +118,23 @@ let basis_of (r : Record.t) hits =
         match h.location with
         | Predicate_of _ | Role_of _ -> true
         | Cue_of id -> decided id
-        | Sentence -> false)
+        | Read_predicate _ | Sentence -> false)
       hits
   then Structured
+  else if List.exists (fun h -> match h.location with Read_predicate _ -> true | _ -> false) hits
+  then Core_read
   else if List.exists (fun h -> match h.location with Cue_of _ -> true | _ -> false) hits then
     Attached_words
   else Source_only
 
-let rank = function Structured -> 0 | Attached_words -> 1 | Source_only -> 2
+let rank = function Structured -> 0 | Core_read -> 1 | Attached_words -> 2 | Source_only -> 3
 
 let order results =
   List.stable_sort
     (fun a b -> compare (rank a.basis, a.position) (rank b.basis, b.position))
     results
 
-let rec dedup = function
-  | a :: (b :: _ as tl) -> if a = b then dedup tl else a :: dedup tl
-  | l -> l
-
-let run collection index request =
+let run ?(derived = true) collection index request =
   let respond ?problem ?(neighbours = []) results =
     {
       request;
@@ -145,11 +156,13 @@ let run collection index request =
       if Index.normalize_lemma lemma = "" then respond ~problem:"empty predicate" []
       else
         let found = Index.frames_with_lemma index lemma in
+        let read = if derived then Index.read_with_lemma index lemma else [] in
+        let wanted = Index.normalize_lemma lemma in
         respond
           (List.map
              (fun p ->
                let r = Collection.get collection p in
-               let hits =
+               let in_frames =
                  List.filter_map
                    (fun (p', id) ->
                      if p' <> p then None
@@ -160,8 +173,26 @@ let run collection index request =
                          (Record.frame r id))
                    found
                in
-               { position = p; record = r; basis = Structured; hits })
-             (dedup (List.map fst found)))
+               let in_read =
+                 if not (List.exists (fun (p', _) -> p' = p) read) then []
+                 else
+                   List.concat_map
+                     (fun (origin, link) ->
+                       List.filter_map
+                         (fun (l, anchor) ->
+                           if String.equal (Index.normalize_lemma l) wanted then
+                             Some { location = Read_predicate (origin, l); spans = anchor }
+                           else None)
+                         (Clause.predicates link))
+                     (Index.clauses index p)
+               in
+               {
+                 position = p;
+                 record = r;
+                 basis = (if in_frames <> [] then Structured else Core_read);
+                 hits = in_frames @ in_read;
+               })
+             (List.sort_uniq compare (List.map fst found @ List.map fst read)))
   | Keyword phrase -> (
       match Tokens.words phrase with
       | [] -> respond ~problem:"no words to search for" []
@@ -195,10 +226,13 @@ let run collection index request =
                     match List.filter (inside r.target_span) spans with
                     | [] -> (results, r.id :: neighbours)
                     | spans ->
+                        let clauses = if derived then Index.clauses index p else [] in
                         let hits =
                           List.concat_map
                             (fun s ->
-                              List.map (fun location -> { location; spans = [ s ] }) (locate r s))
+                              List.map
+                                (fun location -> { location; spans = [ s ] })
+                                (locate clauses r s))
                             spans
                         in
                         ( { position = p; record = r; basis = basis_of r hits; hits } :: results,

@@ -43,6 +43,61 @@ let qualifier_label ?reading (q : qualifier) =
     (match reading with Some x -> " => " ^ core_reading x | None -> "")
     (Json.quote q.cue.text)
 
+(* What the core read inside a restriction's words, or why it did not. *)
+let rec link_box ?(top = false) origin (hits : Query.location list) (l : Clause.link) : box =
+  let relation =
+    String.concat " + "
+      (Option.to_list l.joiner
+      @
+      match l.reading with
+      | Some x when Refine.relation x.kind = None && x.marker <> "" ->
+          (* "complement(whether)" and "complement(that)" are not the same. *)
+          [ Printf.sprintf "%s(%s)" (core_reading x) (String.lowercase_ascii x.marker) ]
+      | Some x -> [ core_reading x ]
+      | None -> [])
+  in
+  let found =
+    if l.beyond_cue then "   [the clause this word introduces: " ^ Json.quote l.text ^ "]" else ""
+  in
+  match l.body with
+  | Words reason ->
+      let why = Clause.reason_text reason in
+      if top && not l.beyond_cue then
+        Box (Printf.sprintf "core: left as written (%s)" why, [])
+      else
+        Box
+          ( Printf.sprintf "%s%s left as written (%s): %s"
+              (if top then "core: " else "")
+              (if relation = "" then "clause" else relation)
+              why (Json.quote l.text),
+            [] )
+  | Read c ->
+      let mark =
+        if List.mem (Query.Read_predicate (origin, c.lemma)) hits then "   <== match" else ""
+      in
+      let head =
+        match (top, relation) with
+        | true, "" -> "core reads: "
+        | true, r -> Printf.sprintf "core reads, %s: " r
+        | false, "" -> "clause: "
+        | false, r -> r ^ ": "
+      in
+      let one (p : Clause.phrase) =
+        let label =
+          if p.label = "exclusive" then "exclusive (what it singles out is not decided)" else p.label
+        in
+        Box (Printf.sprintf "%s: %s" label (Json.quote p.text), [])
+      in
+      Box
+        ( head ^ c.lemma ^ (if c.passive then " (passive)" else "") ^ mark ^ found,
+          List.map one c.participants
+          @ List.map (fun a -> Box ("auxiliary, as written: " ^ Json.quote a, [])) c.auxiliaries
+          @ (match c.negation with
+            | Some n -> [ Box ("negated by: " ^ Json.quote n, []) ]
+            | None -> [])
+          @ List.map one c.modifiers
+          @ List.map (link_box origin hits) c.joined )
+
 let reading_note : Scope.reading -> string = function
   | Guard -> "stated for the case where the condition holds"
   | Necessary -> "the condition is required; it is not stated to be enough"
@@ -112,7 +167,10 @@ and attached_box hits (a : Chain.attached) : box =
   in
   Box
     ( qualifier_label ?reading:a.reading a.qualifier ^ mark,
-      List.map (attached_box hits) a.nested
+      (match a.clause with
+      | Some l -> [ link_box ~top:true (Clause.Restriction a.qualifier.qualifier_id) hits l ]
+      | None -> [])
+      @ List.map (attached_box hits) a.nested
       @
       match a.condition with
       | Some t -> [ Box ("condition", [ chain_box hits t ]) ]
@@ -160,6 +218,7 @@ let chain ?(view = Chain.Full) ?(source = Chain.Core) buf pad hits (r : Record.t
           draw buf pad (chain_box hits t))
         cl.readings)
     ch.claims;
+  Option.iter (fun l -> draw buf pad (link_box ~top:true Clause.Whole_sentence hits l)) ch.sentence;
   match ch.coverage with
   | Some c -> line "%s; scope composed by the core" (coverage c)
   | None ->
@@ -325,6 +384,7 @@ let record ?source:from (r : Record.t) =
 
 let basis : Query.basis -> string = function
   | Structured -> "structured"
+  | Core_read -> "read by the core from undecided words"
   | Attached_words -> "attached words only"
   | Source_only -> "source text only"
 
@@ -342,6 +402,10 @@ let hit (r : Record.t) (h : Query.hit) =
         match Record.qualifier r id with
         | Some { interpretation = Unresolved; _ } -> " (unresolved)"
         | _ -> "")
+    | Read_predicate (Restriction id, lemma) ->
+        Printf.sprintf "predicate %s, read by the core inside restriction %s" lemma (qid id)
+    | Read_predicate (Whole_sentence, lemma) ->
+        Printf.sprintf "predicate %s, read by the core from the sentence" lemma
     | Sentence -> "in the sentence, outside everything extracted"
   in
   Printf.sprintf "%s %s: %s" words (spans h.spans) where

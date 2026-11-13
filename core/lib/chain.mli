@@ -67,6 +67,9 @@ and attached = {
   reading : Refine.t option;
       (** The core's reading of a restriction the extractor left undecided.
           Only with [Core]. *)
+  clause : Clause.link option;
+      (** What the core read inside the words of an undecided restriction,
+          or the reason it handed them back. Only with [Core]. *)
   nested : attached list;  (** Restrictions on this restriction. *)
   condition : t option;  (** The frame this restriction uses as its condition. *)
 }
@@ -85,6 +88,10 @@ type chain = {
       (** Usually one. More than one means frames of the same sentence that
           nothing shown connects; they may still bear on each other. *)
   coverage : Compose.coverage option;  (** With [Core] in the full view. *)
+  sentence : Clause.link option;
+      (** With [Core] in the full view, for a sentence from which the
+          extractor produced no frame: the core's reading of it, or the
+          reason it is returned as written. *)
 }
 
 val kept : view -> Model.qualifier -> bool

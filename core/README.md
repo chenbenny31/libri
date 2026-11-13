@@ -70,8 +70,10 @@ One tree per matching statement:
   of its own, so a form it has never seen written matches only itself.
 - Each result says what it rests on: `structured` (a predicate, a
   participant, or a restriction whose meaning the extractor decided),
+  `core_read` (the predicate of a clause the core read inside words the
+  extractor left unresolved; the extractor did not vouch for it),
   `attached words only` (an unresolved restriction), or `source text only`
-  (nothing extracted covers the match).
+  (nothing extracted covers the match). Results come in that order.
 - A keyword found only in a neighbouring sentence of the paragraph is not a
   result; those records are listed separately.
 
@@ -102,6 +104,8 @@ Matching never looks at the view, so every view returns the same records in
 the same order; only what is shown of each statement changes.
 `--scope-removed` leaves out the proposed structure and the restriction
 kinds that the extractor's own `scope_operators_removed` ablation removes.
+`--extractor-scope` is different: it also stops clauses read by the core
+from counting as matches, so a predicate query can return fewer records.
 
 `test/fixtures/queries.example.json` is an example, not the annotated
 retrieval reference.
@@ -131,23 +135,48 @@ condition, concession, time, purpose, complement, exclusive, contrast,
 alternative, circumstance, adverb, particle, participant. It does not break
 them into frames and does not decide what an "only" focuses on.
 
+**Clauses inside those words** (`lib/clause.mli`). Where the words are a
+clause, the core reads its predicate, participants and modifiers from the
+extractor's parse, and the clauses inside it in turn. Auxiliaries and
+negation are kept as written, not interpreted. A predicate read this way can
+be found by `query ... predicate`; the result's basis is then `core_read`,
+ranked after everything the extractor framed.
+
+**Back to the source words when the parse is wrong.** A clause is read only
+if every word in it has a place. If the parse of the region does not hold
+together, nothing is read from it: the words come back unchanged with a
+reason code. The reasons are checks on the parse itself, not on meaning:
+
+| Reason | What was seen |
+| --- | --- |
+| `code_as_grammar` | inline code given a grammatical job (a verb, a coordinated clause) |
+| `marker_elsewhere` | the introducing word attached to something other than its clause |
+| `passive_without_auxiliary` | a subject marked passive, no passive auxiliary |
+| `loose_clause` | a clause hung on another with no relation (parataxis) |
+| `unplaced_words` | a word with no place in the clause |
+| `negation_inside_phrase` | a phrase negated on its own ("not for major upgrades") |
+| `broken_phrase` | a participant or clause that is not one run of text |
+| `several_heads`, `no_predicate` | not one phrase, or no verb to read |
+
+A clause that cannot be read inside one that can is returned the same way,
+without affecting the outer one. The same reading is tried on a sentence the
+extractor produced no frame for.
+
 ```text
-conditional if: "If"   (stated for the case where the condition holds)
-|-- condition
-|   `-- stop [f2]
-|       |-- subject: "you"
-|       |-- object: "container"
-|       `-- manner: "manually"
-`-- consequent
-    `-- ignore [f1]
-        |-- subject: "restart policy"
-        |-- passive_auxiliary: "is"
-        |-- unmodeled, unresolved => time(until): "until the Docker daemon restarts"
-        `-- unmodeled, unresolved => alternative: "or the container is manually restarted"
-coverage: partial (2 restrictions not composed; ...); scope composed by the core
+restart [f1]
+|-- subject: "Docker"
+|-- object: "container"
+`-- if, unresolved: "if"
+    `-- condition
+        `-- exit [f2]
+            |-- subject: "it" (reference unresolved)
+            `-- unmodeled, unresolved => alternative: "or if the daemon restarts, but not if you stopped the container yourself"
+                `-- core reads, or + condition(if): restart
+                    |-- subject: "the daemon"
+                    `-- but left as written (no place in the clause for "if" (mark)): "but not if you stopped the container yourself"
 ```
 
-On the 32 development records (2026-11-12):
+On the 32 development records (2026-11-12), from `libri audit`:
 
 | | Extractor as emitted | With the core's additions |
 | --- | ---: | ---: |
@@ -157,16 +186,40 @@ On the 32 development records (2026-11-12):
 | Unresolved restrictions with a stated kind | 0 of 40 | 32 of 40 |
 | Sentences counted as whole | 3 | 3 |
 
-What this does and does not show. The core's tree equals the extractor's on
-all 3 sentences where the extractor proposed one (`libri audit FILE`). The
-other numbers count what was produced, not what is right: nobody has judged
-the added trees and readings against the source, and the rules were written
-looking at these same 32 sentences. A sentence still counts as whole only
-when the extractor itself reports full coverage.
+What became of the 40 restrictions the extractor left unresolved:
 
-In `libri run` output the additions are under `statement.composed` and each
-restriction's `core_reading`, and the file's `scope_source` says which mode
-it was written in.
+| | |
+| --- | ---: |
+| A clause, read by the core | 16 |
+| A clause, returned as written with a reason | 5 |
+| A phrase: kind named, nothing more to read | 15 |
+| The extractor's own cue, nothing added | 4 |
+
+Counting clauses inside clauses, 29 were read and 10 regions were returned
+as written: 4 `code_as_grammar` and one each of the six other reasons that
+occur. That includes all 3 sentences the extractor produced no frame for:
+none of them could be read.
+
+What this does and does not show. The core's scope tree equals the
+extractor's on all 3 sentences where the extractor proposed one. Every
+reading quotes the source exactly at the spans it gives and uses no word
+twice; that is tested, including on randomly damaged parses. The other
+numbers count what was produced, not what is right: nobody has judged the
+added trees, kinds and clauses against the source, and the rules were
+written looking at these same 32 sentences. The checks catch a parse that
+contradicts itself. They cannot catch one that is wrong but consistent, for
+example a clause attached to the wrong verb. A sentence still counts as
+whole only when the extractor itself reports full coverage.
+
+The checks are strict on purpose, and that has a cost: "until the Docker
+daemon restarts" is returned as written because the parser hung "until" on
+"daemon", although the clause itself would have read correctly.
+
+In `libri run` output the additions are under `statement.composed`
+(including `core_sentence`), each restriction's `core_reading` and
+`core_clause`, and matches with `"in": "core_clause_predicate"`. The file's
+`scope_source` says which mode it was written in. With `--extractor-scope`
+none of this is produced or counted.
 
 ## Layout
 
@@ -190,6 +243,7 @@ Reading order for the design: `model.ml`, `record.mli`, `query.mli`,
 | `lib/inspect.ml`, `lib/repl.ml` | Text views and the command language |
 | `lib/scope.ml`, `lib/compose.ml` | The core's scope tree and the rules that build it |
 | `lib/refine.ml` | Kinds of restriction read from the extractor's parse |
+| `lib/clause.ml` | Clauses read inside unresolved words; the checks that send words back as written |
 | `lib/text.ml` | Code point spans over UTF-8 text |
 | `lib/json.ml`, `lib/sha256.ml`, `lib/decode.ml`, `lib/diagnostic.ml` | Support |
 | `bin/main.ml` | `libri` command |
@@ -208,6 +262,11 @@ records. Do not edit it.
 for cases the real data does not contain (non-ASCII text, the two modal
 scope orders, an unrecorded order, a condition around a modal). It is not
 extractor output.
+
+`test/fixtures/constructed.parsed.json` is also written by hand: short
+sentences, each with a hand-written parse, one per behaviour of
+`lib/clause.ml` (a clause read, each reason for returning words as written).
+It is not the output of the extractor or of any parser.
 
 ## Rough scale check
 

@@ -113,7 +113,7 @@ let () =
       let q = String.concat " " words in
       let request = if kind = "predicate" then Query.Predicate q else Query.Keyword q in
       print_string
-        (Inspect.response ~view:o.view ~source:o.source (Runtime.query (open_any path) request))
+        (Inspect.response ~view:o.view ~source:o.source (Runtime.query ~derived:(o.source = Chain.Core) (open_any path) request))
   | [ "run"; queries; file ] -> cmd_run o queries file
   | [ "show"; path; id ] -> (
       match Collection.find (Runtime.collection (open_any path)) (Id.Record.of_string id) with

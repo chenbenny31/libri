@@ -66,6 +66,58 @@ let audit c =
        "records: %d\nextractor proposed a structure: %d (same tree here: %d, different: %d)\nextractor proposed none, composed here with at least one operator: %d\nwhole sentences: %d\noperators placed: %d\n"
        (Collection.size c) (!same + !different) !same !different !composed_without_proposal
        !whole !operators);
+  (* What became of each restriction the extractor left undecided. *)
+  let undecided = ref 0 and named = ref 0 and read = ref 0 and back = ref 0 and phrase = ref 0 in
+  let untouched = ref 0 and clauses = ref 0 and reasons = ref [] in
+  let no_frame = ref 0 and sentences_read = ref 0 in
+  let note (reason, _) =
+    let code = Clause.reason_code reason in
+    reasons := (code, 1 + Option.value (List.assoc_opt code !reasons) ~default:0)
+               :: List.remove_assoc code !reasons
+  in
+  List.iter
+    (fun (r : Record.t) ->
+      (match Clause.of_sentence r with
+      | None -> ()
+      | Some l ->
+          incr no_frame;
+          let n, handed = Clause.tally l in
+          clauses := !clauses + n;
+          List.iter note handed;
+          if (match l.body with Read _ -> true | Words _ -> false) then incr sentences_read);
+      List.iter
+        (fun (q : Model.qualifier) ->
+          if q.interpretation <> Model.Supported then (
+            incr undecided;
+            let kind = Refine.restriction r q in
+            if kind <> None then incr named;
+            match Clause.of_restriction r q with
+            | Some l ->
+                let n, handed = Clause.tally l in
+                clauses := !clauses + n;
+                List.iter note handed;
+                (match l.body with Read _ -> incr read | Words _ -> incr back)
+            | None -> if kind <> None then incr phrase else incr untouched))
+        r.candidate.qualifiers)
+    (Collection.records c);
+  Buffer.add_string buf
+    (Printf.sprintf
+       "restrictions the extractor left undecided: %d\n\
+       \  kind named from the introducing word: %d\n\
+       \  a clause, read by the core: %d\n\
+       \  a clause, returned as written: %d\n\
+       \  a phrase, kind named and nothing more to read: %d\n\
+       \  nothing added (the extractor's own cue, or no rule): %d\n\
+        sentences with no frame: %d (read by the core: %d)\n\
+        clauses read in all, counting those inside others: %d\n\
+        regions returned as written, counting those inside read clauses: %s\n"
+       !undecided !named !read !back !phrase !untouched !no_frame !sentences_read !clauses
+       (match List.sort compare !reasons with
+       | [] -> "0"
+       | l ->
+           Printf.sprintf "%d (%s)"
+             (List.fold_left (fun n (_, k) -> n + k) 0 l)
+             (String.concat ", " (List.map (fun (code, k) -> Printf.sprintf "%s %d" code k) l))));
   Buffer.contents buf
 
 let import_report (batch : Collection.batch) (summary : Collection.summary) warnings =

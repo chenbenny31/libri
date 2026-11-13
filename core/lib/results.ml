@@ -46,6 +46,44 @@ let core_reading (x : Refine.t option) : Json.t =
           ("rule", s x.rule);
         ]
 
+let phrase_of (p : Clause.phrase) : Json.t =
+  `Assoc [ ("label", s p.label); ("text", s p.text); ("spans", spans p.spans) ]
+
+(* A clause the core read inside undecided words, or the words handed back
+   with the reason. Exactly one of "read" and "left_as_written" is set. *)
+let rec core_clause (l : Clause.link) : Json.t =
+  `Assoc
+    [
+      ("joiner", opt s l.joiner);
+      ("relation", core_reading l.reading);
+      ("text", s l.text);
+      ("spans", spans l.spans);
+      ("outside_attached_words", `Bool l.beyond_cue);
+      ( "read",
+        match l.body with
+        | Words _ -> `Null
+        | Read c ->
+            `Assoc
+              [
+                ("predicate", `Assoc [ ("lemma", s c.lemma); ("spans", spans c.anchor) ]);
+                ("passive", `Bool c.passive);
+                ("auxiliaries_as_written", `List (List.map s c.auxiliaries));
+                ("negated_by", opt s c.negation);
+                ("participants", `List (List.map phrase_of c.participants));
+                ("modifiers", `List (List.map phrase_of c.modifiers));
+                ("clauses", `List (List.map core_clause c.joined));
+              ] );
+      ( "left_as_written",
+        match l.body with
+        | Read _ -> `Null
+        | Words reason ->
+            `Assoc
+              [
+                ("reason", s (Clause.reason_code reason));
+                ("detail", s (Clause.reason_text reason));
+              ] );
+    ]
+
 let rec composed (x : Scope.t) : Json.t =
   match x with
   | Atom id -> `Assoc [ ("frame", fid id) ]
@@ -67,7 +105,7 @@ let rec composed (x : Scope.t) : Json.t =
           ("consequent", composed consequent);
         ]
 
-let restriction ?reading (q : Model.qualifier) : Json.t =
+let restriction ?reading ?clause (q : Model.qualifier) : Json.t =
   `Assoc
     ([ ("id", qid q.qualifier_id); ("kind", s q.qualifier_kind) ]
     @ phrase q.cue
@@ -80,6 +118,7 @@ let restriction ?reading (q : Model.qualifier) : Json.t =
         ("interpretation", s (Model.interpretation_to_string q.interpretation));
       ]
     @ (match reading with Some x -> [ ("core_reading", core_reading x) ] | None -> [])
+    @ (match clause with Some l -> [ ("core_clause", core_clause l) ] | None -> [])
     @
     match q.action with
     | Modal_cue { force; order } ->
@@ -122,7 +161,8 @@ let statement ?(source = Chain.Core) view (r : Record.t) : Json.t =
   let c = r.candidate in
   let one (q : Model.qualifier) =
     match source with
-    | Chain.Core -> restriction ~reading:(Refine.restriction r q) q
+    | Chain.Core ->
+        restriction ~reading:(Refine.restriction r q) ?clause:(Clause.of_restriction r q) q
     | Chain.Extractor -> restriction q
   in
   `Assoc
@@ -148,6 +188,9 @@ let statement ?(source = Chain.Core) view (r : Record.t) : Json.t =
                          `Assoc [ ("readings", `List (List.map composed cl.readings)) ])
                        comp.claims) );
                 ("whole_sentence", `Bool (comp.coverage = Whole));
+                (* Only for a sentence the extractor produced no frame for. *)
+                ( "core_sentence",
+                  match Clause.of_sentence r with Some l -> core_clause l | None -> `Null );
                 ( "not_composed",
                   `List (List.map (fun ((id : Id.Qualifier.t), _) -> qid id) comp.residual) );
               ] );
@@ -156,6 +199,7 @@ let statement ?(source = Chain.Core) view (r : Record.t) : Json.t =
 
 let basis : Query.basis -> string = function
   | Structured -> "structured"
+  | Core_read -> "core_read"
   | Attached_words -> "attached_words"
   | Source_only -> "source_only"
 
@@ -175,6 +219,13 @@ let hit (r : Record.t) (h : Query.hit) : Json.t =
             opt
               (fun (q : Model.qualifier) -> s (Model.interpretation_to_string q.interpretation))
               (Record.qualifier r id) );
+        ]
+    | Read_predicate (origin, lemma) ->
+        [
+          ("in", s "core_clause_predicate");
+          ("lemma", s lemma);
+          ( "restriction",
+            match origin with Restriction id -> qid id | Whole_sentence -> `Null );
         ]
     | Sentence -> [ ("in", s "sentence") ])
 
@@ -227,11 +278,11 @@ let count_by f xs : Json.t =
 
 let milliseconds x : Json.t = `Float (Float.round (x *. 1e7) /. 1e4)
 
-let time_query rt request runs : Json.t =
+let time_query ~derived rt request runs : Json.t =
   let samples =
     List.init runs (fun _ ->
         let t0 = Unix.gettimeofday () in
-        ignore (Runtime.query rt request);
+        ignore (Runtime.query ~derived rt request);
         Unix.gettimeofday () -. t0)
     |> List.sort compare
   in
@@ -245,8 +296,10 @@ let time_query rt request runs : Json.t =
 
 let run ?timing ?(source = Chain.Core) ~view rt (queries : query list) : Json.t =
   let c = Runtime.collection rt in
+  (* The extractor-only answer does not count what the core read. *)
+  let derived = source = Chain.Core in
   let one (q : query) : Json.t =
-    let resp = Runtime.query rt q.request in
+    let resp = Runtime.query ~derived rt q.request in
     let kind, text =
       match q.request with
       | Keyword t -> ("keyword", t)
@@ -275,7 +328,7 @@ let run ?timing ?(source = Chain.Core) ~view rt (queries : query list) : Json.t 
             `List (List.map (fun (id : Id.Record.t) -> s (id :> string)) resp.neighbours) );
         ]
       @ (match timing with
-        | Some runs when runs > 0 -> [ ("latency_ms", time_query rt q.request runs) ]
+        | Some runs when runs > 0 -> [ ("latency_ms", time_query ~derived rt q.request runs) ]
         | _ -> [])
       @ [ ("results", `List (List.map (result ~source view) resp.results)) ])
   in

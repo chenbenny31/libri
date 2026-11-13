@@ -15,7 +15,9 @@ type request =
           and "stores" finds "stored" once the collection has seen that
           "stores" is a form of [store]. *)
   | Predicate of string
-      (** Frames whose predicate has this lemma, e.g. ["add"], ["take effect"]. *)
+      (** Frames whose predicate has this lemma, e.g. ["add"], ["take effect"];
+          and, unless switched off, clauses with that predicate which the
+          core read inside words the extractor left undecided. *)
   | Record of string  (** One record by id. *)
 
 (** Where a match is. *)
@@ -23,6 +25,8 @@ type location =
   | Predicate_of of Id.Frame.t
   | Role_of of Id.Frame.t * string  (** Inside a participant; the role name. *)
   | Cue_of of Id.Qualifier.t  (** Inside the words of a restriction. *)
+  | Read_predicate of Clause.origin * string
+      (** The predicate of a clause the core read ({!Clause}); the lemma. *)
   | Sentence
       (** In the target sentence but outside everything extracted from it. *)
 
@@ -34,6 +38,10 @@ type basis =
   | Structured
       (** A match in a predicate, a participant, or a restriction whose
           interpretation the extractor decided. *)
+  | Core_read
+      (** Nothing the extractor decided, but the predicate of a clause the
+          core read from words the extractor left undecided. The extractor
+          did not vouch for it. *)
   | Attached_words
       (** Only in restrictions the extractor kept as words without deciding
           what they mean. *)
@@ -70,8 +78,8 @@ type result = {
 type response = {
   request : request;
   results : result list;
-      (** [Structured] first, then [Attached_words], then [Source_only];
-          within each, order of import. *)
+      (** [Structured] first, then [Core_read], [Attached_words],
+          [Source_only]; within each, order of import. *)
   neighbours : Id.Record.t list;
       (** Records where the keyword occurs only in a neighbouring sentence
           of the paragraph. Their statements are about a different sentence,
@@ -81,4 +89,6 @@ type response = {
 }
 
 val placements : Record.t -> placement list
-val run : Collection.t -> Index.t -> request -> response
+val run : ?derived:bool -> Collection.t -> Index.t -> request -> response
+(** [derived] (default [true]) lets clauses read by the core count as
+    matches. With [false] the answer rests on the extractor's output alone. *)

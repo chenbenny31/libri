@@ -26,6 +26,7 @@ type t =
 and attached = {
   qualifier : Model.qualifier;
   reading : Refine.t option;
+  clause : Clause.link option;
   nested : attached list;
   condition : t option;
 }
@@ -38,6 +39,7 @@ type chain = {
   proposed : bool;
   claims : claim list;
   coverage : Compose.coverage option;
+  sentence : Clause.link option;
 }
 
 let rec shown = function
@@ -80,6 +82,7 @@ let of_record ?(view = Full) ?(source = Extractor) (r : Record.t) : chain =
               {
                 qualifier = q;
                 reading = (match source with Core -> Refine.restriction r q | Extractor -> None);
+                clause = (match source with Core -> Clause.of_restriction r q | Extractor -> None);
                 nested = attach (Qualifier q.qualifier_id);
                 condition =
                   Option.map
@@ -159,6 +162,7 @@ let of_record ?(view = Full) ?(source = Extractor) (r : Record.t) : chain =
         proposed = true;
         claims = claims @ missed;
         coverage = Some composition.coverage;
+        sentence = Clause.of_sentence r;
       }
   | _ ->
       let structure = match view with Full -> c.structure | _ -> None in
@@ -215,4 +219,5 @@ let of_record ?(view = Full) ?(source = Extractor) (r : Record.t) : chain =
         proposed = structure <> None;
         claims = List.map (fun t -> { readings = [ t ] }) roots;
         coverage = None;
+        sentence = None;
       }

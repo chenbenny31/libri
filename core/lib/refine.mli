@@ -35,9 +35,21 @@ type kind =
   | Separate_clause
       (** A clause of its own that the parser hung on this frame. It is not
           a restriction on the frame. *)
+  | Subordinate of string
+      (** A clause introduced by some other subordinator ("though",
+          "because"); the word. Which relation it expresses is not decided. *)
 
-type t = { kind : kind; marker : string; rule : string }
-(** [marker] is the word or words that decided the kind, as written. *)
+type t = {
+  kind : kind;
+  marker : string;  (** The word or words that decided the kind, as written. *)
+  rule : string;
+  lead : int;  (** How many leading words of the phrase make up the marker. *)
+}
+
+val classify : words:Model.word list -> top:Model.word -> t option
+(** The same reading for any run of parsed words: [words] in text order
+    without punctuation, [top] the word the others hang from. {!Clause}
+    uses this for the clauses inside a restriction. *)
 
 val restriction : Record.t -> Model.qualifier -> t option
 (** [None] when the extractor decided the restriction itself, when it is
