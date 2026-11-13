@@ -321,6 +321,9 @@ let parsed_words ctx path kvs : Model.word list option =
           (fun i s ->
             let p = at spath i in
             let* skvs = obj ctx p s in
+            let sentence =
+              match List.assoc_opt "sentence_id" skvs with Some (`Int n) -> n | _ -> i + 1
+            in
             let* ws = list_field ctx p skvs "words" in
             all
               (fun k w ->
@@ -341,11 +344,18 @@ let parsed_words ctx path kvs : Model.word list option =
                 let* start = start in
                 let* stop = stop in
                 let* lemma = lemma in
+                let text k = match List.assoc_opt k wk with Some (`String v) -> v | _ -> "" in
+                let number k = match List.assoc_opt k wk with Some (`Int v) -> v | _ -> 0 in
                 Some
                   {
                     Model.surface;
                     lemma = Option.value lemma ~default:surface;
                     word_span = { Text.start; stop };
+                    upos = text "upos";
+                    deprel = text "deprel";
+                    sentence;
+                    index = number "id";
+                    head = number "head";
                   })
               ws)
           sentences

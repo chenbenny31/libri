@@ -148,9 +148,15 @@ type word = {
   surface : string;
   lemma : string;  (** The parser's dictionary form, e.g. ["store"] for ["stores"]. *)
   word_span : Text.span;
+  upos : string;  (** Universal part of speech, e.g. ["VERB"], ["ADP"]. *)
+  deprel : string;  (** Dependency relation to its head, e.g. ["advcl"], ["obl"]. *)
+  sentence : int;
+  index : int;  (** Word number within its sentence. *)
+  head : int;  (** [index] of the head word; 0 for the root. *)
 }
-(** One word of the paragraph as the extractor's parser saw it. The core
-    uses these only to match keywords; it does not read the parse. *)
+(** One word of the paragraph as the extractor's parser saw it. Used to
+    match keywords, and by {!Refine} to read restrictions the extractor
+    left as words. *)
 
 type bundle = {
   schema_version : string;

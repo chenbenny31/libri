@@ -20,7 +20,12 @@ let open_any path : Runtime.t =
   rt
 
 (* Options may appear anywhere; what is left are the positional arguments. *)
-type options = { view : Chain.view; out : string option; timing : int option }
+type options = {
+  view : Chain.view;
+  source : Chain.source;
+  out : string option;
+  timing : int option;
+}
 
 let rec options acc = function
   | "--scope-removed" :: tl ->
@@ -29,6 +34,9 @@ let rec options acc = function
   | "--frames-only" :: tl ->
       let o, rest = options acc tl in
       ({ o with view = Chain.Frames_only }, rest)
+  | "--extractor-scope" :: tl ->
+      let o, rest = options acc tl in
+      ({ o with source = Chain.Extractor }, rest)
   | "--no-timing" :: tl ->
       let o, rest = options acc tl in
       ({ o with timing = None }, rest)
@@ -64,7 +72,9 @@ let cmd_import (o : options) bundles =
 let cmd_run (o : options) queries_path file =
   let queries = ok (Results.parse_queries (ok (Repl.read_file queries_path))) in
   let rt = open_any file in
-  let text = Results.to_string (Results.run ?timing:o.timing ~view:o.view rt queries) in
+  let text =
+    Results.to_string (Results.run ?timing:o.timing ~source:o.source ~view:o.view rt queries)
+  in
   match o.out with
   | None -> print_string text
   | Some path ->
@@ -86,23 +96,28 @@ let usage =
   \  libri digest BUNDLE.json                     stable digest, as the extractor's replay check\n\
    FILE is an extractor bundle or a snapshot.\n\
    query and run also take: --scope-removed | --frames-only   (same records, less of each shown)\n\
+   query, run and show also take: --extractor-scope   (show only what the extractor emitted;\n\
+  \                  the default adds the core's composed scope and readings)\n\
    run also takes: --timing N (default 20 runs per query) | --no-timing"
 
 let () =
   let run rt line = match Repl.execute rt line with Some s -> print_string s | None -> () in
   let o, args =
-    options { view = Chain.Full; out = None; timing = Some 20 } (List.tl (Array.to_list Sys.argv))
+    options
+      { view = Chain.Full; source = Chain.Core; out = None; timing = Some 20 }
+      (List.tl (Array.to_list Sys.argv))
   in
   match args with
   | "import" :: bundles -> cmd_import o bundles
   | "query" :: path :: (("keyword" | "predicate") as kind) :: (_ :: _ as words) ->
       let q = String.concat " " words in
       let request = if kind = "predicate" then Query.Predicate q else Query.Keyword q in
-      print_string (Inspect.response ~view:o.view (Runtime.query (open_any path) request))
+      print_string
+        (Inspect.response ~view:o.view ~source:o.source (Runtime.query (open_any path) request))
   | [ "run"; queries; file ] -> cmd_run o queries file
   | [ "show"; path; id ] -> (
       match Collection.find (Runtime.collection (open_any path)) (Id.Record.of_string id) with
-      | Some r -> print_string (Inspect.record r)
+      | Some r -> print_string (Inspect.record ~source:o.source r)
       | None ->
           Printf.eprintf "no record %s in %s\n" id path;
           exit 1)

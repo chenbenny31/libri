@@ -28,13 +28,24 @@ let draw buf pad (Box (label, kids)) =
   in
   go pad kids
 
-let qualifier_label (q : qualifier) =
-  Printf.sprintf "%s%s: %s" q.qualifier_kind
+let core_reading (x : Refine.t) =
+  match Refine.relation x.kind with
+  | Some rel -> Printf.sprintf "%s(%s)" (Refine.kind_name x.kind) rel
+  | None -> Refine.kind_name x.kind
+
+(* The extractor's verdict first; the core's reading, if any, after an arrow. *)
+let qualifier_label ?reading (q : qualifier) =
+  Printf.sprintf "%s%s%s: %s" q.qualifier_kind
     (match q.interpretation with
     | Supported -> ""
     | Unresolved -> ", unresolved"
     | Other_interpretation s -> ", " ^ s)
+    (match reading with Some x -> " => " ^ core_reading x | None -> "")
     (Json.quote q.cue.text)
+
+let reading_note : Scope.reading -> string = function
+  | Guard -> "stated for the case where the condition holds"
+  | Necessary -> "the condition is required; it is not stated to be enough"
 
 let rec chain_box (hits : Query.location list) (t : Chain.t) : box =
   let mark loc = if List.mem loc hits then "   <== match" else "" in
@@ -47,7 +58,8 @@ let rec chain_box (hits : Query.location list) (t : Chain.t) : box =
         | Op_default -> "default"
         | Op_modal force -> Printf.sprintf "modal(%s)" force
         | Op_opaque kind -> Printf.sprintf "%s (kept, not interpreted)" kind
-        | Op_conditional { relation; _ } -> "conditional " ^ relation
+        | Op_conditional { relation; _ } | Op_condition { relation; _ } ->
+            "conditional " ^ relation
       in
       let words =
         match cue with
@@ -63,6 +75,7 @@ let rec chain_box (hits : Query.location list) (t : Chain.t) : box =
               | Some false -> "; neither side is stated to occur"
               | Some true -> "; both sides are stated to occur"
               | None -> "")
+        | Op_condition { reading; _ } -> "   (" ^ reading_note reading ^ ")"
         | _ -> ""
       in
       Box
@@ -98,7 +111,7 @@ and attached_box hits (a : Chain.attached) : box =
     if List.mem (Query.Cue_of a.qualifier.qualifier_id) hits then "   <== match" else ""
   in
   Box
-    ( qualifier_label a.qualifier ^ mark,
+    ( qualifier_label ?reading:a.reading a.qualifier ^ mark,
       List.map (attached_box hits) a.nested
       @
       match a.condition with
@@ -113,34 +126,57 @@ let view_note : Chain.view -> string option = function
         (Printf.sprintf "(view: scope removed; left out: the proposed structure and %s)"
            (String.concat ", " kinds))
 
-let chain ?(view = Chain.Full) buf pad hits (r : Record.t) =
+let coverage : Compose.coverage -> string = function
+  | Whole -> "coverage: whole sentence"
+  | Partial gaps ->
+      "coverage: partial ("
+      ^ String.concat "; "
+          (List.map
+             (function
+               | Compose.Nothing_extracted -> "nothing was extracted from this sentence"
+               | Residual n -> Printf.sprintf "%d restriction%s not composed" n (plural n)
+               | Extractor_reports_gaps -> "the extractor reports material it did not model"
+               | Several_readings -> "more than one reading"
+               | Unconnected_frames -> "frames that nothing connects")
+             gaps)
+      ^ ")"
+
+let chain ?(view = Chain.Full) ?(source = Chain.Core) buf pad hits (r : Record.t) =
   let line fmt = Printf.ksprintf (fun x -> Buffer.add_string buf (pad ^ x ^ "\n")) fmt in
-  let ch = Chain.of_record ~view r in
+  let ch = Chain.of_record ~view ~source r in
   Option.iter (fun note -> line "%s" note) (view_note view);
-  (match (ch.roots, ch.proposed, view) with
+  (match (ch.claims, ch.proposed, view) with
   | [], _, _ -> line "(nothing was extracted from this sentence)"
   | _, false, Full ->
       line "(no scope structure proposed; each restriction is under what it restricts)"
   | _ -> ());
   List.iteri
-    (fun i t ->
+    (fun i (cl : Chain.claim) ->
       if i > 0 then line "(not connected to the above)";
-      draw buf pad (chain_box hits t))
-    ch.roots;
-  let unresolved =
-    List.length
-      (List.filter
-         (fun (q : qualifier) -> q.interpretation = Unresolved && Chain.kept view q)
-         r.candidate.qualifiers)
-  in
-  if unresolved > 0 then
-    line "note: %d restriction%s unresolved: the words are attached, their meaning is not decided"
-      unresolved
-      (if unresolved = 1 then " is" else "s are")
+      let n = List.length cl.readings in
+      List.iteri
+        (fun j t ->
+          if n > 1 then line "reading %d of %d (the input does not decide between them):" (j + 1) n;
+          draw buf pad (chain_box hits t))
+        cl.readings)
+    ch.claims;
+  match ch.coverage with
+  | Some c -> line "%s; scope composed by the core" (coverage c)
+  | None ->
+      let unresolved =
+        List.length
+          (List.filter
+             (fun (q : qualifier) -> q.interpretation = Unresolved && Chain.kept view q)
+             r.candidate.qualifiers)
+      in
+      if unresolved > 0 then
+        line "note: %d restriction%s unresolved: the words are attached, their meaning is not decided"
+          unresolved
+          (if unresolved = 1 then " is" else "s are")
 
-let tree ?view ?(hits = []) r =
+let tree ?view ?source ?(hits = []) r =
   let buf = Buffer.create 512 in
-  chain ?view buf "" hits r;
+  chain ?view ?source buf "" hits r;
   Buffer.contents buf
 
 (* ---- details: every part with positions and kept fields ---- *)
@@ -269,7 +305,7 @@ let details buf pad (r : Record.t) =
           (String.concat ", " (List.map fst q.qualifier_extra)))
     c.qualifiers
 
-let record (r : Record.t) =
+let record ?source:from (r : Record.t) =
   let buf = Buffer.create 1024 in
   let line fmt = Printf.ksprintf (fun x -> Buffer.add_string buf (x ^ "\n")) fmt in
   let c = r.candidate in
@@ -281,7 +317,7 @@ let record (r : Record.t) =
   line "source: %s" (Option.value (source r) ~default:"(not recorded)");
   line "sentence %s: %s" (span r.target_span) (Json.quote (Record.sentence r));
   line "";
-  chain buf "" [] r;
+  chain ?source:from buf "" [] r;
   line "";
   line "details:";
   details buf "  " r;
@@ -315,7 +351,7 @@ let request : Query.request -> string = function
   | Predicate s -> "predicate " ^ Json.quote s
   | Record s -> "record " ^ Json.quote s
 
-let response ?(view = Chain.Full) (resp : Query.response) =
+let response ?(view = Chain.Full) ?source:from (resp : Query.response) =
   let buf = Buffer.create 1024 in
   let line fmt = Printf.ksprintf (fun x -> Buffer.add_string buf (x ^ "\n")) fmt in
   line "query: %s" (request resp.request);
@@ -341,6 +377,6 @@ let response ?(view = Chain.Full) (resp : Query.response) =
       List.iter (fun h -> line "  match: %s" (hit r h)) res.hits;
       line "  source: %s" (Option.value (source r) ~default:"(not recorded)");
       line "  sentence: %s" (Json.quote (Record.sentence r));
-      chain ~view buf "  " (List.map (fun (h : Query.hit) -> h.location) res.hits) r)
+      chain ~view ?source:from buf "  " (List.map (fun (h : Query.hit) -> h.location) res.hits) r)
     resp.results;
   Buffer.contents buf

@@ -34,7 +34,40 @@ let frame (f : Model.frame) : Json.t =
       ("independent_statement", `Bool f.independent_assertion);
     ]
 
-let restriction (q : Model.qualifier) : Json.t =
+let core_reading (x : Refine.t option) : Json.t =
+  match x with
+  | None -> `Null
+  | Some x ->
+      `Assoc
+        [
+          ("kind", s (Refine.kind_name x.kind));
+          ("relation", opt s (Refine.relation x.kind));
+          ("marker", s x.marker);
+          ("rule", s x.rule);
+        ]
+
+let rec composed (x : Scope.t) : Json.t =
+  match x with
+  | Atom id -> `Assoc [ ("frame", fid id) ]
+  | Not { by; body } ->
+      `Assoc [ ("operator", s "negation"); ("by", qid by); ("child", composed body) ]
+  | Default { by; body } ->
+      `Assoc [ ("operator", s "default"); ("by", qid by); ("child", composed body) ]
+  | Modal { by; force; body } ->
+      `Assoc
+        [ ("operator", s "modal"); ("force", s force); ("by", qid by); ("child", composed body) ]
+  | Conditional { by; relation; reading; condition; consequent } ->
+      `Assoc
+        [
+          ("operator", s "conditional");
+          ("relation", s relation);
+          ("reading", s (match reading with Guard -> "guard" | Necessary -> "necessary"));
+          ("by", qid by);
+          ("condition", composed condition);
+          ("consequent", composed consequent);
+        ]
+
+let restriction ?reading (q : Model.qualifier) : Json.t =
   `Assoc
     ([ ("id", qid q.qualifier_id); ("kind", s q.qualifier_kind) ]
     @ phrase q.cue
@@ -46,6 +79,7 @@ let restriction (q : Model.qualifier) : Json.t =
         ("condition_frame", opt fid q.condition);
         ("interpretation", s (Model.interpretation_to_string q.interpretation));
       ]
+    @ (match reading with Some x -> [ ("core_reading", core_reading x) ] | None -> [])
     @
     match q.action with
     | Modal_cue { force; order } ->
@@ -84,15 +118,41 @@ let rec structure (x : Model.structure) : Json.t =
         ]
   | Opaque kind -> `Assoc [ ("operator", s "other"); ("kind", s kind) ]
 
-let statement view (r : Record.t) : Json.t =
+let statement ?(source = Chain.Core) view (r : Record.t) : Json.t =
   let c = r.candidate in
+  let one (q : Model.qualifier) =
+    match source with
+    | Chain.Core -> restriction ~reading:(Refine.restriction r q) q
+    | Chain.Extractor -> restriction q
+  in
   `Assoc
-    [
-      ("frames", `List (List.map frame c.frames));
-      ("restrictions", `List (List.map restriction (List.filter (Chain.kept view) c.qualifiers)));
-      ( "structure",
-        match (view, c.structure) with Chain.Full, Some x -> structure x | _ -> `Null );
-    ]
+    ([
+       ("frames", `List (List.map frame c.frames));
+       ("restrictions", `List (List.map one (List.filter (Chain.kept view) c.qualifiers)));
+       (* What the extractor proposed, whichever source is shown. *)
+       ( "structure",
+         match (view, c.structure) with Chain.Full, Some x -> structure x | _ -> `Null );
+     ]
+    @
+    match (source, view) with
+    | Chain.Core, Chain.Full ->
+        let comp = Compose.of_record r in
+        [
+          ( "composed",
+            `Assoc
+              [
+                ( "claims",
+                  `List
+                    (List.map
+                       (fun (cl : Compose.claim) ->
+                         `Assoc [ ("readings", `List (List.map composed cl.readings)) ])
+                       comp.claims) );
+                ("whole_sentence", `Bool (comp.coverage = Whole));
+                ( "not_composed",
+                  `List (List.map (fun ((id : Id.Qualifier.t), _) -> qid id) comp.residual) );
+              ] );
+        ]
+    | _ -> [])
 
 let basis : Query.basis -> string = function
   | Structured -> "structured"
@@ -118,7 +178,7 @@ let hit (r : Record.t) (h : Query.hit) : Json.t =
         ]
     | Sentence -> [ ("in", s "sentence") ])
 
-let result view (res : Query.result) : Json.t =
+let result ?source view (res : Query.result) : Json.t =
   let r = res.record in
   let c = r.candidate in
   let shown = List.filter (Chain.kept view) c.qualifiers in
@@ -142,9 +202,12 @@ let result view (res : Query.result) : Json.t =
           ] );
       ("paragraph_sha256", s (Sha256.hex (Text.to_string r.paragraph)));
       ("matches", `List (List.map (hit r) res.hits));
-      ("statement", statement view r);
+      ("statement", statement ?source view r);
       ( "rendered",
-        s (Inspect.tree ~view ~hits:(List.map (fun (h : Query.hit) -> h.location) res.hits) r) );
+        s
+          (Inspect.tree ~view ?source
+             ~hits:(List.map (fun (h : Query.hit) -> h.location) res.hits)
+             r) );
     ]
 
 let view_name : Chain.view -> string = function
@@ -180,7 +243,7 @@ let time_query rt request runs : Json.t =
       ("runs", `Int runs);
     ]
 
-let run ?timing ~view rt (queries : query list) : Json.t =
+let run ?timing ?(source = Chain.Core) ~view rt (queries : query list) : Json.t =
   let c = Runtime.collection rt in
   let one (q : query) : Json.t =
     let resp = Runtime.query rt q.request in
@@ -214,13 +277,16 @@ let run ?timing ~view rt (queries : query list) : Json.t =
       @ (match timing with
         | Some runs when runs > 0 -> [ ("latency_ms", time_query rt q.request runs) ]
         | _ -> [])
-      @ [ ("results", `List (List.map (result view) resp.results)) ])
+      @ [ ("results", `List (List.map (result ~source view) resp.results)) ])
   in
   `Assoc
     [
       ("format", s format_name);
       ("version", `Int version);
       ("view", s (view_name view));
+      (* Whose scope the statements carry: the extractor's as emitted, or the
+         core's composition and readings on top of it. *)
+      ("scope_source", s (match source with Chain.Core -> "core" | Chain.Extractor -> "extractor"));
       ( "removed_restriction_kinds",
         match view with
         | Without_kinds kinds -> `List (List.map s kinds)

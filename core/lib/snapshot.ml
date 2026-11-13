@@ -132,7 +132,11 @@ let record (r : Record.t) : Json.t =
         `List
           (List.map
              (fun (w : Model.word) ->
-               `List [ `Int w.word_span.start; `Int w.word_span.stop; s w.lemma ])
+               `List
+                 [
+                   `Int w.word_span.start; `Int w.word_span.stop; s w.lemma; s w.upos;
+                   s w.deprel; `Int w.sentence; `Int w.index; `Int w.head;
+                 ])
              r.words) );
       ("input_extra", extra r.input_extra);
       ("extra", extra r.record_extra);
@@ -482,16 +486,22 @@ let d_record ctx i (j : Json.t) : Record.t option =
     all
       (fun i (w : Json.t) ->
         match w with
-        | `List [ `Int start; `Int stop; `String lemma ] -> (
+        | `List
+            [
+              `Int start; `Int stop; `String lemma; `String upos; `String deprel;
+              `Int sentence; `Int index; `Int head;
+            ] -> (
             let word_span = { Text.start; stop } in
             match Text.slice paragraph word_span with
-            | Some surface -> Some { Model.surface; lemma; word_span }
+            | Some surface ->
+                Some { Model.surface; lemma; word_span; upos; deprel; sentence; index; head }
             | None ->
                 error ctx ~code:"span.out_of_range" ~path:(at wpath i)
                   "word lies outside the paragraph";
                 None)
         | _ ->
-            type_error ctx (at wpath i) "[start, stop, lemma]";
+            type_error ctx (at wpath i)
+              "[start, stop, lemma, upos, deprel, sentence, index, head]";
             None)
       l
   in

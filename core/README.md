@@ -3,8 +3,15 @@
 Reads frozen bundles from the Python extractor, checks them, holds them in a
 typed form in memory, returns complete statements with their evidence for
 keyword queries, and saves and reloads without changing what a statement
-says. It does not extract and it does not score: the extractor decides what
-a sentence says, the benchmark decides whether that is right.
+says.
+
+**This branch (`part-a-complete-statements`) goes past the course proposal.**
+The proposal gives scope to the extractor and has the core return what the
+extractor emitted; that version is on `part-a-ocaml-core`. Here the core
+also does its own work on each statement, described under "What the core
+adds". Everything it adds is marked as the core's and sits beside the
+extractor's output, never in place of it, so the two can be scored as
+separate methods. `--extractor-scope` gives the proposal's behaviour.
 
 ## Build and test
 
@@ -54,11 +61,10 @@ One tree per matching statement:
               `-- object: "ignored files"
 ```
 
-- The tree is always the whole statement for the sentence. The scope
-  operators are the ones in the structure the extractor proposed. When it
-  proposed none, the tree is the frame with the restrictions the extractor
-  attached to it, and says so. Unresolved restrictions stay in the tree as
-  words, marked unresolved.
+- The tree is always the whole statement for the sentence. Unresolved
+  restrictions stay in the tree as words, marked unresolved, with the
+  core's reading after `=>` when it has one. With `--extractor-scope` the
+  operators are only those of the structure the extractor proposed.
 - A keyword matches other forms of the word through the lemmas in the
   extractor's parse: `policy` finds "policies". The core has no lemmatizer
   of its own, so a form it has never seen written matches only itself.
@@ -100,14 +106,67 @@ kinds that the extractor's own `scope_operators_removed` ablation removes.
 `test/fixtures/queries.example.json` is an example, not the annotated
 retrieval reference.
 
-## Cross-check: scope composition
+## What the core adds
 
-`lib/compose.ml` rebuilds a scope tree from the flat restrictions by fixed
-rules. It is not used in any query answer or result file; scope there is
-exactly what the extractor emitted. `libri audit FILE` uses it as a
-consistency check on the bundle. On the 32 development records
-(2026-11-12) the extractor proposed a structure for 3, and the rules give
-the same tree for all 3.
+The extractor gives up on the structure of a whole sentence as soon as one
+piece is unresolved, and keeps what it could not model as words. The core
+uses what is already in the bundle, the extractor's decided cues and its
+parse, to return more of each statement's conditions and restrictions.
+
+**Scope composition** (`lib/compose.mli` has the rules). The cues the
+extractor decided are nested into a tree even when other parts of the
+sentence are unresolved: negation and modal in the order the extractor
+recorded, a default outside them, a condition outermost. Two cues of one
+kind on a frame are left alone, and nothing is built around a negation or
+modal that is still unresolved.
+
+**Alternative readings.** Where the input leaves an order or a sense open,
+every reading is returned, each a complete tree. "may not" comes back as
+possibly-not and as not-permitted. Nothing chooses between them.
+
+**Readings of unresolved restrictions** (`lib/refine.mli`). For words the
+extractor attached but did not model, the core says what kind of
+restriction they are from the word that introduces them in the parse:
+condition, concession, time, purpose, complement, exclusive, contrast,
+alternative, circumstance, adverb, particle, participant. It does not break
+them into frames and does not decide what an "only" focuses on.
+
+```text
+conditional if: "If"   (stated for the case where the condition holds)
+|-- condition
+|   `-- stop [f2]
+|       |-- subject: "you"
+|       |-- object: "container"
+|       `-- manner: "manually"
+`-- consequent
+    `-- ignore [f1]
+        |-- subject: "restart policy"
+        |-- passive_auxiliary: "is"
+        |-- unmodeled, unresolved => time(until): "until the Docker daemon restarts"
+        `-- unmodeled, unresolved => alternative: "or the container is manually restarted"
+coverage: partial (2 restrictions not composed; ...); scope composed by the core
+```
+
+On the 32 development records (2026-11-12):
+
+| | Extractor as emitted | With the core's additions |
+| --- | ---: | ---: |
+| Sentences with a scope tree | 3 | 14 |
+| Scope operators placed | 4 | 18 |
+| Sentences with alternative readings | 0 | 1 |
+| Unresolved restrictions with a stated kind | 0 of 40 | 32 of 40 |
+| Sentences counted as whole | 3 | 3 |
+
+What this does and does not show. The core's tree equals the extractor's on
+all 3 sentences where the extractor proposed one (`libri audit FILE`). The
+other numbers count what was produced, not what is right: nobody has judged
+the added trees and readings against the source, and the rules were written
+looking at these same 32 sentences. A sentence still counts as whole only
+when the extractor itself reports full coverage.
+
+In `libri run` output the additions are under `statement.composed` and each
+restriction's `core_reading`, and the file's `scope_source` says which mode
+it was written in.
 
 ## Layout
 
@@ -129,7 +188,8 @@ Reading order for the design: `model.ml`, `record.mli`, `query.mli`,
 | `lib/results.ml` | Query results as JSON for the benchmark |
 | `lib/runtime.ml` | Collection plus indexes, changed only by whole successful operations |
 | `lib/inspect.ml`, `lib/repl.ml` | Text views and the command language |
-| `lib/scope.ml`, `lib/compose.ml` | Cross-check only |
+| `lib/scope.ml`, `lib/compose.ml` | The core's scope tree and the rules that build it |
+| `lib/refine.ml` | Kinds of restriction read from the extractor's parse |
 | `lib/text.ml` | Code point spans over UTF-8 text |
 | `lib/json.ml`, `lib/sha256.ml`, `lib/decode.ml`, `lib/diagnostic.ml` | Support |
 | `bin/main.ml` | `libri` command |

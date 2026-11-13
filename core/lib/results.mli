@@ -22,10 +22,16 @@ val parse_queries : string -> (query list, Diagnostic.t list) result
 (** Reads a query set:
     [{"queries": [{"id": "q1", "keyword": "store"}, {"id": "q2", "predicate": "add"}]}]. *)
 
-val statement : Chain.view -> Record.t -> Json.t
-(** One record's statement as shown in the given view. *)
+val statement : ?source:Chain.source -> Chain.view -> Record.t -> Json.t
+(** One record's statement as shown in the given view. With [Chain.Core]
+    (the default) it also carries the core's composed scope under
+    ["composed"] and, on each restriction the extractor left undecided, the
+    core's reading under ["core_reading"]. The extractor's own verdicts and
+    structure are always present and never altered, so the two can be
+    scored separately. *)
 
-val run : ?timing:int -> view:Chain.view -> Runtime.t -> query list -> Json.t
+val run :
+  ?timing:int -> ?source:Chain.source -> view:Chain.view -> Runtime.t -> query list -> Json.t
 (** [timing] is how many times each query is repeated to measure latency;
     without it no times are recorded and the output is a function of the
     collection and the queries only. *)

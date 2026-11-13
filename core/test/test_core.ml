@@ -495,79 +495,75 @@ let () =
     (List.for_all accounted (two_negations :: undecided_modal :: all_records));
 
   (* --- the chain: the extractor's structure as one tree --- *)
-  let chain ?view id c = Chain.of_record ?view (get c id) in
+  let chain ?view ?source id c = Chain.of_record ?view ?source (get c id) in
+  let roots (ch : Chain.chain) = List.concat_map (fun (cl : Chain.claim) -> cl.readings) ch.claims in
   let cue_id (q : Model.qualifier option) =
     Option.map (fun (q : Model.qualifier) -> (q.qualifier_id :> string)) q
   in
+  let scope_removed = Chain.Without_kinds Import_b.scope_operator_kinds in
   check "chain: operators outside, frame inside, each paired with the words that signalled it"
-    (match chain "git-add-default-001" c with
-    | {
-     proposed = true;
-     roots =
-       [
-         Operator
-           {
-             operator = Op_default;
-             cue = d;
-             branches =
-               [
-                 ( None,
-                   Operator
-                     {
-                       operator = Op_modal "prediction";
-                       cue = m;
-                       branches =
-                         [
-                           ( None,
-                             Operator
-                               {
-                                 operator = Op_negation;
-                                 cue = n;
-                                 branches = [ (None, Statement { frame; attached = [] }) ];
-                               } );
-                         ];
-                     } );
-               ];
-           };
-       ];
-     _;
-    } ->
+    (match roots (chain "git-add-default-001" c) with
+    | [
+     Operator
+       {
+         operator = Op_default;
+         cue = d;
+         branches =
+           [
+             ( None,
+               Operator
+                 {
+                   operator = Op_modal "prediction";
+                   cue = m;
+                   branches =
+                     [
+                       ( None,
+                         Operator
+                           {
+                             operator = Op_negation;
+                             cue = n;
+                             branches = [ (None, Statement { frame; attached = [] }) ];
+                           } );
+                     ];
+                 } );
+           ];
+       };
+    ] ->
         cue_id d = Some "q3" && cue_id m = Some "q1" && cue_id n = Some "q2"
         && frame.frame_id = fr "f1"
     | _ -> false);
   check "chain: a conditional carries both sides, each with its own restrictions"
-    (match chain "docker-restart-prerequisite-001" c with
-    | {
-     proposed = true;
-     roots =
-       [
-         Operator
-           {
-             operator =
-               Op_conditional { relation = "only_after"; direction = Main_requires_condition; _ };
-             cue;
-             branches =
-               [
-                 (Some "condition", Statement { frame = cond; attached = [ manner ] });
-                 (Some "consequent", Statement { frame = main; attached = [] });
-               ];
-           };
-       ];
-     _;
-    } ->
+    (match roots (chain "docker-restart-prerequisite-001" c) with
+    | [
+     Operator
+       {
+         operator =
+           Op_conditional { relation = "only_after"; direction = Main_requires_condition; _ };
+         cue;
+         branches =
+           [
+             (Some "condition", Statement { frame = cond; attached = [ manner ] });
+             (Some "consequent", Statement { frame = main; attached = [] });
+           ];
+       };
+    ] ->
         cue_id cue = Some "q2" && cond.frame_id = fr "f2" && main.frame_id = fr "f1"
         && manner.qualifier.qualifier_kind = "manner"
     | _ -> false);
-  check "chain: without a proposed structure no operator is invented"
-    (match chain "nr-docker-patch-only-11" c with
-    | { proposed = false; roots = [ Statement { attached; _ } ]; _ } ->
-        List.length attached = 3
-        && List.for_all
-             (fun (a : Chain.attached) -> a.qualifier.interpretation = Model.Unresolved)
-             attached
-    | _ -> false);
+  check "chain: the extractor's view invents no operator and adds no reading"
+    (let ch = chain "nr-docker-patch-only-11" c in
+     (not ch.proposed)
+     &&
+     match roots ch with
+     | [ Statement { attached; _ } ] ->
+         List.length attached = 3
+         && List.for_all
+              (fun (a : Chain.attached) ->
+                a.qualifier.interpretation = Model.Unresolved && a.reading = None)
+              attached
+     | _ -> false);
   check "chain: nothing extracted gives an empty tree, not an error"
-    ((chain "docker-policy-only-containers-003" c).roots = []);
+    (roots (chain "docker-policy-only-containers-003" c) = []);
   (* The same record with the proposed structure taken away: the condition
      frame must hang under the restriction that uses it. *)
   let unstructured =
@@ -576,44 +572,105 @@ let () =
          (set [ K "records"; I prerequisite; K "candidate"; K "candidate_structure" ] `Null ex))
   in
   check "chain: a frame used only as a condition hangs under its restriction"
-    (match chain "docker-restart-prerequisite-001" unstructured with
-    | {
-     proposed = false;
-     roots =
-       [ Statement { frame; attached = [ { qualifier; condition = Some (Statement cond); _ } ] } ];
-     _;
-    } ->
+    (match roots (chain "docker-restart-prerequisite-001" unstructured) with
+    | [ Statement { frame; attached = [ { qualifier; condition = Some (Statement cond); _ } ] } ] ->
         frame.frame_id = fr "f1"
         && qualifier.qualifier_kind = "only_after"
         && cond.frame.frame_id = fr "f2"
         && List.length cond.attached = 1
     | _ -> false);
   check "chain: 'must not' and 'not required' give different trees"
-    (match (chain "c-must-not" k, chain "c-not-required" k) with
-    | ( { roots = [ Operator { operator = Op_modal _; branches = [ (_, Operator { operator = Op_negation; _ }) ]; _ } ]; _ },
-        { roots = [ Operator { operator = Op_negation; branches = [ (_, Operator { operator = Op_modal _; _ }) ]; _ } ]; _ } ) ->
+    (match (roots (chain "c-must-not" k), roots (chain "c-not-required" k)) with
+    | ( [ Operator { operator = Op_modal _; branches = [ (_, Operator { operator = Op_negation; _ }) ]; _ } ],
+        [ Operator { operator = Op_negation; branches = [ (_, Operator { operator = Op_modal _; _ }) ]; _ } ] ) ->
         true
     | _ -> false);
-  let scope_removed = Chain.Without_kinds Import_b.scope_operator_kinds in
   check "view: with scope removed, the condition frame stands alone and other restrictions stay"
-    (match chain ~view:scope_removed "docker-restart-prerequisite-001" c with
-    | {
-     proposed = false;
-     roots = [ Statement { frame = a; attached = [] }; Statement { frame = b; attached = [ manner ] } ];
-     _;
-    } ->
+    (match roots (chain ~view:scope_removed "docker-restart-prerequisite-001" c) with
+    | [ Statement { frame = a; attached = [] }; Statement { frame = b; attached = [ manner ] } ] ->
         a.frame_id = fr "f1" && b.frame_id = fr "f2" && manner.qualifier.qualifier_kind = "manner"
     | _ -> false);
   check "view: frames only drops every restriction"
-    (match chain ~view:Frames_only "nr-docker-patch-only-11" c with
-    | { roots = [ Statement { attached = []; _ } ]; _ } -> true
+    (match roots (chain ~view:Frames_only "nr-docker-patch-only-11" c) with
+    | [ Statement { attached = []; _ } ] -> true
     | _ -> false);
+
+  (* --- the core's own scope and readings --- *)
+  check "core: where the extractor proposed a structure, the core's tree has the same shape"
+    (match (roots (chain ~source:Core "git-add-default-001" c), roots (chain "git-add-default-001" c)) with
+    | ( [ Operator { operator = Op_default; cue = Some _; branches = [ (_, Operator { operator = Op_modal _; _ }) ] } ],
+        [ Operator { operator = Op_default; branches = [ (_, Operator { operator = Op_modal _; _ }) ]; _ } ] ) ->
+        (chain ~source:Core "git-add-default-001" c).coverage = Some Compose.Whole
+    | _ -> false);
+  check "core: a condition the extractor decided becomes the outermost operator"
+    (match roots (chain ~source:Core "c-if-can" k) with
+    | [
+     Operator
+       {
+         operator = Op_condition { relation = "if"; reading = Guard };
+         branches =
+           [
+             (Some "condition", Statement _);
+             (Some "consequent", Operator { operator = Op_modal "possibility"; _ });
+           ];
+         _;
+       };
+    ] ->
+        true
+    | _ -> false);
+  check "core: an open order gives separate trees, one claim"
+    (match (chain ~source:Core "c-may-not" k).claims with
+    | [ { readings = [ Operator { operator = Op_modal _; _ }; Operator { operator = Op_negation; _ } ] } ] ->
+        true
+    | _ -> false);
+  (* "may" left undecided by the extractor, next to a negation. *)
+  let may_undecided =
+    get
+      (collection_of
+         (text_of
+            (json constructed
+            |> set [ K "records"; I 3; K "candidate"; K "qualifiers"; I 0; K "interpretation_status" ]
+                 (`String "unresolved")
+            |> remove [ K "records"; I 3; K "candidate"; K "qualifiers"; I 0; K "modal_force" ])))
+      "c-may-not"
+  in
+  check "core: undecided 'may' with a negation gives possibly-not and not-permitted"
+    (shapes may_undecided
+     = [ S_modal ("possibility", S_not f1); S_not (S_modal ("permission", f1)) ]
+    && left may_undecided = [] && accounted may_undecided);
+  let reading id n =
+    Option.map
+      (fun (x : Refine.t) -> x.kind)
+      (Refine.restriction (get c id) (List.nth (get c id).candidate.qualifiers n))
+  in
+  check "refine: what 'allows' governs is read as its complement"
+    (reading "nr-docker-patch-only-11" 1 = Some Refine.Complement);
+  check "refine: a clause joined by 'but' is a contrast, an unbound 'you' a participant"
+    (reading "nr-docker-patch-only-11" 2 = Some Refine.Contrast
+    && reading "nr-docker-patch-only-11" 0 = Some (Refine.Participant "iobj"));
+  check "refine: restrictions the extractor decided are left alone"
+    (reading "docker-restart-prerequisite-001" 0 = None
+    && reading "git-add-default-001" 1 = None);
+  check "refine: the extractor's verdict is not changed by a reading"
+    (match roots (chain ~source:Core "nr-docker-patch-only-11" c) with
+    | [ Statement { attached; _ } ] ->
+        List.for_all
+          (fun (a : Chain.attached) ->
+            a.qualifier.interpretation = Model.Unresolved && a.reading <> None)
+          attached
+    | _ -> false);
+  check "refine: without a parse there is nothing to read from"
+    (List.for_all
+       (fun (r : Record.t) ->
+         List.for_all (fun q -> Refine.restriction r q = None) r.candidate.qualifiers)
+       (Collection.records k));
 
   (* --- results for the benchmark --- *)
   let rec at (j : Json.t) path : Json.t =
     match (path, j) with
     | [], j -> j
-    | K k :: tl, `Assoc kvs -> at (List.assoc k kvs) tl
+    | K k :: tl, `Assoc kvs -> (
+        match List.assoc_opt k kvs with Some v -> at v tl | None -> `Null)
     | I i :: tl, `List l -> at (List.nth l i) tl
     | _ -> `Null
   in
@@ -655,6 +712,19 @@ let () =
      && at out [ K "queries"; I 4; K "results"; I 0; K "statement"; K "structure" ] = `Null
      && at out [ K "queries"; I 4; K "results"; I 0; K "statement"; K "restrictions" ]
         |> (function `List [ q ] -> at q [ K "kind" ] = `String "manner" | _ -> false));
+  check "results: the core's scope and readings sit beside the extractor's, never in place of them"
+    (at full [ K "scope_source" ] = `String "core"
+    && at full [ K "queries"; I 1; K "results"; I 0; K "statement"; K "restrictions"; I 1; K "interpretation" ]
+       = `String "unresolved"
+    && at full [ K "queries"; I 1; K "results"; I 0; K "statement"; K "restrictions"; I 1; K "core_reading"; K "kind" ]
+       = `String "complement"
+    && at full [ K "queries"; I 4; K "results"; I 0; K "statement"; K "composed"; K "whole_sentence" ]
+       = `Bool true
+    &&
+    let plain = Results.run ~source:Extractor ~view:Full rt queries in
+    at plain [ K "scope_source" ] = `String "extractor"
+    && at plain [ K "queries"; I 1; K "results"; I 0; K "statement"; K "composed" ] = `Null
+    && records_of plain = records_of full);
   check "results: the forms a keyword was allowed to match are recorded"
     (at full [ K "queries"; I 0; K "forms" ] = `List [ `List [ `String "policy" ] ]);
   check "results: timing adds latency and nothing else"

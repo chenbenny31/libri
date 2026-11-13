@@ -80,15 +80,25 @@ let of_record (r : Record.t) : t =
   let conditions f =
     cues f (fun q -> match q.action with Condition_cue relation -> Some relation | _ -> None)
   in
-  (* R7: a negation or modal on [f] that the extractor could not decide. *)
-  let blocked f =
-    List.exists
+  (* Negations and modals on [f] that the extractor could not decide. *)
+  let undecided f =
+    List.filter
       (fun (q : Model.qualifier) ->
         q.target = Model.Frame f
         && q.interpretation <> Supported
         && match q.action with Negation_cue | Modal_cue _ -> true | _ -> false)
       c.qualifiers
   in
+  (* R8: a lone undecided "may". *)
+  let ambiguous_may f =
+    match undecided f with
+    | [ ({ action = Modal_cue _; _ } as q) ]
+      when String.equal (String.lowercase_ascii q.cue.text) "may" ->
+        Some q
+    | _ -> None
+  in
+  (* R7. *)
+  let blocked f = undecided f <> [] && ambiguous_may f = None in
   let leave_scope_cues f =
     List.iter
       (fun (q : Model.qualifier) ->
@@ -107,7 +117,22 @@ let of_record (r : Record.t) : t =
       [ atom ])
     else
     let inner =
-      match (negation f, modal f) with
+      match (ambiguous_may f, negation f, modal f) with
+      | Some m, None, None ->
+          [
+            Scope.Modal { by = by m; force = "possibility"; body = atom };
+            Scope.Modal { by = by m; force = "permission"; body = atom };
+          ]
+      | Some m, Some (n, ()), None ->
+          [
+            Scope.Modal
+              { by = by m; force = "possibility"; body = Not { by = by n; body = atom } };
+            Scope.Not
+              { by = by n; body = Modal { by = by m; force = "permission"; body = atom } };
+          ]
+      | Some _, _, Some _ -> [ atom ]
+      | None, negation, modal -> (
+      match (negation, modal) with
       | None, None -> [ atom ]
       | Some (n, ()), None -> [ Scope.Not { by = by n; body = atom } ]
       | None, Some (m, force, _) -> [ Scope.Modal { by = by m; force; body = atom } ]
@@ -121,7 +146,7 @@ let of_record (r : Record.t) : t =
           match order with
           | Some Modal_over_negation -> [ modal_outside ]
           | Some Negation_over_modal -> [ negation_outside ]
-          | None -> [ modal_outside; negation_outside ])
+          | None -> [ modal_outside; negation_outside ]))
     in
     match default f with
     | Some (d, ()) -> List.map (fun body -> Scope.Default { by = by d; body }) inner
@@ -183,10 +208,12 @@ let of_record (r : Record.t) : t =
           leave q Not_reached
       | _ -> ())
     c.qualifiers;
+  (* A cue that ended up in a tree (R8) is not left over. *)
   let residual =
     List.filter_map
       (fun (q : Model.qualifier) ->
-        List.find_opt (fun (id, _) -> Id.Qualifier.equal id q.qualifier_id) !residual)
+        if List.exists (Id.Qualifier.equal q.qualifier_id) used then None
+        else List.find_opt (fun (id, _) -> Id.Qualifier.equal id q.qualifier_id) !residual)
       c.qualifiers
   in
   let gaps =

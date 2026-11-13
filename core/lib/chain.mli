@@ -27,6 +27,17 @@ type view =
           condition: it now stands alone, which is the loss being measured. *)
   | Frames_only  (** Predicates and participants; no restriction at all. *)
 
+(** Where the scope operators of a tree come from. *)
+type source =
+  | Extractor
+      (** The structure the extractor proposed, and nothing when it proposed
+          none. Restrictions it left undecided are shown as words. *)
+  | Core
+      (** The tree {!Compose} builds from the extractor's decided cues, with
+          alternative readings where the order is open, and with
+          {!Refine}'s reading beside each restriction the extractor left
+          undecided. *)
+
 type operator =
   | Op_negation
   | Op_modal of string
@@ -37,6 +48,8 @@ type operator =
       asserts_occurrence : bool option;
     }
   | Op_opaque of string
+  | Op_condition of { relation : string; reading : Scope.reading }
+      (** A conditional composed by the core. *)
 
 type t =
   | Operator of {
@@ -51,17 +64,30 @@ type t =
 
 and attached = {
   qualifier : Model.qualifier;
+  reading : Refine.t option;
+      (** The core's reading of a restriction the extractor left undecided.
+          Only with [Core]. *)
   nested : attached list;  (** Restrictions on this restriction. *)
   condition : t option;  (** The frame this restriction uses as its condition. *)
 }
 
+type claim = {
+  readings : t list;
+      (** One tree, or several alternatives. Each alternative is complete
+          in itself; nothing in one is to be combined with another. *)
+}
+
 type chain = {
   view : view;
+  source : source;
   proposed : bool;  (** Whether a scope structure is shown. *)
-  roots : t list;
+  claims : claim list;
       (** Usually one. More than one means frames of the same sentence that
           nothing shown connects; they may still bear on each other. *)
+  coverage : Compose.coverage option;  (** With [Core] in the full view. *)
 }
 
 val kept : view -> Model.qualifier -> bool
-val of_record : ?view:view -> Record.t -> chain
+
+val of_record : ?view:view -> ?source:source -> Record.t -> chain
+(** [source] defaults to [Extractor]. *)

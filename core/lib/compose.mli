@@ -27,6 +27,13 @@
       undecided cue belongs is unknown, so any tree drawn around it could
       put a decided operator on the wrong side of it.
 
+    - R8 "may": the extractor leaves "may" undecided because it can mean
+      "possibly" or "is permitted to". When "may" is the only undecided
+      cue on a frame, both are returned as separate readings. With a
+      negation they are the two standard ones: possibly-not
+      ([Modal possibility (Not F)]) and not-permitted
+      ([Not (Modal permission F)]). Nothing chooses between them.
+
     {2 Accounting}
 
     Every qualifier of a record ends up in exactly one place: used by an

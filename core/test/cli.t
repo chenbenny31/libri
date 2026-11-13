@@ -22,13 +22,12 @@ unresolved, with its exact source range.
   source: https://docs.docker.com/engine/daemon/live-restore/ @ dc98e192e787 section "Live restore during upgrades"
   sentence [0,183): "Live restore allows you to keep containers running across Docker daemon updates, but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades."
   
-  (no scope structure proposed; each restriction is under what it restricts)
   allow [f1]
   |-- subject: "Live restore"
-  |-- unmodeled, unresolved: "you"
-  |-- unmodeled, unresolved: "to keep containers running across Docker daemon updates"
-  `-- unmodeled, unresolved: ", but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades"
-  note: 3 restrictions are unresolved: the words are attached, their meaning is not decided
+  |-- unmodeled, unresolved => participant(iobj): "you"
+  |-- unmodeled, unresolved => complement: "to keep containers running across Docker daemon updates"
+  `-- unmodeled, unresolved => contrast: ", but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades"
+  coverage: partial (3 restrictions not composed; the extractor reports material it did not model); scope composed by the core
   
   details:
     structure: (none proposed)
@@ -60,7 +59,7 @@ The direction is kept as the extractor stated it.
   source: https://docs.docker.com/engine/containers/start-containers-automatically/ @ dc98e192e787 section "Restart policy details"
   sentence [0,73): "A restart policy only takes effect after a container starts successfully."
   
-  conditional only_after: "only after"   (main_requires_condition; neither side is stated to occur)
+  conditional only_after: "only after"   (the condition is required; it is not stated to be enough)
   |-- condition
   |   `-- start [f2]
   |       |-- subject: "container"
@@ -68,6 +67,7 @@ The direction is kept as the extractor stated it.
   `-- consequent
       `-- take effect [f1]
           `-- subject: "restart policy"
+  coverage: whole sentence; scope composed by the core
   
   details:
     structure:
@@ -105,6 +105,7 @@ Nesting order is kept: default over modal over negation.
           `-- add [f1]
               |-- subject: "git add command"
               `-- object: "ignored files"
+  coverage: whole sentence; scope composed by the core
   
   details:
     structure:
@@ -137,6 +138,7 @@ A record the extractor could not handle is still a record.
   sentence [0,42): "Restart policies only apply to containers."
   
   (nothing was extracted from this sentence)
+  coverage: partial (nothing was extracted from this sentence; the extractor reports material it did not model); scope composed by the core
   
   details:
     structure: (none proposed)
@@ -179,7 +181,7 @@ lemma, and each result says what it rests on.
     match: "policy" [10,16): subject of f1
     source: https://docs.docker.com/engine/containers/start-containers-automatically/ @ dc98e192e787 section "Restart policy details"
     sentence: "A restart policy only takes effect after a container starts successfully."
-    conditional only_after: "only after"   (main_requires_condition; neither side is stated to occur)
+    conditional only_after: "only after"   (the condition is required; it is not stated to be enough)
     |-- condition
     |   `-- start [f2]
     |       |-- subject: "container"
@@ -187,12 +189,14 @@ lemma, and each result says what it rests on.
     `-- consequent
         `-- take effect [f1]
             `-- subject: "restart policy"   <== match
+    coverage: whole sentence; scope composed by the core
   
   [2] docker-policy-only-containers-003  status=unsupported  basis=source text only
     match: "policies" [8,16): in the sentence, outside everything extracted
     source: https://docs.docker.com/engine/containers/start-containers-automatically/ @ dc98e192e787 section "Restart policy details"
     sentence: "Restart policies only apply to containers."
     (nothing was extracted from this sentence)
+    coverage: partial (nothing was extracted from this sentence; the extractor reports material it did not model); scope composed by the core
 
 A match on a frame that is only a condition comes back inside its
 conditional.
@@ -205,7 +209,7 @@ conditional.
     match: "starts" [53,59): predicate of f2
     source: https://docs.docker.com/engine/containers/start-containers-automatically/ @ dc98e192e787 section "Restart policy details"
     sentence: "A restart policy only takes effect after a container starts successfully."
-    conditional only_after: "only after"   (main_requires_condition; neither side is stated to occur)
+    conditional only_after: "only after"   (the condition is required; it is not stated to be enough)
     |-- condition
     |   `-- start [f2]   <== match
     |       |-- subject: "container"
@@ -213,6 +217,7 @@ conditional.
     `-- consequent
         `-- take effect [f1]
             `-- subject: "restart policy"
+    coverage: whole sentence; scope composed by the core
 
 Nesting order is the meaning: default over modal over negation.
 
@@ -230,6 +235,7 @@ Nesting order is the meaning: default over modal over negation.
             `-- add [f1]   <== match
                 |-- subject: "git add command"
                 `-- object: "ignored files"
+    coverage: whole sentence; scope composed by the core
 
 Words that survive only in an unresolved restriction are found and labelled.
 No operator is invented when the extractor proposed no structure.
@@ -242,13 +248,12 @@ No operator is invented when the extractor proposed no structure.
     match: "patch releases" [119,133): words of restriction q3 (unresolved)
     source: https://docs.docker.com/engine/daemon/live-restore/ @ dc98e192e787 section "Live restore during upgrades"
     sentence: "Live restore allows you to keep containers running across Docker daemon updates, but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades."
-    (no scope structure proposed; each restriction is under what it restricts)
     allow [f1]
     |-- subject: "Live restore"
-    |-- unmodeled, unresolved: "you"
-    |-- unmodeled, unresolved: "to keep containers running across Docker daemon updates"
-    `-- unmodeled, unresolved: ", but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades"   <== match
-    note: 3 restrictions are unresolved: the words are attached, their meaning is not decided
+    |-- unmodeled, unresolved => participant(iobj): "you"
+    |-- unmodeled, unresolved => complement: "to keep containers running across Docker daemon updates"
+    `-- unmodeled, unresolved => contrast: ", but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades"   <== match
+    coverage: partial (3 restrictions not composed; the extractor reports material it did not model); scope composed by the core
 
 Nothing found is reported as nothing found here, not as absent from the
 sources.
@@ -276,6 +281,34 @@ what is shown: the condition now reads as a statement of its own.
     |-- subject: "container"
     `-- manner: "successfully"
 
+Answers carry the core's own work on top of the extractor's: scope composed
+from the cues the extractor decided, and a reading of each restriction it
+left as words. `--extractor-scope` shows only what the extractor emitted.
+
+  $ libri show ex.snapshot nr-docker-patch-only-11 --extractor-scope | sed -n '/^sentence/,/^details/p'
+  sentence [0,183): "Live restore allows you to keep containers running across Docker daemon updates, but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades."
+  
+  (no scope structure proposed; each restriction is under what it restricts)
+  allow [f1]
+  |-- subject: "Live restore"
+  |-- unmodeled, unresolved: "you"
+  |-- unmodeled, unresolved: "to keep containers running across Docker daemon updates"
+  `-- unmodeled, unresolved: ", but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades"
+  note: 3 restrictions are unresolved: the words are attached, their meaning is not decided
+  
+  details:
+  $ libri show ex.snapshot nr-docker-patch-only-11 | sed -n '/^sentence/,/^details/p'
+  sentence [0,183): "Live restore allows you to keep containers running across Docker daemon updates, but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades."
+  
+  allow [f1]
+  |-- subject: "Live restore"
+  |-- unmodeled, unresolved => participant(iobj): "you"
+  |-- unmodeled, unresolved => complement: "to keep containers running across Docker daemon updates"
+  `-- unmodeled, unresolved => contrast: ", but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades"
+  coverage: partial (3 restrictions not composed; the extractor reports material it did not model); scope composed by the core
+  
+  details:
+
 A fixed query set, written as JSON for an evaluator that knows nothing about
 the core's internals.
 
@@ -292,6 +325,7 @@ the core's internals.
     "format": "libri-query-results",
     "version": 1,
     "view": "full",
+    "scope_source": "core",
     "removed_restriction_kinds": null,
     "offsets": {
       "unit": "unicode_code_point",
@@ -401,7 +435,13 @@ One result in full.
                   "spans": [ [ 20, 23 ] ],
                   "applies_to": { "frame": "f1" },
                   "condition_frame": null,
-                  "interpretation": "unresolved"
+                  "interpretation": "unresolved",
+                  "core_reading": {
+                    "kind": "participant",
+                    "relation": "iobj",
+                    "marker": "you",
+                    "rule": "single-participant"
+                  }
                 },
                 {
                   "id": "q2",
@@ -410,7 +450,13 @@ One result in full.
                   "spans": [ [ 24, 79 ] ],
                   "applies_to": { "frame": "f1" },
                   "condition_frame": null,
-                  "interpretation": "unresolved"
+                  "interpretation": "unresolved",
+                  "core_reading": {
+                    "kind": "complement",
+                    "relation": null,
+                    "marker": "to",
+                    "rule": "to-verb-xcomp"
+                  }
                 },
                 {
                   "id": "q3",
@@ -419,12 +465,23 @@ One result in full.
                   "spans": [ [ 79, 182 ] ],
                   "applies_to": { "frame": "f1" },
                   "condition_frame": null,
-                  "interpretation": "unresolved"
+                  "interpretation": "unresolved",
+                  "core_reading": {
+                    "kind": "contrast",
+                    "relation": null,
+                    "marker": "but",
+                    "rule": "lead-but"
+                  }
                 }
               ],
-              "structure": null
+              "structure": null,
+              "composed": {
+                "claims": [ { "readings": [ { "frame": "f1" } ] } ],
+                "whole_sentence": false,
+                "not_composed": [ "q1", "q2", "q3" ]
+              }
             },
-            "rendered": "(no scope structure proposed; each restriction is under what it restricts)\nallow [f1]\n|-- subject: \"Live restore\"\n|-- unmodeled, unresolved: \"you\"\n|-- unmodeled, unresolved: \"to keep containers running across Docker daemon updates\"\n`-- unmodeled, unresolved: \", but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades\"   <== match\nnote: 3 restrictions are unresolved: the words are attached, their meaning is not decided\n"
+            "rendered": "allow [f1]\n|-- subject: \"Live restore\"\n|-- unmodeled, unresolved => participant(iobj): \"you\"\n|-- unmodeled, unresolved => complement: \"to keep containers running across Docker daemon updates\"\n`-- unmodeled, unresolved => contrast: \", but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades\"   <== match\ncoverage: partial (3 restrictions not composed; the extractor reports material it did not model); scope composed by the core\n"
           }
         ]
       },
@@ -463,6 +520,7 @@ both, save.
         `-- release [f1]   <== match
             |-- subject: "The worker"
             `-- object: "memory"
+    coverage: whole sentence; scope composed by the core
   
   [2] c-not-required  status=pattern_covered  basis=structured
     match: "release" [30,37): predicate of f1
@@ -473,20 +531,22 @@ both, save.
         `-- release [f1]   <== match
             |-- subject: "The worker"
             `-- object: "memory"
+    coverage: whole sentence; scope composed by the core
   
   [3] c-if-can  status=partial  basis=structured
     match: "release" [39,46): predicate of f1
     source: (not recorded)
     sentence: "If the worker stops, the scheduler can release memory."
-    (no scope structure proposed; each restriction is under what it restricts)
-    release [f1]   <== match
-    |-- subject: "the scheduler"
-    |-- object: "memory"
-    |-- modal: "can"
-    `-- if: "If"
-        `-- condition
-            `-- stop [f2]
-                `-- subject: "the worker"
+    conditional if: "If"   (stated for the case where the condition holds)
+    |-- condition
+    |   `-- stop [f2]
+    |       `-- subject: "the worker"
+    `-- consequent
+        `-- modal(possibility): "can"
+            `-- release [f1]   <== match
+                |-- subject: "the scheduler"
+                `-- object: "memory"
+    coverage: partial (the extractor reports material it did not model); scope composed by the core
   saved both.snapshot: 9 records from 2 bundle(s)
   error[snapshot.unknown_format] format: not a libri-core-snapshot file
   state unchanged
