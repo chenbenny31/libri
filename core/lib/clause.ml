@@ -444,6 +444,35 @@ let of_sentence (r : Record.t) : link option =
         | [ root ] -> Some (whole (link_of ctx ~depth:0 ~plain:true ~scope:nodes root).body)
         | _ -> Some (whole (Words Several_heads)))
 
+let of_frame (r : Record.t) (f : Model.frame) : link option =
+  let ctx = { record = r; mentions = code_spans r } in
+  let in_anchor (w : Model.word) =
+    w.upos <> "PUNCT" && List.exists (fun s -> within s w.word_span) f.predicate.anchor.spans
+  in
+  match List.filter in_anchor r.words with
+  | [] -> None
+  | (first :: _ as anchor) -> (
+      let scope =
+        nodes_of ctx
+          (List.filter
+             (fun (w : Model.word) -> w.sentence = first.sentence && w.upos <> "PUNCT")
+             r.words)
+      in
+      (* "takes effect": the word the other hangs from. *)
+      let head =
+        match
+          List.filter
+            (fun (w : Model.word) ->
+              not (List.exists (fun (o : Model.word) -> o.index = w.head) anchor))
+            anchor
+        with
+        | w :: _ -> w
+        | [] -> first
+      in
+      match List.find_opt (fun n -> has n head.index) scope with
+      | None -> None
+      | Some top -> Some (link_of ctx ~depth:0 ~plain:(top.rep.head = 0) ~scope top))
+
 let of_record (r : Record.t) : (origin * link) list =
   (match of_sentence r with Some l -> [ (Whole_sentence, l) ] | None -> [])
   @ List.filter_map

@@ -763,6 +763,16 @@ let () =
     (match Clause.of_sentence (get c "docker-policy-only-containers-003") with
     | Some { body = Words (Loose_clause _); _ } -> true
     | _ -> false);
+  check "clause: read on what the extractor framed, it finds the same clause"
+    (let r = get c "docker-restart-prerequisite-001" in
+     match List.map (Clause.of_frame r) r.candidate.frames with
+     | [ Some { body = Read main; _ }; Some { reading = Some { kind = Time "after"; _ }; body = Read cond; _ } ] ->
+         (* The extractor treats "take effect" as one predicate; the parse has a verb and its object. *)
+         main.lemma = "take"
+         && parts main = [ ("subject", "A restart policy"); ("object", "effect") ]
+         && cond.lemma = "start"
+         && parts cond = [ ("subject", "a container") ]
+     | _ -> false);
   check "clause: restrictions the extractor decided are not read again"
     (List.for_all
        (fun (r : Record.t) ->

@@ -211,6 +211,21 @@ contradicts itself. They cannot catch one that is wrong but consistent, for
 example a clause attached to the wrong verb. A sentence still counts as
 whole only when the extractor itself reports full coverage.
 
+One comparison with someone else's output is possible: the same reader run
+on the 34 clauses the extractor did frame (`libri audit`, last lines). It
+reads 32 and would return 2 as written (a main clause with inline code read
+as a coordinated verb, and one with a loosely hung clause; the extractor
+framed both and marked the rest unresolved). Of the 32, the predicate is
+the same in 30; the other two are "take effect" (one predicate for the
+extractor, verb plus object here) and "shut" / "shut down". All 44 of the
+extractor's participants are found under the same role: 27 with the same
+words, 17 inside a longer phrase here, almost always just the article. One
+of the 17 is a real difference: the extractor lifts "to the index" out of
+"contents of new or changed files to the index" as a destination, while the
+reader follows the parser and leaves it in the object. Both sides read the
+same parse, so this shows the two implementations agree, not that either is
+right.
+
 The checks are strict on purpose, and that has a cost: "until the Docker
 daemon restarts" is returned as written because the parser hung "until" on
 "daemon", although the clause itself would have read correctly.

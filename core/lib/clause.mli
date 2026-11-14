@@ -99,6 +99,11 @@ val of_restriction : Record.t -> Model.qualifier -> link option
 val of_sentence : Record.t -> link option
 (** The target sentence, when the extractor produced no frame for it. *)
 
+val of_frame : Record.t -> Model.frame -> link option
+(** The same reading applied to a clause the extractor did frame. Not part
+    of any answer: it exists so the reader can be checked against the
+    extractor where both have something to say ([libri audit]). *)
+
 val of_record : Record.t -> (origin * link) list
 
 val predicates : link -> (string * Text.span list) list

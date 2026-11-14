@@ -708,6 +708,10 @@ tree.
   sentences with no frame: 1 (read by the core: 0)
   clauses read in all, counting those inside others: 3
   regions returned as written, counting those inside read clauses: 2 (loose_clause 1, negation_inside_phrase 1)
+  cross-check, the core's reader on the 4 clauses the extractor framed:
+    read: 4; would be returned as written: 0
+    same predicate: 3; different: 1 (take effect / take)
+    the extractor's participants: 5; same words: 2; inside the core's longer phrase: 3; not found under that role: 0
 
 A bundle with a broken reference is refused and no snapshot is written.
 
@@ -805,3 +809,7 @@ as written if not.
   sentences with no frame: 2 (read by the core: 1)
   clauses read in all, counting those inside others: 9
   regions returned as written, counting those inside read clauses: 7 (broken_phrase 1, code_as_grammar 1, marker_elsewhere 1, no_predicate 1, passive_without_auxiliary 1, several_heads 1, unplaced_words 1)
+  cross-check, the core's reader on the 13 clauses the extractor framed:
+    read: 12; would be returned as written: 1 (code_as_grammar)
+    same predicate: 12; different: 0
+    the extractor's participants: 10; same words: 10; inside the core's longer phrase: 0; not found under that role: 0

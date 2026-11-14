@@ -118,6 +118,55 @@ let audit c =
            Printf.sprintf "%d (%s)"
              (List.fold_left (fun n (_, k) -> n + k) 0 l)
              (String.concat ", " (List.map (fun (code, k) -> Printf.sprintf "%s %d" code k) l))));
+  (* The same reader on clauses the extractor framed: the one place where
+     its output can be set beside someone else's. *)
+  let framed = ref 0 and read_too = ref 0 and same_predicate = ref 0 in
+  let not_read = ref [] and other_predicate = ref [] in
+  let roles = ref 0 and same_words = ref 0 and wider = ref 0 and elsewhere = ref 0 in
+  List.iter
+    (fun (r : Record.t) ->
+      List.iter
+        (fun (f : Model.frame) ->
+          match Clause.of_frame r f with
+          | None -> ()
+          | Some { body = Words reason; _ } ->
+              incr framed;
+              not_read := Clause.reason_code reason :: !not_read
+          | Some { body = Read cl; _ } ->
+              incr framed;
+              incr read_too;
+              if String.equal cl.lemma f.predicate.lemma then incr same_predicate
+              else
+                other_predicate :=
+                  Printf.sprintf "%s / %s" f.predicate.lemma cl.lemma :: !other_predicate;
+              List.iter
+                (fun (ro : Model.role) ->
+                  incr roles;
+                  match
+                    List.find_opt (fun (p : Clause.phrase) -> p.label = ro.role) cl.participants
+                  with
+                  | Some p when String.equal p.text ro.phrase.text -> incr same_words
+                  | Some p
+                    when List.for_all
+                           (fun (s : Text.span) ->
+                             List.exists
+                               (fun (o : Text.span) -> o.start <= s.start && s.stop <= o.stop)
+                               p.spans)
+                           ro.phrase.spans ->
+                      incr wider
+                  | _ -> incr elsewhere)
+                f.roles)
+        r.candidate.frames)
+    (Collection.records c);
+  let listed = function [] -> "" | l -> " (" ^ String.concat ", " (List.rev l) ^ ")" in
+  Buffer.add_string buf
+    (Printf.sprintf
+       "cross-check, the core's reader on the %d clauses the extractor framed:\n\
+       \  read: %d; would be returned as written: %d%s\n\
+       \  same predicate: %d; different: %d%s\n\
+       \  the extractor's participants: %d; same words: %d; inside the core's longer phrase: %d; not found under that role: %d\n"
+       !framed !read_too (List.length !not_read) (listed !not_read) !same_predicate
+       (List.length !other_predicate) (listed !other_predicate) !roles !same_words !wider !elsewhere);
   Buffer.contents buf
 
 let import_report (batch : Collection.batch) (summary : Collection.summary) warnings =
