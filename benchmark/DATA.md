@@ -1,6 +1,6 @@
 # Benchmark data
 
-Status: draft selections exist for both splits; nothing beyond the 14-sentence pilot is screened or annotated.
+Status: the 120 target sentences are final (`selection/dev.jsonl`, `selection/heldout.jsonl`); only the 14 pilot sentences are annotated so far.
 
 ## Size and split (decided 2026-12-02)
 
@@ -50,6 +50,8 @@ Candidates are regenerated from the saved sources and are not committed (`.gitig
 ```sh
 python3 prep/select.py splits.json dev selection/dev_draft.jsonl
 python3 prep/select.py splits.json heldout selection/heldout_draft.jsonl
+# drafts, candidates and the screening sheet were removed after screening;
+# they are kept in commit 78b80d8 and can be regenerated with these commands
 ```
 
 Stratified and deterministic (seeded). No `security_topic` sentences, 8-45 words, one sentence per paragraph, a per-document cap (dev 12 including the pilot, held-out 7), quotas per restriction kind, and a few sentences with no cue. Dev starts from the 14 pilot sentences and draws 46 more.
@@ -63,6 +65,6 @@ python3 prep/review.py sheet   # selection/review.csv
 python3 prep/review.py apply   # adds replacements; writes selection/dev.jsonl, heldout.jsonl when done
 ```
 
-**Screening done 2026-12-02** (Avery, with Claude's suggested decisions reviewed and accepted). 135 rows read: 120 accepted, 15 rejected, reasons in `selection/review.csv`. Rejections were for context outside the paragraph (an example, a following list, a tutorial step), preparation artifacts (a leading `--`, a glued field name, a split inside parentheses), one near-duplicate, value lists, and a cross-reference. Dev: 14 pilot + 43 draft + 3 replacements. Held-out: 51 draft + 9 replacements.
+**Screening done 2026-12-02** (Avery). 135 rows read: 120 accepted, 15 rejected; the sheet with every decision and reason is `selection/review.csv` in commit 78b80d8. Rejections were for context outside the paragraph (an example, a following list, a tutorial step), preparation artifacts (a leading `--`, a glued field name, a split inside parentheses), one near-duplicate, value lists, and a cross-reference. Dev: 14 pilot + 43 draft + 3 replacements. Held-out: 51 draft + 9 replacements.
 
 After replacement some cue counts fall just under the draft quotas (dev default 5/6, exception 3/4; held-out exception 4/5). The dev counts leave out the 14 pilot sentences, which carry no cue field but are annotated and include defaults and exceptions. Known text artifacts kept in context only: glued field names at a paragraph start (`$PIDFILE The path...`, `x Ignore a path...`) and a split hyphenation (`dot- separated`).
