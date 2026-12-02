@@ -1,0 +1,59 @@
+# Benchmark data
+
+Status: draft selections exist for both splits; nothing beyond the 14-sentence pilot is screened or annotated.
+
+## Size and split (decided 2026-12-02)
+
+**120 target sentences: 60 dev + 60 held-out**, as in the proposal. The 14 pilot sentences count toward dev. 20-30 of the 120, from both splits, are annotated independently by two people for agreement. Held-out may grow to 80 only if decided before rules are frozen.
+
+The split is **by document and mixed by domain**: each split has Git, Docker and Linux documents, so a dev/held-out difference is not also a domain difference. `splits.json` assigns every document to one split.
+
+| Split | Git | Docker | Linux |
+| --- | --- | --- | --- |
+| dev (6 docs) | git-add, git-rm | restart-policies, live-restore | crontab(5), systemd.timer(5) |
+| held-out (10 docs) | git-stash, git-commit | volumes, logging/configure | cp(1), hostname(7), journald.conf(5), systemd.exec(5), systemd.service(5), tmpfiles.d(5) |
+
+**Part B tuned its rules on git-add, git-rm, restart-policies and live-restore** (fixtures `old20`, `new12`), and the pilot uses the same four. They are dev only. Part B's Python and Rust documents (`nominal_real`) are also development material and are not used here. No held-out document has been seen by Part A, Part B or the pilot.
+
+## Sources
+
+| Directory | What | Provenance |
+| --- | --- | --- |
+| `sources/b-dev-docs/` | the four Part B documents | byte-identical copies from branch `codex/part-b-nlp-v0.11` (commit ca86b28) |
+| `sources/gitdocker-2026-12-02/` | git-stash, git-commit, Docker volumes, logging/configure | `raw.githubusercontent.com`: git tag v2.56.0; docker/docs commit 7e404ea6b4b6 |
+| `sources/linux-man7-2026-12-02/html/` | 8 man pages | man7.org, one HTML page per request |
+
+`sources/markup_sources.json` and `sources/linux-man7-2026-12-02/manifest.json` record URL, revision, SHA-256 and license for every file. All fetches were single files; no archives were downloaded and nothing fetched was run.
+
+**Licenses.** Git: GPL-2.0-only (`GIT_COPYING`). Docker docs: Apache-2.0 (`DOCKER_LICENSE`). cp(1): GPL-3.0-or-later, stated in the page. **crontab(5), hostname(7) and the systemd pages are `unverified`**: confirm each from the upstream project before release.
+
+## Candidates
+
+```sh
+python3 prep/prepare_man7.py sources/linux-man7-2026-12-02 candidates/linux_candidates.jsonl
+python3 prep/prepare_markup.py sources/markup_sources.json candidates/markup_candidates.jsonl
+```
+
+Each line is one sentence inside its paragraph, in the `input` shape of SCHEMA.md, plus selection-only fields:
+
+- `option_term`: the option the paragraph describes (`Restart=`, `--keep-index`), as context.
+- `cues`: cue words by restriction kind, from a keyword list. A rough count for stratified sampling, not an annotation.
+- `flags`: `security_topic` (sandboxing, privileges, signals, credentials and similar; never selected) and `inline_code`.
+- Markup sources also keep `source.raw_lines_inclusive` and `source.raw_paragraph_sha256`.
+
+`input.text` is one paragraph as plain text, the way the pilot was prepared: inline markup removed (`` `x` `` to x, links to their text, `linkgit:git-x[1]` to `git-x(1)`), line wraps collapsed. Check: the prep reproduces 13 of the 14 pilot paragraphs exactly; the other differs only where the pilot kept a raw `linkgit:` macro in context. 13 of the 14 pilot target sentences come out as candidates; the 14th has 5 words, under the 6-word minimum.
+
+Candidates are regenerated from the saved sources and are not committed (`.gitignore`). Pool on 2026-12-02: 2366 Linux and 601 Git/Docker sentences.
+
+## Selection
+
+```sh
+python3 prep/select.py splits.json dev selection/dev_draft.jsonl
+python3 prep/select.py splits.json heldout selection/heldout_draft.jsonl
+```
+
+Stratified and deterministic (seeded). No `security_topic` sentences, 8-45 words, one sentence per paragraph, a per-document cap (dev 12 including the pilot, held-out 7), quotas per restriction kind, and a few sentences with no cue. Dev starts from the 14 pilot sentences and draws 46 more.
+
+Draft on 2026-12-02: dev has 10 sentences from each of its 6 documents; held-out has 6 from each of its 10. Every quota is met.
+
+**Screening.** A reviewer reads each `selected` row and rejects broken extractions (a mis-split sentence, an option name leaking into the text, a fragment with no clause). A rejected sentence is replaced by the first `reserve` row from the same document. Record every rejection and its reason; do not redraw.

@@ -1,0 +1,54 @@
+{
+  "_note": "Document-level split, mixed domains: each split has Git, Docker and Linux documents. A document is in exactly one split. Part B development documents (pilot) are dev only. See DATA.md.",
+  "candidate_files": ["candidates/linux_candidates.jsonl", "candidates/markup_candidates.jsonl"],
+  "documents": {
+    "git-add-manual": "dev",
+    "git-rm-manual": "dev",
+    "docker-restart-policies": "dev",
+    "docker-live-restore": "dev",
+    "linux-crontab-5": "dev",
+    "linux-systemd.timer-5": "dev",
+
+    "git-stash-manual": "heldout",
+    "git-commit-manual": "heldout",
+    "docker-volumes": "heldout",
+    "docker-logging-configure": "heldout",
+    "linux-cp-1": "heldout",
+    "linux-hostname-7": "heldout",
+    "linux-journald.conf-5": "heldout",
+    "linux-systemd.exec-5": "heldout",
+    "linux-systemd.service-5": "heldout",
+    "linux-tmpfiles.d-5": "heldout"
+  },
+  "selection": {
+    "dev": {
+      "size": 60,
+      "preselected": "pilot/inputs.json",
+      "reserve": 30,
+      "seed": 20261202,
+      "per_document": 12,
+      "min_documents": 6,
+      "min_words": 8,
+      "max_words": 45,
+      "no_cue": 3,
+      "quotas": {
+        "negation": 8, "modality": 8, "condition": 8, "time": 6,
+        "exclusive": 6, "default": 6, "exception": 4, "purpose": 3
+      }
+    },
+    "heldout": {
+      "size": 60,
+      "reserve": 40,
+      "seed": 20261202,
+      "per_document": 7,
+      "min_documents": 10,
+      "min_words": 8,
+      "max_words": 45,
+      "no_cue": 4,
+      "quotas": {
+        "negation": 10, "modality": 10, "condition": 10, "time": 8,
+        "exclusive": 8, "default": 8, "exception": 5, "purpose": 4
+      }
+    }
+  }
+}
