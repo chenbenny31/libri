@@ -1,7 +1,7 @@
 {
   "schema_version": "libri-b-candidate-0.11-local",
   "schema_status": "local_proposal_not_OCaml_importer_verified",
-  "rule_version": "libri-b-local-0.11",
+  "rule_version": "libri-b-local-0.13",
   "offset_convention": "Unicode code points in input.text, zero-based half-open; not UTF-8 bytes or original-file offsets",
   "artifact_type": "selected_development_candidates_not_gold",
   "records": [

@@ -1,0 +1,200 @@
+{
+  "artifact_type": "saved_parser_fixture_not_synthetic_or_gold",
+  "source_url": "https://docs.python.org/3.12/installing/#key-terms",
+  "source_revision": "2dc476bcb9142cd25d7e1d52392b73a3dcdf1756",
+  "source_raw_url": "https://raw.githubusercontent.com/python/cpython/2dc476bcb9142cd25d7e1d52392b73a3dcdf1756/Doc/installing/index.rst",
+  "parent_observed_sha256": "8d6a860943e66c9c71b82387c779a7df11872b17bed86fe8f4c349cdfa412982",
+  "parent_record_id": "py-pip",
+  "parser_packages": {
+    "stanza": "1.15.0",
+    "torch": "2.14.1",
+    "numpy": "2.5.4"
+  },
+  "parser_configuration": {
+    "processors": {
+      "tokenize": "ewt_nocharlm",
+      "mwt": "ewt",
+      "pos": "ewt_nocharlm",
+      "lemma": "ewt_nocharlm",
+      "depparse": "ewt_nocharlm"
+    },
+    "device": "cpu",
+    "threads": 2,
+    "download": false,
+    "code_mode": "plain"
+  },
+  "text": "pip is the preferred installer program. Starting with Python 3.4, it is included by default with the Python binary installers.",
+  "target_span": [
+    0,
+    39
+  ],
+  "sentence": {
+    "sentence_id": 1,
+    "text": "pip is the preferred installer program.",
+    "tokens": [
+      {
+        "id": [
+          1
+        ],
+        "text": "pip",
+        "start_char": 0,
+        "end_char": 3,
+        "word_ids": [
+          1
+        ]
+      },
+      {
+        "id": [
+          2
+        ],
+        "text": "is",
+        "start_char": 4,
+        "end_char": 6,
+        "word_ids": [
+          2
+        ]
+      },
+      {
+        "id": [
+          3
+        ],
+        "text": "the",
+        "start_char": 7,
+        "end_char": 10,
+        "word_ids": [
+          3
+        ]
+      },
+      {
+        "id": [
+          4
+        ],
+        "text": "preferred",
+        "start_char": 11,
+        "end_char": 20,
+        "word_ids": [
+          4
+        ]
+      },
+      {
+        "id": [
+          5
+        ],
+        "text": "installer",
+        "start_char": 21,
+        "end_char": 30,
+        "word_ids": [
+          5
+        ]
+      },
+      {
+        "id": [
+          6
+        ],
+        "text": "program",
+        "start_char": 31,
+        "end_char": 38,
+        "word_ids": [
+          6
+        ]
+      },
+      {
+        "id": [
+          7
+        ],
+        "text": ".",
+        "start_char": 38,
+        "end_char": 39,
+        "word_ids": [
+          7
+        ]
+      }
+    ],
+    "words": [
+      {
+        "id": 1,
+        "text": "pip",
+        "lemma": "pip",
+        "upos": "NOUN",
+        "xpos": "NN",
+        "feats": "Number=Sing",
+        "head": 6,
+        "deprel": "nsubj",
+        "start_char": 0,
+        "end_char": 3
+      },
+      {
+        "id": 2,
+        "text": "is",
+        "lemma": "be",
+        "upos": "AUX",
+        "xpos": "VBZ",
+        "feats": "Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+        "head": 6,
+        "deprel": "cop",
+        "start_char": 4,
+        "end_char": 6
+      },
+      {
+        "id": 3,
+        "text": "the",
+        "lemma": "the",
+        "upos": "DET",
+        "xpos": "DT",
+        "feats": "Definite=Def|PronType=Art",
+        "head": 6,
+        "deprel": "det",
+        "start_char": 7,
+        "end_char": 10
+      },
+      {
+        "id": 4,
+        "text": "preferred",
+        "lemma": "prefer",
+        "upos": "VERB",
+        "xpos": "VBN",
+        "feats": "Tense=Past|VerbForm=Part|Voice=Pass",
+        "head": 6,
+        "deprel": "amod",
+        "start_char": 11,
+        "end_char": 20
+      },
+      {
+        "id": 5,
+        "text": "installer",
+        "lemma": "installer",
+        "upos": "NOUN",
+        "xpos": "NN",
+        "feats": "Number=Sing",
+        "head": 6,
+        "deprel": "compound",
+        "start_char": 21,
+        "end_char": 30
+      },
+      {
+        "id": 6,
+        "text": "program",
+        "lemma": "program",
+        "upos": "NOUN",
+        "xpos": "NN",
+        "feats": "Number=Sing",
+        "head": 0,
+        "deprel": "root",
+        "start_char": 31,
+        "end_char": 38
+      },
+      {
+        "id": 7,
+        "text": ".",
+        "lemma": ".",
+        "upos": "PUNCT",
+        "xpos": ".",
+        "feats": null,
+        "head": 6,
+        "deprel": "punct",
+        "start_char": 38,
+        "end_char": 39
+      }
+    ]
+  }
+}

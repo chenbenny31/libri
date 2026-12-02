@@ -1,0 +1,70 @@
+{
+  "artifact_type": "observed_parser_annotations_not_semantic_extraction",
+  "run_at_utc": "2026-11-07T22:00:40.609507+00:00",
+  "python": "3.12.14",
+  "resources_version": "1.15.0",
+  "parser_adapter_files_sha256": {
+    "run.py": "7830bbef704f0bff1a2d7c3f43544066f8cd39720a476cf3d5997574d52269f5",
+    "code_input.py": "117cdd333f990393bcd2953d252e2f8100d229280a91e0f399229adeeb0cd0fc",
+    "probe.py": "05523c1af7431e760a77fcb57c65624107bf6ba7ae61a6caf0299187ad49b523"
+  },
+  "packages": {
+    "stanza": "1.15.0",
+    "torch": "2.14.1",
+    "numpy": "2.5.4"
+  },
+  "configuration": {
+    "processors": {
+      "tokenize": "ewt_nocharlm",
+      "mwt": "ewt",
+      "pos": "ewt_nocharlm",
+      "lemma": "ewt_nocharlm",
+      "depparse": "ewt_nocharlm"
+    },
+    "device": "cpu",
+    "threads": 2,
+    "download": false,
+    "code_mode": "plain"
+  },
+  "resources_sha256": "18f5cc209b1d94eeaccda6931204fc4cd1a7af7e2a178663e4ca8ad00dccc995",
+  "models": {
+    "en/depparse/ewt_nocharlm.pt": "c30e330648c2ca340e0deb81324553df404b766ac49a1c4531d7572ac2a8d6c3",
+    "en/lemma/ewt_nocharlm.pt": "883ae9d88d190fd24ee3dc7e8c0b69e34dace68915cba95b8b1e0b252b45e3bc",
+    "en/mwt/ewt.pt": "731c21049ba6e5a1a4c3788ad029001c2a1dfa871dad61b7b3698a3b06a3d376",
+    "en/pos/ewt_nocharlm.pt": "2637eaac91a5b0814717f8ebe9b0f70d16349e637299623945ed21ddd77b02a2",
+    "en/pretrain/conll17.pt": "edde4c195f91ba45aab3f3a6254202011f284559da8a5ead5e62ce522f819c5e",
+    "en/tokenize/ewt_nocharlm.pt": "6ae118af27faac116dcd351b79b2a106d5ccfb56b59c835346347a328192981c"
+  },
+  "inputs_sha256": "0d187b58aee7b9ba519e34682bbda5e9790238f4dbf6d98082e7423ebe619871",
+  "records": [
+    {
+      "id": "git-add-default-001",
+      "requested_code_mode": "plain",
+      "error_stage": "normal_parse",
+      "error": {
+        "type": "RuntimeError",
+        "message": "Explicit synthetic parser-failure fixture with no declared target; no model was called."
+      }
+    }
+  ],
+  "derivation": {
+    "fixture_only_not_new_parser_run": true,
+    "parent_input": {
+      "sha256": "6116a38aaae48b33ebdfc96258669f21aacac5a0d12e5279bdfe21bea38fedee"
+    },
+    "parent_observed": {
+      "sha256": "e096cbbd23b5479e0aad7ee47cf18e3ad25ad764d86848dd93b870b06b095a02"
+    },
+    "selected_ids": [
+      "git-add-default-001"
+    ],
+    "operations": [
+      "Select records in the listed order; preserve original record IDs.",
+      "Remove input.target_span; replace the saved record with an explicitly synthetic early parser failure."
+    ],
+    "mode": "plain",
+    "basis": "Constructed missing-target edge: preserve the complete source paragraph without inventing a target sentence.",
+    "parent_derivation": "Normal-stage observations from the same atomic_code run; not a separate model rerun."
+  },
+  "public_fixture_parent_sha256": "1ef0e0bd4739a4c6994de969c8a876c4247f44eaececeae3dea09d9899071a3a"
+}

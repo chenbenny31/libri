@@ -1,14 +1,148 @@
 {
-  "old20": {
-    "n": 20,
-    "stable_bundle_sha256": "ca88c6828b4ef7fc8d536f9df670b9cc6af0d2857de7cb3b22d7a21c8089c178",
-    "input_file_sha256": "6116a38aaae48b33ebdfc96258669f21aacac5a0d12e5279bdfe21bea38fedee",
-    "observed_file_sha256": "dffd73bc1f5001d484a6cfc8cfb8973c022a1f6fec00a9e3facb65aabdd1662c"
+  "rule_version": "libri-b-local-0.13",
+  "schema_version": "libri-b-candidate-0.11-local",
+  "runtime_sha256": {
+    "libri/b_pipeline/__init__.py": "d30db5d459e2f9d5d8432def1a149db29fc8f605da2baad5a248edca34664be2",
+    "libri/b_pipeline/extract.py": "7fde68a92a93094f27f1d97e2974987f565872e518ed0f0c016af5a38a85e95a",
+    "libri/b_pipeline/run.py": "ac983a4b4644c6f395a443bf873f5d4740c0d7d1fcdbb89180b9042aab69b0d8",
+    "libri/b_pipeline/code_input.py": "2c9e488c3e7fc3aeffbd41d5807be579fb7e9821a4761456e6f7672d65d8d517",
+    "libri/b_pipeline/local_qualifiers.py": "8a5d0090863b3d37260b4efb4fc7b9a183d407a92e0c9eca3f4c028f0a011eea",
+    "libri/b_pipeline/semantic_bindings.py": "2261f2c83917f7a2003a7075781b043e953ed9d24852b3b0090f3b74a0f68409",
+    "libri/b_pipeline/purpose.py": "cda9eed3b8050ea42d4dbda4467c013cdd0d21ee1be7e3d019b8779f43eb5c65",
+    "libri/b_pipeline/only_pp.py": "4b2ed3d7136ad126d0fe38aa36c4058613ab6b683b93d06b5af3fafe63335037"
   },
-  "new12": {
-    "n": 12,
-    "stable_bundle_sha256": "f97c32a4249ab4af9e2f8cf3f97634fc3d45e079148860635cc6ad4eb333b34f",
-    "input_file_sha256": "f8c87456bc7a5115d9e563c3eee40fdda398127c4833ec93c1e2964929e96d27",
-    "observed_file_sha256": "b3679a155c8e59b3578ab848956e5de176962834119d48359aa7fb4961427c09"
-  }
+  "batches": [
+    {
+      "name": "old20.plain",
+      "inputs": "fixtures/old20/inputs.json",
+      "observed": "fixtures/old20/observed.plain.json",
+      "mode": "plain",
+      "n": 20,
+      "input_file_sha256": "6116a38aaae48b33ebdfc96258669f21aacac5a0d12e5279bdfe21bea38fedee",
+      "observed_file_sha256": "dffd73bc1f5001d484a6cfc8cfb8973c022a1f6fec00a9e3facb65aabdd1662c",
+      "stable_bundle_sha256": "bf71afc8cec53a6abf4732b8bf2e548edc18ba9076769587a1d60aca7d2311fe",
+      "counts": {
+        "inputs": 20,
+        "runtime": {
+          "ok": 20
+        },
+        "candidate_status": {
+          "pattern_covered": 2,
+          "unsupported": 3,
+          "partial": 14,
+          "ambiguous": 1
+        },
+        "note": "Processing counts only, not accuracy, retention, overclaim rate, or independent evaluation."
+      }
+    },
+    {
+      "name": "old20.atomic",
+      "inputs": "fixtures/old20/inputs.json",
+      "observed": "fixtures/old20/observed.atomic.json",
+      "mode": "atomic_code",
+      "n": 20,
+      "input_file_sha256": "6116a38aaae48b33ebdfc96258669f21aacac5a0d12e5279bdfe21bea38fedee",
+      "observed_file_sha256": "e096cbbd23b5479e0aad7ee47cf18e3ad25ad764d86848dd93b870b06b095a02",
+      "stable_bundle_sha256": "d411268adc838b30695ac71ca5532581f59653727d678cc7067c9d4655bb1d7f",
+      "counts": {
+        "inputs": 20,
+        "runtime": {
+          "ok": 20
+        },
+        "candidate_status": {
+          "pattern_covered": 3,
+          "partial": 14,
+          "unsupported": 2,
+          "ambiguous": 1
+        },
+        "note": "Processing counts only, not accuracy, retention, overclaim rate, or independent evaluation."
+      }
+    },
+    {
+      "name": "new12.plain",
+      "inputs": "fixtures/new12/inputs.json",
+      "observed": "fixtures/new12/observed.plain.json",
+      "mode": "plain",
+      "n": 12,
+      "input_file_sha256": "f8c87456bc7a5115d9e563c3eee40fdda398127c4833ec93c1e2964929e96d27",
+      "observed_file_sha256": "b3679a155c8e59b3578ab848956e5de176962834119d48359aa7fb4961427c09",
+      "stable_bundle_sha256": "84c000f30537ab665b55d41e735e03b23b28a5954902b7efa8dab14f1067351b",
+      "counts": {
+        "inputs": 12,
+        "runtime": {
+          "ok": 12
+        },
+        "candidate_status": {
+          "partial": 11,
+          "pattern_covered": 1
+        },
+        "note": "Processing counts only, not accuracy, retention, overclaim rate, or independent evaluation."
+      }
+    },
+    {
+      "name": "new12.atomic",
+      "inputs": "fixtures/new12/inputs.json",
+      "observed": "fixtures/new12/observed.atomic.json",
+      "mode": "atomic_code",
+      "n": 12,
+      "input_file_sha256": "f8c87456bc7a5115d9e563c3eee40fdda398127c4833ec93c1e2964929e96d27",
+      "observed_file_sha256": "f8c881837773a2cab5d40117eb5b3ec61d67b4cff501fa1e9e8cab30cab86998",
+      "stable_bundle_sha256": "5ad48e7f98529e615a59aed99ecba6bc67ac1a96832eb259fae8d4709d8c75a3",
+      "counts": {
+        "inputs": 12,
+        "runtime": {
+          "ok": 12
+        },
+        "candidate_status": {
+          "partial": 11,
+          "pattern_covered": 1
+        },
+        "note": "Processing counts only, not accuracy, retention, overclaim rate, or independent evaluation."
+      }
+    },
+    {
+      "name": "nominal_pep8.plain",
+      "inputs": "fixtures/nominal_pep8/inputs.json",
+      "observed": "fixtures/nominal_pep8/observed.plain.json",
+      "mode": "plain",
+      "n": 1,
+      "input_file_sha256": "96f7381c220c8a6b0c72435fe19dad788c6ed28bb27b112f41c4381074f0cf8b",
+      "observed_file_sha256": "f14e61d14b72c57b1a8add241d4dee13ca546d1835ea6cfec3cd9b929946ae43",
+      "stable_bundle_sha256": "ea915f2b3101a9c0ef34c3854b9a29704053030660fa6c5bc1019a6aeb7ba11f",
+      "counts": {
+        "inputs": 1,
+        "runtime": {
+          "ok": 1
+        },
+        "candidate_status": {
+          "pattern_covered": 1
+        },
+        "note": "Processing counts only, not accuracy, retention, overclaim rate, or independent evaluation."
+      }
+    },
+    {
+      "name": "nominal_real.plain",
+      "inputs": "fixtures/nominal_real/inputs.json",
+      "observed": "fixtures/nominal_real/observed.plain.json",
+      "mode": "plain",
+      "n": 12,
+      "input_file_sha256": "015845fe3a722ba4ff9d96d74c0e3fafa6bd960f7d62d15e2fd64c9f1b5d9c36",
+      "observed_file_sha256": "b3bcfb4d7e87b3e717cbc7d3f17f5fc2786fc538eb6d6958912363e11e5c6a79",
+      "stable_bundle_sha256": "0e038dc6a8df67c7e84a7c97da9ea114f4a3089f93c9b02a60ac48c328e2ca89",
+      "counts": {
+        "inputs": 12,
+        "runtime": {
+          "ok": 12
+        },
+        "candidate_status": {
+          "pattern_covered": 1,
+          "unsupported": 9,
+          "partial": 2
+        },
+        "note": "Processing counts only, not accuracy, retention, overclaim rate, or independent evaluation."
+      }
+    }
+  ],
+  "failure_cases": "fixtures/failures/cases.json",
+  "note": "Saved-parse replay and diagnostic fixtures, not an independent accuracy evaluation. Historical v0.11 expectations are preserved separately."
 }

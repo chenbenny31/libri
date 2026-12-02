@@ -1,0 +1,29 @@
+[
+  {
+    "id": "nom-pep8-comments",
+    "kind": "real_document_development_fixture",
+    "text": "Comments should be complete sentences.",
+    "target_span": [
+      0,
+      38
+    ],
+    "preparation": {
+      "text_sha256": "8c2a6b969fa0f26931e84a7224c58fe88954b0f73a7ed5dd95b4a349492ed4d5"
+    },
+    "context_policy": "Single sentence selected before parsing; development probe, not a held-out evaluation.",
+    "source": {
+      "file": "sources/PEP8_comments_sentence_2026-12-01.txt",
+      "file_sha256": "4d31242509f66146fc26c801c24e728770f4e4d34a8c0d41fa9dda73f791f329",
+      "url": "https://peps.python.org/pep-0008/#comments",
+      "snapshot_type": "One exact sentence excerpt, not a full source-page snapshot.",
+      "revision": "Rendered PEP8 Comments section verified 2026-12-01; no Git revision claimed.",
+      "section": "Comments",
+      "format": "Plain-text sentence excerpt",
+      "raw_paragraph_span": [
+        0,
+        38
+      ],
+      "raw_paragraph_sha256": "8c2a6b969fa0f26931e84a7224c58fe88954b0f73a7ed5dd95b4a349492ed4d5"
+    }
+  }
+]

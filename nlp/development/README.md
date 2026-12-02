@@ -5,11 +5,11 @@ The four methods used the same target spans, paragraph text and frozen plain-tex
 | Method key | Method | Requirements fully retained / 97 | Targets with all requirements retained / 32 |
 | --- | --- | ---: | ---: |
 | `v05_plain` | Earlier v0.5 extractor | 21 | 4 |
-| `v11_plain` | Current v0.11 extractor | 33 | 5 |
+| `v11_plain` | Frozen v0.11 extractor | 33 | 5 |
 | `svo_plain` | Root verb plus direct subject and object heads | 1 | 0 |
 | `scope_removed_plain` | v0.11 with designated scope structures removed | 21 | 2 |
 
-Each row in the [review file](meaning_review.json) has a target ID, the source revision, the original requirement and evidence, and a judgment label for each method. Join a target to the v0.11 replay using its ID. The labels are AI-assisted development judgments. The team's independent evaluation on other documents is pending.
+Each row in the [review file](meaning_review.json) has a target ID, the source revision, the original requirement and evidence, and a judgment label for each method. Join a target to the v0.11 replay using its ID. The labels are AI-assisted development judgments. Independent evaluation results on other documents are not included in this snapshot.
 
 * `retained` means the extracted fields express the required meaning, including the requested attachment or scope.
 * `partial` means they express a correct structural part of that requirement.
@@ -39,4 +39,4 @@ for method in review["methods"]:
 PY
 ```
 
-The [runtime guide](../RUN.md) reproduces the current extractor's outputs. The four historical comparison results above are frozen. Dropping a scope node can also drop its nested action, and some qualifiers remain as unresolved text after ablation. These comparisons measure the contents of the representations. User-task success, formal agreement and LLM baseline results are pending.
+The [runtime guide](../RUN.md) reproduces the current v0.13 extractor's outputs. The table above evaluates the frozen v0.11 outputs, not a new v0.13 evaluation. The four historical comparison results above are frozen. Dropping a scope node can also drop its nested action, and some qualifiers remain as unresolved text after ablation. These comparisons measure the contents of the representations. User-task success, formal agreement and LLM baseline results are not reported here.

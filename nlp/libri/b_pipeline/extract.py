@@ -13,7 +13,7 @@ from .semantic_bindings import binding_specs
 from .purpose import purpose_spec
 
 
-RULE_VERSION = "libri-b-local-0.11"
+RULE_VERSION = "libri-b-local-0.13"
 ORDINARY_DETERMINERS = {"a", "an", "the"}
 MODALS = {"must", "should", "shall", "may", "might", "can", "could", "will", "would"}
 # Restricted modal-force heuristics, not context-free linguistic guarantees.
@@ -24,6 +24,111 @@ MODAL_FORCE = {"must": "necessity", "shall": "necessity", "should": "weak_necess
                "will": "prediction", "can": "possibility"}
 NEGATION_OUTSCOPES_MODAL = {"can"}  # cannot = Not(Possibility(p)), not Possibility(Not(p))
 POSSIBILITY_MODALS = {"can", "could", "may", "might"}
+
+
+def nominal_predicate_spec(words, head_id, code_mentions=()):
+    """A closed main-clause nominal complement, not an is-a/identity judgment.
+
+    Reject structures whose focus, quantification, PP or clause attachment
+    could change the relation. Existing event/adjective paths are unaffected.
+    Articles and modifiers belong to the predicate evidence, not to an object.
+    """
+    by_id = {w['id']: w for w in words}
+    head = by_id[head_id]
+    if head['upos'] != 'NOUN' or head['head'] != 0:
+        return None
+    children = defaultdict(list)
+    for word in words:
+        children[word['head']].append(word)
+    lemma = lambda w: (w.get('lemma') or w['text']).lower()
+    focus_or_quantifier = {'only', 'just', 'even', 'also', 'all', 'every', 'each', 'any',
+                           'some', 'no', 'both', 'either', 'neither', 'nor', 'most', 'many', 'few'}
+    if any(lemma(w) in focus_or_quantifier or (w['upos'] == 'PUNCT' and w['text'] != '.') for w in words):
+        return None
+    direct = children[head_id]
+    copulas = [w for w in direct if w['deprel'] == 'cop']
+    subjects = [w for w in direct if w['deprel'] == 'nsubj']
+    aux = [w for w in direct if w['deprel'] == 'aux']
+    negations = [w for w in direct if w['deprel'] in {'advmod', 'neg'} and lemma(w) == 'not']
+    if (len(copulas) != 1 or len(subjects) != 1 or len(aux) > 1 or len(negations) > 1
+            or lemma(copulas[0]) != 'be' or copulas[0]['upos'] != 'AUX' or children[copulas[0]['id']]):
+        return None
+    if aux:
+        if (aux[0]['upos'] != 'AUX' or lemma(aux[0]) not in MODALS or children[aux[0]['id']]
+                or copulas[0]['text'].lower() != 'be'):
+            return None
+        if negations and lemma(aux[0]) not in MODAL_FORCE:
+            return None
+    elif copulas[0]['text'].lower() not in {'am', 'is', 'are', 'was', 'were'}:
+        return None
+    if any(children[w['id']] for w in negations):
+        return None
+
+    def simple_modifier(word, noun_id):
+        if word['deprel'] != 'amod' or children[word['id']]:
+            return False
+        if word['upos'] == 'ADJ':
+            return True
+        features = set((word.get('feats') or '').split('|'))
+        return (word['upos'] == 'VERB' and 'VerbForm=Part' in features
+                and word.get('xpos') in {'VBN', 'VBG'} and word['id'] < noun_id)
+
+    def closed_nominal(word):
+        if word['upos'] not in {'NOUN', 'PROPN'}:
+            return None
+        ids = [word['id']]
+        for child in children[word['id']]:
+            rel = child['deprel']
+            if rel == 'det' and lemma(child) in ORDINARY_DETERMINERS and not children[child['id']]:
+                ids.append(child['id'])
+            elif simple_modifier(child, word['id']):
+                ids.append(child['id'])
+            elif rel == 'compound':
+                nested = closed_nominal(child)
+                if nested is None:
+                    return None
+                ids.extend(nested)
+            else:
+                return None
+        return ids
+
+    subject = subjects[0]
+    subject_ids = [subject['id']]
+    if not (subject['upos'] == 'PRON' and not children[subject['id']]):
+        subject_ids = closed_nominal(subject)
+        if subject_ids is None:
+            return None
+    complement_ids = [head_id]
+    clause_ids = {w['id'] for w in copulas + subjects + aux + negations}
+    for child in direct:
+        if child['id'] in clause_ids or child['deprel'] == 'punct':
+            continue
+        if child['deprel'] == 'det' and lemma(child) in ORDINARY_DETERMINERS and not children[child['id']]:
+            complement_ids.append(child['id'])
+        elif simple_modifier(child, head_id):
+            complement_ids.append(child['id'])
+        elif child['deprel'] == 'compound':
+            nested = closed_nominal(child)
+            if nested is None:
+                return None
+            complement_ids.extend(nested)
+        else:
+            return None
+    if any(set(complement_ids) & set(c['parser_word_ids']) for c in code_mentions):
+        return None
+    # English declarative order only. Do not turn inversion or a displaced
+    # negative cue into an ordinary asserted copular relation.
+    cop_id = copulas[0]['id']
+    if not max(subject_ids) < (aux[0]['id'] if aux else cop_id) <= cop_id < min(complement_ids):
+        return None
+    if negations:
+        neg_id = negations[0]['id']
+        if aux:
+            if not (neg_id == aux[0]['id'] + 1 and neg_id < cop_id):
+                return None
+        elif not cop_id < neg_id < min(complement_ids):
+            return None
+    return {'word_ids': sorted(complement_ids), 'lemma': lemma(head)}
 
 
 def frame_grammar(words, head_id):
@@ -411,9 +516,12 @@ class _Extractor:
             self.reason("passive_shape_not_supported")
             return None
         copulas = [w for w in children if w["deprel"] == "cop"]
+        nominal = nominal_predicate_spec(self.words, head['id'], self.code_mentions)
         if head["upos"] == "VERB":
             kind = "event"
         elif head["upos"] == "ADJ" and len(copulas) == 1 and self.lemma(copulas[0]) == "be":
+            kind = "state"
+        elif nominal is not None:
             kind = "state"
         else:
             self.reason(f"unsupported_predicate:{head['upos']}")
@@ -432,6 +540,10 @@ class _Extractor:
         pred_ids = [head["id"]]
         pred_lemma = self.lemma(head)
         consumed = set(skip_ids)
+        if nominal is not None:
+            pred_ids = nominal['word_ids']
+            pred_lemma = nominal['lemma']
+            consumed.update(pred_ids)
         if pred_lemma == "take" and any(self.lemma(w) == "effect" for w in objects):
             if (len(objects) == 1 and objects[0]["upos"] == "NOUN"
                     and objects[0]["text"].lower() == "effect"
@@ -728,6 +840,19 @@ def expected_unresolved_conditions(text, sentence, code_mentions=()):
     """
     return [q for q in _Extractor(text, sentence, code_mentions).extract()['qualifiers']
             if q['kind'] == 'unresolved_condition']
+
+
+def expected_nominal_contract(text, sentence, code_mentions=()):
+    """Require the complete nominal complement and its original scope context.
+
+    This is export consistency validation, not an independent semantic judge.
+    A deleted nominal frame or stripped modal must not pass as normal output.
+    """
+    root = next(w for w in sentence['words'] if w['head'] == 0)
+    if nominal_predicate_spec(sentence['words'], root['id'], code_mentions) is None:
+        return None
+    candidate = _Extractor(text, sentence, code_mentions).extract()
+    return {key: candidate[key] for key in ('frames', 'qualifiers', 'candidate_structure', 'status', 'reasons')}
 
 
 def expected_purpose_contract(text, sentence, code_mentions=()):

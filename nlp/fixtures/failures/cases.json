@@ -1,0 +1,211 @@
+[
+  {
+    "name": "parse_error",
+    "description": "Observed historical atomic_token_plan failure on synthetic text, not a newly observed real-document failure.",
+    "inputs": "fixtures/failures/parse_error/inputs.json",
+    "observed": "fixtures/failures/parse_error/observed.json",
+    "output": "examples/failures/parse_error.json",
+    "record_ids": [
+      "code-file-mwt"
+    ],
+    "expected_runtime": [
+      "parse_error"
+    ],
+    "provenance": {
+      "fixture_only_not_new_parser_run": true,
+      "parent_input": {
+        "sha256": "4e615048efcbf7827967e3ba9fa3b9843a7ee5de8fd0384ae4606242bc13eef7"
+      },
+      "parent_observed": {
+        "sha256": "f7f99a8a233ed5137270ef3b3bd8c1e2260c8ba2f4249ee2e9bf32bece5c157b"
+      },
+      "selected_ids": [
+        "code-file-mwt"
+      ],
+      "operations": [
+        "Select records in the listed order; preserve original record IDs."
+      ],
+      "mode": "atomic_code",
+      "basis": "Observed historical atomic_token_plan failure on synthetic text, not a newly observed real-document failure."
+    },
+    "stable_bundle_sha256": "996d974912ed593bdb606331b15469757119123de011cbf18885ae48a7531e50"
+  },
+  {
+    "name": "alignment_error",
+    "description": "Saved normal parse from the same historical synthetic example; current B rejects a target spanning two parsed sentences.",
+    "inputs": "fixtures/failures/alignment_error/inputs.json",
+    "observed": "fixtures/failures/alignment_error/observed.json",
+    "output": "examples/failures/alignment_error.json",
+    "record_ids": [
+      "code-file-mwt"
+    ],
+    "expected_runtime": [
+      "alignment_or_contract_error"
+    ],
+    "provenance": {
+      "fixture_only_not_new_parser_run": true,
+      "parent_input": {
+        "sha256": "4e615048efcbf7827967e3ba9fa3b9843a7ee5de8fd0384ae4606242bc13eef7"
+      },
+      "parent_observed": {
+        "sha256": "f7f99a8a233ed5137270ef3b3bd8c1e2260c8ba2f4249ee2e9bf32bece5c157b"
+      },
+      "selected_ids": [
+        "code-file-mwt"
+      ],
+      "operations": [
+        "Select records in the listed order; preserve original record IDs."
+      ],
+      "mode": "plain",
+      "basis": "Saved normal parse from the same historical synthetic example; current B rejects a target spanning two parsed sentences.",
+      "parent_derivation": "Normal-stage observations from the same atomic_code run; not a separate model rerun."
+    },
+    "stable_bundle_sha256": "8b6e0480f1d68a35a1720337ed27b9387cd8e23986d675269752e853b39f3a92"
+  },
+  {
+    "name": "extraction_error",
+    "description": "Artificial RuntimeError on valid saved real-document input/annotations; checks failure transport only.",
+    "inputs": "fixtures/failures/extraction_error/inputs.json",
+    "observed": "fixtures/failures/extraction_error/observed.json",
+    "output": "examples/failures/extraction_error.json",
+    "record_ids": [
+      "docker-restart-prerequisite-001"
+    ],
+    "expected_runtime": [
+      "extraction_error"
+    ],
+    "provenance": {
+      "fixture_only_not_new_parser_run": true,
+      "parent_input": {
+        "sha256": "6116a38aaae48b33ebdfc96258669f21aacac5a0d12e5279bdfe21bea38fedee"
+      },
+      "parent_observed": {
+        "sha256": "e096cbbd23b5479e0aad7ee47cf18e3ad25ad764d86848dd93b870b06b095a02"
+      },
+      "selected_ids": [
+        "docker-restart-prerequisite-001"
+      ],
+      "operations": [
+        "Select records in the listed order; preserve original record IDs.",
+        "At replay time only, inject RuntimeError at extract_sentence for the specified record; saved parser annotations remain unchanged."
+      ],
+      "mode": "plain",
+      "basis": "Artificial RuntimeError on valid saved real-document input/annotations; checks failure transport only.",
+      "parent_derivation": "Normal-stage observations from the same atomic_code run; not a separate model rerun."
+    },
+    "extraction_fault": {
+      "record_id": "docker-restart-prerequisite-001",
+      "message": "Explicit integration-fixture fault injection at extract_sentence; not an observed NLP failure."
+    },
+    "stable_bundle_sha256": "eb09f8e03abf0c587d52e09b980263f8ac7ca6671cc2b81595d12bcff3071349"
+  },
+  {
+    "name": "mixed_batch",
+    "description": "Constructed three-record batch; only the middle extraction is deliberately failed. Not a new document sample or evaluation.",
+    "inputs": "fixtures/failures/mixed_batch/inputs.json",
+    "observed": "fixtures/failures/mixed_batch/observed.json",
+    "output": "examples/failures/mixed_batch.json",
+    "record_ids": [
+      "git-add-default-001",
+      "docker-restart-prerequisite-001",
+      "git-ignore-errors-status-004"
+    ],
+    "expected_runtime": [
+      "ok",
+      "extraction_error",
+      "ok"
+    ],
+    "provenance": {
+      "fixture_only_not_new_parser_run": true,
+      "parent_input": {
+        "sha256": "6116a38aaae48b33ebdfc96258669f21aacac5a0d12e5279bdfe21bea38fedee"
+      },
+      "parent_observed": {
+        "sha256": "e096cbbd23b5479e0aad7ee47cf18e3ad25ad764d86848dd93b870b06b095a02"
+      },
+      "selected_ids": [
+        "git-add-default-001",
+        "docker-restart-prerequisite-001",
+        "git-ignore-errors-status-004"
+      ],
+      "operations": [
+        "Select records in the listed order; preserve original record IDs.",
+        "At replay time only, inject RuntimeError at extract_sentence for the specified record; saved parser annotations remain unchanged."
+      ],
+      "mode": "plain",
+      "basis": "Constructed three-record batch; only the middle extraction is deliberately failed. Not a new document sample or evaluation.",
+      "parent_derivation": "Normal-stage observations from the same atomic_code run; not a separate model rerun."
+    },
+    "extraction_fault": {
+      "record_id": "docker-restart-prerequisite-001",
+      "message": "Explicit integration-fixture fault injection at extract_sentence; not an observed NLP failure."
+    },
+    "stable_bundle_sha256": "79d86bab76859ec5353199b42c1762fe01e013aeaea6d453100c986c9c39ea55"
+  },
+  {
+    "name": "missing_target_parse_error",
+    "description": "Constructed missing-target edge: preserve the complete source paragraph without inventing a target sentence.",
+    "inputs": "fixtures/failures/missing_target_parse_error/inputs.json",
+    "observed": "fixtures/failures/missing_target_parse_error/observed.json",
+    "output": "examples/failures/missing_target_parse_error.json",
+    "record_ids": [
+      "git-add-default-001"
+    ],
+    "expected_runtime": [
+      "parse_error"
+    ],
+    "provenance": {
+      "fixture_only_not_new_parser_run": true,
+      "parent_input": {
+        "sha256": "6116a38aaae48b33ebdfc96258669f21aacac5a0d12e5279bdfe21bea38fedee"
+      },
+      "parent_observed": {
+        "sha256": "e096cbbd23b5479e0aad7ee47cf18e3ad25ad764d86848dd93b870b06b095a02"
+      },
+      "selected_ids": [
+        "git-add-default-001"
+      ],
+      "operations": [
+        "Select records in the listed order; preserve original record IDs.",
+        "Remove input.target_span; replace the saved record with an explicitly synthetic early parser failure."
+      ],
+      "mode": "plain",
+      "basis": "Constructed missing-target edge: preserve the complete source paragraph without inventing a target sentence.",
+      "parent_derivation": "Normal-stage observations from the same atomic_code run; not a separate model rerun."
+    },
+    "stable_bundle_sha256": "ed3a6f3bb48bcd980207b8c0f1e71638e79a3373f53fd363b3fac2749c25e661"
+  },
+  {
+    "name": "invalid_target",
+    "description": "Constructed out-of-bounds target; preserve the invalid value and diagnostic, never clamp it into a semantic target.",
+    "inputs": "fixtures/failures/invalid_target/inputs.json",
+    "observed": "fixtures/failures/invalid_target/observed.json",
+    "output": "examples/failures/invalid_target.json",
+    "record_ids": [
+      "git-add-default-001"
+    ],
+    "expected_runtime": [
+      "alignment_or_contract_error"
+    ],
+    "provenance": {
+      "fixture_only_not_new_parser_run": true,
+      "parent_input": {
+        "sha256": "6116a38aaae48b33ebdfc96258669f21aacac5a0d12e5279bdfe21bea38fedee"
+      },
+      "parent_observed": {
+        "sha256": "e096cbbd23b5479e0aad7ee47cf18e3ad25ad764d86848dd93b870b06b095a02"
+      },
+      "selected_ids": [
+        "git-add-default-001"
+      ],
+      "operations": [
+        "Select records in the listed order; preserve original record IDs.",
+        "Set input.target_span end to len(input.text)+1; do not change text or saved parser annotations."
+      ],
+      "mode": "plain",
+      "basis": "Constructed out-of-bounds target; preserve the invalid value and diagnostic, never clamp it into a semantic target.",
+      "parent_derivation": "Normal-stage observations from the same atomic_code run; not a separate model rerun."
+    },
+    "stable_bundle_sha256": "8860ccf163102599180343ef10d5a1e205ffe0152397c177f742c78bb1dcc3b7"
+  }
+]

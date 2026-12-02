@@ -1,0 +1,1346 @@
+{
+  "artifact_type": "observed_parser_annotations_not_semantic_extraction",
+  "run_at_utc": "2026-11-07T22:00:40.609507+00:00",
+  "python": "3.12.14",
+  "resources_version": "1.15.0",
+  "parser_adapter_files_sha256": {
+    "run.py": "7830bbef704f0bff1a2d7c3f43544066f8cd39720a476cf3d5997574d52269f5",
+    "code_input.py": "117cdd333f990393bcd2953d252e2f8100d229280a91e0f399229adeeb0cd0fc",
+    "probe.py": "05523c1af7431e760a77fcb57c65624107bf6ba7ae61a6caf0299187ad49b523"
+  },
+  "packages": {
+    "stanza": "1.15.0",
+    "torch": "2.14.1",
+    "numpy": "2.5.4"
+  },
+  "configuration": {
+    "processors": {
+      "tokenize": "ewt_nocharlm",
+      "mwt": "ewt",
+      "pos": "ewt_nocharlm",
+      "lemma": "ewt_nocharlm",
+      "depparse": "ewt_nocharlm"
+    },
+    "device": "cpu",
+    "threads": 2,
+    "download": false,
+    "code_mode": "plain"
+  },
+  "resources_sha256": "18f5cc209b1d94eeaccda6931204fc4cd1a7af7e2a178663e4ca8ad00dccc995",
+  "models": {
+    "en/depparse/ewt_nocharlm.pt": "c30e330648c2ca340e0deb81324553df404b766ac49a1c4531d7572ac2a8d6c3",
+    "en/lemma/ewt_nocharlm.pt": "883ae9d88d190fd24ee3dc7e8c0b69e34dace68915cba95b8b1e0b252b45e3bc",
+    "en/mwt/ewt.pt": "731c21049ba6e5a1a4c3788ad029001c2a1dfa871dad61b7b3698a3b06a3d376",
+    "en/pos/ewt_nocharlm.pt": "2637eaac91a5b0814717f8ebe9b0f70d16349e637299623945ed21ddd77b02a2",
+    "en/pretrain/conll17.pt": "edde4c195f91ba45aab3f3a6254202011f284559da8a5ead5e62ce522f819c5e",
+    "en/tokenize/ewt_nocharlm.pt": "6ae118af27faac116dcd351b79b2a106d5ccfb56b59c835346347a328192981c"
+  },
+  "inputs_sha256": "bb6e7321acd923a179837903bfdd1c61f6a51801fd6f0803f882f59ff4eb804e",
+  "records": [
+    {
+      "id": "git-add-default-001",
+      "kind": "real_document_development_diagnostic",
+      "text": "The git add command will not add ignored files by default. You can use the --force option to add ignored files. If you specify the exact filename of an ignored file, git add will fail with a list of ignored files. Otherwise it will silently ignore the file.",
+      "text_sha256": "f02d70612a5809afbfe53da2c7a3e6bd627fe22ee4d8d8cdc22d75c8de714dbc",
+      "representation": {
+        "mode": "plain"
+      },
+      "sentences": [
+        {
+          "sentence_id": 1,
+          "text": "The git add command will not add ignored files by default.",
+          "tokens": [
+            {
+              "id": [
+                1
+              ],
+              "text": "The",
+              "start_char": 0,
+              "end_char": 3,
+              "word_ids": [
+                1
+              ]
+            },
+            {
+              "id": [
+                2
+              ],
+              "text": "git",
+              "start_char": 4,
+              "end_char": 7,
+              "word_ids": [
+                2
+              ]
+            },
+            {
+              "id": [
+                3
+              ],
+              "text": "add",
+              "start_char": 8,
+              "end_char": 11,
+              "word_ids": [
+                3
+              ]
+            },
+            {
+              "id": [
+                4
+              ],
+              "text": "command",
+              "start_char": 12,
+              "end_char": 19,
+              "word_ids": [
+                4
+              ]
+            },
+            {
+              "id": [
+                5
+              ],
+              "text": "will",
+              "start_char": 20,
+              "end_char": 24,
+              "word_ids": [
+                5
+              ]
+            },
+            {
+              "id": [
+                6
+              ],
+              "text": "not",
+              "start_char": 25,
+              "end_char": 28,
+              "word_ids": [
+                6
+              ]
+            },
+            {
+              "id": [
+                7
+              ],
+              "text": "add",
+              "start_char": 29,
+              "end_char": 32,
+              "word_ids": [
+                7
+              ]
+            },
+            {
+              "id": [
+                8
+              ],
+              "text": "ignored",
+              "start_char": 33,
+              "end_char": 40,
+              "word_ids": [
+                8
+              ]
+            },
+            {
+              "id": [
+                9
+              ],
+              "text": "files",
+              "start_char": 41,
+              "end_char": 46,
+              "word_ids": [
+                9
+              ]
+            },
+            {
+              "id": [
+                10
+              ],
+              "text": "by",
+              "start_char": 47,
+              "end_char": 49,
+              "word_ids": [
+                10
+              ]
+            },
+            {
+              "id": [
+                11
+              ],
+              "text": "default",
+              "start_char": 50,
+              "end_char": 57,
+              "word_ids": [
+                11
+              ]
+            },
+            {
+              "id": [
+                12
+              ],
+              "text": ".",
+              "start_char": 57,
+              "end_char": 58,
+              "word_ids": [
+                12
+              ]
+            }
+          ],
+          "words": [
+            {
+              "id": 1,
+              "text": "The",
+              "lemma": "the",
+              "upos": "DET",
+              "xpos": "DT",
+              "feats": "Definite=Def|PronType=Art",
+              "head": 4,
+              "deprel": "det",
+              "start_char": 0,
+              "end_char": 3
+            },
+            {
+              "id": 2,
+              "text": "git",
+              "lemma": "git",
+              "upos": "NOUN",
+              "xpos": "NN",
+              "feats": "Number=Sing",
+              "head": 3,
+              "deprel": "compound",
+              "start_char": 4,
+              "end_char": 7
+            },
+            {
+              "id": 3,
+              "text": "add",
+              "lemma": "add",
+              "upos": "VERB",
+              "xpos": "VB",
+              "feats": "VerbForm=Inf",
+              "head": 4,
+              "deprel": "compound",
+              "start_char": 8,
+              "end_char": 11
+            },
+            {
+              "id": 4,
+              "text": "command",
+              "lemma": "command",
+              "upos": "NOUN",
+              "xpos": "NN",
+              "feats": "Number=Sing",
+              "head": 7,
+              "deprel": "nsubj",
+              "start_char": 12,
+              "end_char": 19
+            },
+            {
+              "id": 5,
+              "text": "will",
+              "lemma": "will",
+              "upos": "AUX",
+              "xpos": "MD",
+              "feats": "VerbForm=Fin",
+              "head": 7,
+              "deprel": "aux",
+              "start_char": 20,
+              "end_char": 24
+            },
+            {
+              "id": 6,
+              "text": "not",
+              "lemma": "not",
+              "upos": "PART",
+              "xpos": "RB",
+              "feats": "Polarity=Neg",
+              "head": 7,
+              "deprel": "advmod",
+              "start_char": 25,
+              "end_char": 28
+            },
+            {
+              "id": 7,
+              "text": "add",
+              "lemma": "add",
+              "upos": "VERB",
+              "xpos": "VB",
+              "feats": "VerbForm=Inf",
+              "head": 0,
+              "deprel": "root",
+              "start_char": 29,
+              "end_char": 32
+            },
+            {
+              "id": 8,
+              "text": "ignored",
+              "lemma": "ignore",
+              "upos": "VERB",
+              "xpos": "VBN",
+              "feats": "Tense=Past|VerbForm=Part|Voice=Pass",
+              "head": 9,
+              "deprel": "amod",
+              "start_char": 33,
+              "end_char": 40
+            },
+            {
+              "id": 9,
+              "text": "files",
+              "lemma": "file",
+              "upos": "NOUN",
+              "xpos": "NNS",
+              "feats": "Number=Plur",
+              "head": 7,
+              "deprel": "obj",
+              "start_char": 41,
+              "end_char": 46
+            },
+            {
+              "id": 10,
+              "text": "by",
+              "lemma": "by",
+              "upos": "ADP",
+              "xpos": "IN",
+              "feats": null,
+              "head": 11,
+              "deprel": "case",
+              "start_char": 47,
+              "end_char": 49
+            },
+            {
+              "id": 11,
+              "text": "default",
+              "lemma": "default",
+              "upos": "NOUN",
+              "xpos": "NN",
+              "feats": "Number=Sing",
+              "head": 7,
+              "deprel": "obl",
+              "start_char": 50,
+              "end_char": 57
+            },
+            {
+              "id": 12,
+              "text": ".",
+              "lemma": ".",
+              "upos": "PUNCT",
+              "xpos": ".",
+              "feats": null,
+              "head": 7,
+              "deprel": "punct",
+              "start_char": 57,
+              "end_char": 58
+            }
+          ]
+        },
+        {
+          "sentence_id": 2,
+          "text": "You can use the --force option to add ignored files.",
+          "tokens": [
+            {
+              "id": [
+                1
+              ],
+              "text": "You",
+              "start_char": 59,
+              "end_char": 62,
+              "word_ids": [
+                1
+              ]
+            },
+            {
+              "id": [
+                2
+              ],
+              "text": "can",
+              "start_char": 63,
+              "end_char": 66,
+              "word_ids": [
+                2
+              ]
+            },
+            {
+              "id": [
+                3
+              ],
+              "text": "use",
+              "start_char": 67,
+              "end_char": 70,
+              "word_ids": [
+                3
+              ]
+            },
+            {
+              "id": [
+                4
+              ],
+              "text": "the",
+              "start_char": 71,
+              "end_char": 74,
+              "word_ids": [
+                4
+              ]
+            },
+            {
+              "id": [
+                5
+              ],
+              "text": "--",
+              "start_char": 75,
+              "end_char": 77,
+              "word_ids": [
+                5
+              ]
+            },
+            {
+              "id": [
+                6
+              ],
+              "text": "force",
+              "start_char": 77,
+              "end_char": 82,
+              "word_ids": [
+                6
+              ]
+            },
+            {
+              "id": [
+                7
+              ],
+              "text": "option",
+              "start_char": 83,
+              "end_char": 89,
+              "word_ids": [
+                7
+              ]
+            },
+            {
+              "id": [
+                8
+              ],
+              "text": "to",
+              "start_char": 90,
+              "end_char": 92,
+              "word_ids": [
+                8
+              ]
+            },
+            {
+              "id": [
+                9
+              ],
+              "text": "add",
+              "start_char": 93,
+              "end_char": 96,
+              "word_ids": [
+                9
+              ]
+            },
+            {
+              "id": [
+                10
+              ],
+              "text": "ignored",
+              "start_char": 97,
+              "end_char": 104,
+              "word_ids": [
+                10
+              ]
+            },
+            {
+              "id": [
+                11
+              ],
+              "text": "files",
+              "start_char": 105,
+              "end_char": 110,
+              "word_ids": [
+                11
+              ]
+            },
+            {
+              "id": [
+                12
+              ],
+              "text": ".",
+              "start_char": 110,
+              "end_char": 111,
+              "word_ids": [
+                12
+              ]
+            }
+          ],
+          "words": [
+            {
+              "id": 1,
+              "text": "You",
+              "lemma": "you",
+              "upos": "PRON",
+              "xpos": "PRP",
+              "feats": "Case=Nom|Person=2|PronType=Prs",
+              "head": 3,
+              "deprel": "nsubj",
+              "start_char": 59,
+              "end_char": 62
+            },
+            {
+              "id": 2,
+              "text": "can",
+              "lemma": "can",
+              "upos": "AUX",
+              "xpos": "MD",
+              "feats": "VerbForm=Fin",
+              "head": 3,
+              "deprel": "aux",
+              "start_char": 63,
+              "end_char": 66
+            },
+            {
+              "id": 3,
+              "text": "use",
+              "lemma": "use",
+              "upos": "VERB",
+              "xpos": "VB",
+              "feats": "VerbForm=Inf",
+              "head": 0,
+              "deprel": "root",
+              "start_char": 67,
+              "end_char": 70
+            },
+            {
+              "id": 4,
+              "text": "the",
+              "lemma": "the",
+              "upos": "DET",
+              "xpos": "DT",
+              "feats": "Definite=Def|PronType=Art",
+              "head": 7,
+              "deprel": "det",
+              "start_char": 71,
+              "end_char": 74
+            },
+            {
+              "id": 5,
+              "text": "--",
+              "lemma": "--",
+              "upos": "PUNCT",
+              "xpos": ",",
+              "feats": null,
+              "head": 7,
+              "deprel": "punct",
+              "start_char": 75,
+              "end_char": 77
+            },
+            {
+              "id": 6,
+              "text": "force",
+              "lemma": "force",
+              "upos": "NOUN",
+              "xpos": "NN",
+              "feats": "Number=Sing",
+              "head": 7,
+              "deprel": "compound",
+              "start_char": 77,
+              "end_char": 82
+            },
+            {
+              "id": 7,
+              "text": "option",
+              "lemma": "option",
+              "upos": "NOUN",
+              "xpos": "NN",
+              "feats": "Number=Sing",
+              "head": 3,
+              "deprel": "obj",
+              "start_char": 83,
+              "end_char": 89
+            },
+            {
+              "id": 8,
+              "text": "to",
+              "lemma": "to",
+              "upos": "PART",
+              "xpos": "TO",
+              "feats": null,
+              "head": 9,
+              "deprel": "mark",
+              "start_char": 90,
+              "end_char": 92
+            },
+            {
+              "id": 9,
+              "text": "add",
+              "lemma": "add",
+              "upos": "VERB",
+              "xpos": "VB",
+              "feats": "VerbForm=Inf",
+              "head": 7,
+              "deprel": "acl",
+              "start_char": 93,
+              "end_char": 96
+            },
+            {
+              "id": 10,
+              "text": "ignored",
+              "lemma": "ignore",
+              "upos": "VERB",
+              "xpos": "VBN",
+              "feats": "Tense=Past|VerbForm=Part|Voice=Pass",
+              "head": 11,
+              "deprel": "amod",
+              "start_char": 97,
+              "end_char": 104
+            },
+            {
+              "id": 11,
+              "text": "files",
+              "lemma": "file",
+              "upos": "NOUN",
+              "xpos": "NNS",
+              "feats": "Number=Plur",
+              "head": 9,
+              "deprel": "obj",
+              "start_char": 105,
+              "end_char": 110
+            },
+            {
+              "id": 12,
+              "text": ".",
+              "lemma": ".",
+              "upos": "PUNCT",
+              "xpos": ".",
+              "feats": null,
+              "head": 3,
+              "deprel": "punct",
+              "start_char": 110,
+              "end_char": 111
+            }
+          ]
+        },
+        {
+          "sentence_id": 3,
+          "text": "If you specify the exact filename of an ignored file, git add will fail with a list of ignored files.",
+          "tokens": [
+            {
+              "id": [
+                1
+              ],
+              "text": "If",
+              "start_char": 112,
+              "end_char": 114,
+              "word_ids": [
+                1
+              ]
+            },
+            {
+              "id": [
+                2
+              ],
+              "text": "you",
+              "start_char": 115,
+              "end_char": 118,
+              "word_ids": [
+                2
+              ]
+            },
+            {
+              "id": [
+                3
+              ],
+              "text": "specify",
+              "start_char": 119,
+              "end_char": 126,
+              "word_ids": [
+                3
+              ]
+            },
+            {
+              "id": [
+                4
+              ],
+              "text": "the",
+              "start_char": 127,
+              "end_char": 130,
+              "word_ids": [
+                4
+              ]
+            },
+            {
+              "id": [
+                5
+              ],
+              "text": "exact",
+              "start_char": 131,
+              "end_char": 136,
+              "word_ids": [
+                5
+              ]
+            },
+            {
+              "id": [
+                6
+              ],
+              "text": "filename",
+              "start_char": 137,
+              "end_char": 145,
+              "word_ids": [
+                6
+              ]
+            },
+            {
+              "id": [
+                7
+              ],
+              "text": "of",
+              "start_char": 146,
+              "end_char": 148,
+              "word_ids": [
+                7
+              ]
+            },
+            {
+              "id": [
+                8
+              ],
+              "text": "an",
+              "start_char": 149,
+              "end_char": 151,
+              "word_ids": [
+                8
+              ]
+            },
+            {
+              "id": [
+                9
+              ],
+              "text": "ignored",
+              "start_char": 152,
+              "end_char": 159,
+              "word_ids": [
+                9
+              ]
+            },
+            {
+              "id": [
+                10
+              ],
+              "text": "file",
+              "start_char": 160,
+              "end_char": 164,
+              "word_ids": [
+                10
+              ]
+            },
+            {
+              "id": [
+                11
+              ],
+              "text": ",",
+              "start_char": 164,
+              "end_char": 165,
+              "word_ids": [
+                11
+              ]
+            },
+            {
+              "id": [
+                12
+              ],
+              "text": "git",
+              "start_char": 166,
+              "end_char": 169,
+              "word_ids": [
+                12
+              ]
+            },
+            {
+              "id": [
+                13
+              ],
+              "text": "add",
+              "start_char": 170,
+              "end_char": 173,
+              "word_ids": [
+                13
+              ]
+            },
+            {
+              "id": [
+                14
+              ],
+              "text": "will",
+              "start_char": 174,
+              "end_char": 178,
+              "word_ids": [
+                14
+              ]
+            },
+            {
+              "id": [
+                15
+              ],
+              "text": "fail",
+              "start_char": 179,
+              "end_char": 183,
+              "word_ids": [
+                15
+              ]
+            },
+            {
+              "id": [
+                16
+              ],
+              "text": "with",
+              "start_char": 184,
+              "end_char": 188,
+              "word_ids": [
+                16
+              ]
+            },
+            {
+              "id": [
+                17
+              ],
+              "text": "a",
+              "start_char": 189,
+              "end_char": 190,
+              "word_ids": [
+                17
+              ]
+            },
+            {
+              "id": [
+                18
+              ],
+              "text": "list",
+              "start_char": 191,
+              "end_char": 195,
+              "word_ids": [
+                18
+              ]
+            },
+            {
+              "id": [
+                19
+              ],
+              "text": "of",
+              "start_char": 196,
+              "end_char": 198,
+              "word_ids": [
+                19
+              ]
+            },
+            {
+              "id": [
+                20
+              ],
+              "text": "ignored",
+              "start_char": 199,
+              "end_char": 206,
+              "word_ids": [
+                20
+              ]
+            },
+            {
+              "id": [
+                21
+              ],
+              "text": "files",
+              "start_char": 207,
+              "end_char": 212,
+              "word_ids": [
+                21
+              ]
+            },
+            {
+              "id": [
+                22
+              ],
+              "text": ".",
+              "start_char": 212,
+              "end_char": 213,
+              "word_ids": [
+                22
+              ]
+            }
+          ],
+          "words": [
+            {
+              "id": 1,
+              "text": "If",
+              "lemma": "if",
+              "upos": "SCONJ",
+              "xpos": "IN",
+              "feats": null,
+              "head": 3,
+              "deprel": "mark",
+              "start_char": 112,
+              "end_char": 114
+            },
+            {
+              "id": 2,
+              "text": "you",
+              "lemma": "you",
+              "upos": "PRON",
+              "xpos": "PRP",
+              "feats": "Case=Nom|Person=2|PronType=Prs",
+              "head": 3,
+              "deprel": "nsubj",
+              "start_char": 115,
+              "end_char": 118
+            },
+            {
+              "id": 3,
+              "text": "specify",
+              "lemma": "specify",
+              "upos": "VERB",
+              "xpos": "VBP",
+              "feats": "Mood=Ind|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin",
+              "head": 15,
+              "deprel": "advcl",
+              "start_char": 119,
+              "end_char": 126
+            },
+            {
+              "id": 4,
+              "text": "the",
+              "lemma": "the",
+              "upos": "DET",
+              "xpos": "DT",
+              "feats": "Definite=Def|PronType=Art",
+              "head": 6,
+              "deprel": "det",
+              "start_char": 127,
+              "end_char": 130
+            },
+            {
+              "id": 5,
+              "text": "exact",
+              "lemma": "exact",
+              "upos": "ADJ",
+              "xpos": "JJ",
+              "feats": "Degree=Pos",
+              "head": 6,
+              "deprel": "amod",
+              "start_char": 131,
+              "end_char": 136
+            },
+            {
+              "id": 6,
+              "text": "filename",
+              "lemma": "filename",
+              "upos": "NOUN",
+              "xpos": "NN",
+              "feats": "Number=Sing",
+              "head": 3,
+              "deprel": "obj",
+              "start_char": 137,
+              "end_char": 145
+            },
+            {
+              "id": 7,
+              "text": "of",
+              "lemma": "of",
+              "upos": "ADP",
+              "xpos": "IN",
+              "feats": null,
+              "head": 10,
+              "deprel": "case",
+              "start_char": 146,
+              "end_char": 148
+            },
+            {
+              "id": 8,
+              "text": "an",
+              "lemma": "a",
+              "upos": "DET",
+              "xpos": "DT",
+              "feats": "Definite=Ind|PronType=Art",
+              "head": 10,
+              "deprel": "det",
+              "start_char": 149,
+              "end_char": 151
+            },
+            {
+              "id": 9,
+              "text": "ignored",
+              "lemma": "ignore",
+              "upos": "VERB",
+              "xpos": "VBN",
+              "feats": "Tense=Past|VerbForm=Part|Voice=Pass",
+              "head": 10,
+              "deprel": "amod",
+              "start_char": 152,
+              "end_char": 159
+            },
+            {
+              "id": 10,
+              "text": "file",
+              "lemma": "file",
+              "upos": "NOUN",
+              "xpos": "NN",
+              "feats": "Number=Sing",
+              "head": 6,
+              "deprel": "nmod",
+              "start_char": 160,
+              "end_char": 164
+            },
+            {
+              "id": 11,
+              "text": ",",
+              "lemma": ",",
+              "upos": "PUNCT",
+              "xpos": ",",
+              "feats": null,
+              "head": 3,
+              "deprel": "punct",
+              "start_char": 164,
+              "end_char": 165
+            },
+            {
+              "id": 12,
+              "text": "git",
+              "lemma": "git",
+              "upos": "NOUN",
+              "xpos": "NN",
+              "feats": "Number=Sing",
+              "head": 13,
+              "deprel": "nsubj",
+              "start_char": 166,
+              "end_char": 169
+            },
+            {
+              "id": 13,
+              "text": "add",
+              "lemma": "add",
+              "upos": "VERB",
+              "xpos": "VB",
+              "feats": "Mood=Imp|VerbForm=Fin",
+              "head": 15,
+              "deprel": "parataxis",
+              "start_char": 170,
+              "end_char": 173
+            },
+            {
+              "id": 14,
+              "text": "will",
+              "lemma": "will",
+              "upos": "AUX",
+              "xpos": "MD",
+              "feats": "VerbForm=Fin",
+              "head": 15,
+              "deprel": "aux",
+              "start_char": 174,
+              "end_char": 178
+            },
+            {
+              "id": 15,
+              "text": "fail",
+              "lemma": "fail",
+              "upos": "VERB",
+              "xpos": "VB",
+              "feats": "VerbForm=Inf",
+              "head": 0,
+              "deprel": "root",
+              "start_char": 179,
+              "end_char": 183
+            },
+            {
+              "id": 16,
+              "text": "with",
+              "lemma": "with",
+              "upos": "ADP",
+              "xpos": "IN",
+              "feats": null,
+              "head": 18,
+              "deprel": "case",
+              "start_char": 184,
+              "end_char": 188
+            },
+            {
+              "id": 17,
+              "text": "a",
+              "lemma": "a",
+              "upos": "DET",
+              "xpos": "DT",
+              "feats": "Definite=Ind|PronType=Art",
+              "head": 18,
+              "deprel": "det",
+              "start_char": 189,
+              "end_char": 190
+            },
+            {
+              "id": 18,
+              "text": "list",
+              "lemma": "list",
+              "upos": "NOUN",
+              "xpos": "NN",
+              "feats": "Number=Sing",
+              "head": 15,
+              "deprel": "obl",
+              "start_char": 191,
+              "end_char": 195
+            },
+            {
+              "id": 19,
+              "text": "of",
+              "lemma": "of",
+              "upos": "ADP",
+              "xpos": "IN",
+              "feats": null,
+              "head": 21,
+              "deprel": "case",
+              "start_char": 196,
+              "end_char": 198
+            },
+            {
+              "id": 20,
+              "text": "ignored",
+              "lemma": "ignore",
+              "upos": "VERB",
+              "xpos": "VBN",
+              "feats": "Tense=Past|VerbForm=Part|Voice=Pass",
+              "head": 21,
+              "deprel": "amod",
+              "start_char": 199,
+              "end_char": 206
+            },
+            {
+              "id": 21,
+              "text": "files",
+              "lemma": "file",
+              "upos": "NOUN",
+              "xpos": "NNS",
+              "feats": "Number=Plur",
+              "head": 18,
+              "deprel": "nmod",
+              "start_char": 207,
+              "end_char": 212
+            },
+            {
+              "id": 22,
+              "text": ".",
+              "lemma": ".",
+              "upos": "PUNCT",
+              "xpos": ".",
+              "feats": null,
+              "head": 15,
+              "deprel": "punct",
+              "start_char": 212,
+              "end_char": 213
+            }
+          ]
+        },
+        {
+          "sentence_id": 4,
+          "text": "Otherwise it will silently ignore the file.",
+          "tokens": [
+            {
+              "id": [
+                1
+              ],
+              "text": "Otherwise",
+              "start_char": 214,
+              "end_char": 223,
+              "word_ids": [
+                1
+              ]
+            },
+            {
+              "id": [
+                2
+              ],
+              "text": "it",
+              "start_char": 224,
+              "end_char": 226,
+              "word_ids": [
+                2
+              ]
+            },
+            {
+              "id": [
+                3
+              ],
+              "text": "will",
+              "start_char": 227,
+              "end_char": 231,
+              "word_ids": [
+                3
+              ]
+            },
+            {
+              "id": [
+                4
+              ],
+              "text": "silently",
+              "start_char": 232,
+              "end_char": 240,
+              "word_ids": [
+                4
+              ]
+            },
+            {
+              "id": [
+                5
+              ],
+              "text": "ignore",
+              "start_char": 241,
+              "end_char": 247,
+              "word_ids": [
+                5
+              ]
+            },
+            {
+              "id": [
+                6
+              ],
+              "text": "the",
+              "start_char": 248,
+              "end_char": 251,
+              "word_ids": [
+                6
+              ]
+            },
+            {
+              "id": [
+                7
+              ],
+              "text": "file",
+              "start_char": 252,
+              "end_char": 256,
+              "word_ids": [
+                7
+              ]
+            },
+            {
+              "id": [
+                8
+              ],
+              "text": ".",
+              "start_char": 256,
+              "end_char": 257,
+              "word_ids": [
+                8
+              ]
+            }
+          ],
+          "words": [
+            {
+              "id": 1,
+              "text": "Otherwise",
+              "lemma": "otherwise",
+              "upos": "ADV",
+              "xpos": "RB",
+              "feats": null,
+              "head": 5,
+              "deprel": "advmod",
+              "start_char": 214,
+              "end_char": 223
+            },
+            {
+              "id": 2,
+              "text": "it",
+              "lemma": "it",
+              "upos": "PRON",
+              "xpos": "PRP",
+              "feats": "Case=Nom|Gender=Neut|Number=Sing|Person=3|PronType=Prs",
+              "head": 5,
+              "deprel": "nsubj",
+              "start_char": 224,
+              "end_char": 226
+            },
+            {
+              "id": 3,
+              "text": "will",
+              "lemma": "will",
+              "upos": "AUX",
+              "xpos": "MD",
+              "feats": "VerbForm=Fin",
+              "head": 5,
+              "deprel": "aux",
+              "start_char": 227,
+              "end_char": 231
+            },
+            {
+              "id": 4,
+              "text": "silently",
+              "lemma": "silently",
+              "upos": "ADV",
+              "xpos": "RB",
+              "feats": null,
+              "head": 5,
+              "deprel": "advmod",
+              "start_char": 232,
+              "end_char": 240
+            },
+            {
+              "id": 5,
+              "text": "ignore",
+              "lemma": "ignore",
+              "upos": "VERB",
+              "xpos": "VB",
+              "feats": "VerbForm=Inf",
+              "head": 0,
+              "deprel": "root",
+              "start_char": 241,
+              "end_char": 247
+            },
+            {
+              "id": 6,
+              "text": "the",
+              "lemma": "the",
+              "upos": "DET",
+              "xpos": "DT",
+              "feats": "Definite=Def|PronType=Art",
+              "head": 7,
+              "deprel": "det",
+              "start_char": 248,
+              "end_char": 251
+            },
+            {
+              "id": 7,
+              "text": "file",
+              "lemma": "file",
+              "upos": "NOUN",
+              "xpos": "NN",
+              "feats": "Number=Sing",
+              "head": 5,
+              "deprel": "obj",
+              "start_char": 252,
+              "end_char": 256
+            },
+            {
+              "id": 8,
+              "text": ".",
+              "lemma": ".",
+              "upos": "PUNCT",
+              "xpos": ".",
+              "feats": null,
+              "head": 5,
+              "deprel": "punct",
+              "start_char": 256,
+              "end_char": 257
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "derivation": {
+    "fixture_only_not_new_parser_run": true,
+    "parent_input": {
+      "sha256": "6116a38aaae48b33ebdfc96258669f21aacac5a0d12e5279bdfe21bea38fedee"
+    },
+    "parent_observed": {
+      "sha256": "e096cbbd23b5479e0aad7ee47cf18e3ad25ad764d86848dd93b870b06b095a02"
+    },
+    "selected_ids": [
+      "git-add-default-001"
+    ],
+    "operations": [
+      "Select records in the listed order; preserve original record IDs.",
+      "Set input.target_span end to len(input.text)+1; do not change text or saved parser annotations."
+    ],
+    "mode": "plain",
+    "basis": "Constructed out-of-bounds target; preserve the invalid value and diagnostic, never clamp it into a semantic target.",
+    "parent_derivation": "Normal-stage observations from the same atomic_code run; not a separate model rerun."
+  },
+  "public_fixture_parent_sha256": "49f2711c5f8c340feca8f9a9587f56315c6ad1659fd2ffb2d80761de92f2bc26"
+}

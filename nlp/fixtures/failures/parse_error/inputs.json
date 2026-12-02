@@ -1,0 +1,71 @@
+[
+  {
+    "id": "code-file-mwt",
+    "kind": "synthetic_diagnostic",
+    "text": "The service doesn't read config.yaml.",
+    "target_span": [
+      0,
+      37
+    ],
+    "source_code": {
+      "version": "libri-inline-code-0.1",
+      "raw_paragraph": "The service doesn't read `config.yaml`.",
+      "raw_sha256": "d67a16cfa021ff3c031c50426d279308890689e35c7ba83a2a9575ba30977880",
+      "text_sha256": "186d09229305317ecf9168af4851c4033b82bb85fe2c646ec61bce9876eb8630",
+      "plain_to_raw": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        38
+      ],
+      "spans": [
+        {
+          "id": "c1",
+          "text": "config.yaml",
+          "span": [
+            25,
+            36
+          ],
+          "raw_content_span": [
+            26,
+            37
+          ]
+        }
+      ],
+      "meaning": "source_inline_code_not_semantic_command_label"
+    }
+  }
+]

@@ -16,7 +16,7 @@ from pathlib import Path
 import platform
 import time
 
-from .extract import MODAL_FORCE, RULE_VERSION, extract_sentence, pp_syntax_notes, frame_grammar, mention_metadata, expected_role_phrase, expected_unresolved_conditions, expected_purpose_contract
+from .extract import MODAL_FORCE, RULE_VERSION, extract_sentence, pp_syntax_notes, frame_grammar, mention_metadata, expected_role_phrase, expected_unresolved_conditions, expected_purpose_contract, nominal_predicate_spec, expected_nominal_contract
 from .local_qualifiers import KINDS as LOCAL_QUALIFIER_KINDS, local_qualifier_spec
 from .semantic_bindings import KINDS as BINDING_KINDS, binding_specs
 from .code_input import (validate_source_code, validate_representation, code_fingerprint,
@@ -27,6 +27,8 @@ from .code_input import (validate_source_code, validate_representation, code_fin
 HERE = Path(__file__).resolve().parent
 LIBRI = HERE.parent
 SCHEMA = "libri-b-candidate-0.11-local"
+# Nominal rules use the existing v0.11 interchange fields and kinds.
+# The unchanged schema is an interchange profile, not an extraction-rule version.
 
 
 def digest_bytes(value):
@@ -217,6 +219,13 @@ def validate_candidate(text, candidate, sentence=None, source_item=None):
     if source_item is not None and source_item["text"] != text:
         raise ValueError("Semantic binding source text differs")
     verified_code = code_mentions(source_item, sentence) if source_item is not None and sentence is not None else []
+    if sentence is not None:
+        expected_nominal = expected_nominal_contract(text, sentence, verified_code)
+        if expected_nominal is not None:
+            apply_boundary_guard(expected_nominal, boundary_issues(expected_nominal, verified_code))
+        if expected_nominal is not None and json.dumps(
+                {key: candidate.get(key) for key in expected_nominal}, sort_keys=True) != json.dumps(expected_nominal, sort_keys=True):
+            raise ValueError('Nominal state requires its complete predicate phrase and original qualifier/scope context')
     if candidate["status"] not in {"pattern_covered", "partial", "unsupported", "ambiguous"}:
         raise ValueError("Unknown candidate status")
     if candidate["status"] != "pattern_covered" and candidate["candidate_structure"] is not None:
@@ -256,6 +265,10 @@ def validate_candidate(text, candidate, sentence=None, source_item=None):
         if candidate["status"] == "pattern_covered" and not (len(subject_roles) == 1 or implicit):
             raise ValueError("Covered frames need explicit subject or tree-backed imperative")
         if sentence is not None:
+            head_word = next(w for w in sentence['words'] if w['id'] == frame['head_word_id'])
+            if head_word['upos'] == 'NOUN':
+                if (frame['kind'] != 'state' or nominal_predicate_spec(sentence['words'], frame['head_word_id'], verified_code) is None):
+                    raise ValueError('Nominal predicate does not satisfy the bounded copular-state rule')
             grammar = frame_grammar(sentence["words"], frame["head_word_id"])
             if grammar is None or any(frame[k] != v for k, v in grammar.items()):
                 raise ValueError("Frame grammar does not match saved parse")
