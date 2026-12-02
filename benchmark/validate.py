@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate benchmark annotation records (SCHEMA.md v0.2). Usage: validate.py FILE.jsonl"""
+"""Validate benchmark annotation records (SCHEMA.md v0.3.1). Usage: validate.py FILE.jsonl"""
 import json
 import sys
 
@@ -17,12 +17,22 @@ def span_ok(sp, n):
             and 0 <= sp[0] < sp[1] <= n)
 
 
+def cuts_word(text, a, b):
+    """True if [a, b) starts or ends inside a word ("it" in "git"). Contractions split as
+    "Do|n't" / "ca|n't" are allowed."""
+    left = a > 0 and text[a - 1].isalnum() and text[a].isalnum() and not text.startswith("n'", a)
+    right = b < len(text) and text[b - 1].isalnum() and text[b].isalnum() and not text.startswith("n't", b)
+    return left or right
+
+
 def check_text(obj, text, where, errs):
     sp = obj.get("span")
     if not span_ok(sp, len(text)):
         errs.append(f"{where}: bad span {sp}")
     elif text[sp[0]:sp[1]] != obj.get("text"):
         errs.append(f"{where}: text {obj.get('text')!r} != source {text[sp[0]:sp[1]]!r}")
+    elif cuts_word(text, sp[0], sp[1]):
+        errs.append(f"{where}: span {sp} {obj.get('text')!r} starts or ends inside a word")
 
 
 def cues(r):

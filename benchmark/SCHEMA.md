@@ -1,6 +1,8 @@
-# Benchmark annotation schema (draft v0.2)
+# Benchmark annotation schema (v0.3.1, frozen 2026-12-02)
 
-Status: draft for team review. **Not frozen.** v0.2 comes from hand-annotating 14 real Git/Docker sentences (`pilot/pilot.jsonl`); it has not been tried on Linux documentation or by a second annotator. Freeze before any LLM annotation run.
+Status: **frozen** for the LLM annotation run over the 120 target sentences (`selection/dev.jsonl`, `selection/heldout.jsonl`). v0.2 came from hand-annotating 14 real Git/Docker sentences (`pilot/pilot.jsonl`); v0.3 adds rules 11-13 from screening Linux, Git and Docker candidates. Any change after this point is a new version, recorded here with its date and the records it affects.
+
+**v0.3.1 (2026-12-02)** adds rules 14-16, conventions the first annotation run needed that no rule or example covered; they were applied to 6 records of `annotations/session-2026-12-02` (listed in its README). It also makes `validate.py` reject spans that start or end inside a word; that check found three such spans in the pilot ("it" inside "git", "if" inside "specified", "start" inside "restart"), now corrected in `pilot/author_pilot.py`. Pilot record 14 was changed to follow rule 11.
 
 Check any file with `python3 validate.py FILE.jsonl`.
 
@@ -87,6 +89,9 @@ Check any file with `python3 validate.py FILE.jsonl`.
 11. **Imperatives in option descriptions are not directives.** "Exit with a zero status even if no files matched." under `--ignore-unmatch` describes what the option does: the implicit actor is the command or option, not the reader, and there is no `modality: directive`. Imperatives addressed to the reader ("Don't combine Docker restart policies with host-level process managers") remain `directive`. *(decided 2026-12-02)*
 12. **The option name is part of the input.** When a record has `option_term`, systems receive it with the paragraph, so "These options are only valid for the apply command" can be resolved. Every system gets the same input. *(decided 2026-12-02; the exact input format is set when adapters are written)*
 13. **Pronouns resolved inside the paragraph are annotated** with `reference`. Targets whose antecedent lies outside the paragraph (an earlier example, a following list) were rejected during screening.
+14. **Copular clauses take the complement as predicate.** "Comments are mandatory" has predicate "mandatory", kind `state`; "this setting is primarily a power saving option" has predicate "option". The copula is not the predicate (as in Part B's nominal predicates). Existential "There is / There are" keeps the copula as predicate. *(v0.3.1)*
+15. **Means clauses are asserted.** A "by + gerund" clause ("looked up by searching through a list") is a `manner` restriction whose clause has `asserted: true`: the main claim entails it, as with concession (rule 6). *(v0.3.1)*
+16. **Reason clauses** ("since ...", "as this creates conflicts") are `other` with subtype `reason`, clause asserted. *(v0.3.1)*
 
 ## Retrieval reference (separate file, not yet written)
 

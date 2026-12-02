@@ -137,7 +137,7 @@ def r06():
 
 def r07():
     return [C("c1", "event", S("commit", n=1),
-              [R("actor", S("it"), reference="git commit"), R("theme", S("staged changes"))],
+              [R("actor", S("it", within="it will"), reference="git commit"), R("theme", S("staged changes"))],
               [X("r1", "condition", S("When"), True, clause="c2"),
                X("r2", "modality", S("will"), False, subtype="prediction"),
                X("r3", "exclusive", S("only"), True, target="role:theme")]),
@@ -153,7 +153,7 @@ def r08():
             C("c2", "event", S("run"), [R("theme", S("the add command"))], voice="passive", asserted=False),
             C("c3", "event", S("run", n=1), [R("actor", S("you")), R("theme", S("git add"))],
               [X("r1", "modality", S("must"), True, subtype="obligation"),
-               X("r2", "condition", S("if"), True, clause="c4"),
+               X("r2", "condition", S("if", within="if you want"), True, clause="c4"),
                X("r3", "other", S("again"), True, subtype="iterative"),
                X("r4", "purpose", S("to", within="to add"), True, clause="c5")], order=["r2", "r1"]),
             C("c4", "state", S("want"), [R("actor", S("you")),
@@ -173,7 +173,7 @@ def r09():
                  note="matrix verb scopes over both coordinated complements"),
                X("r2", "negation", S("avoid"), True, subtype="lexical", note="avoid + gerund"),
                X("r3", "purpose", S("to"), True, clause="c3")], order=["r1", "r2"]),
-            C("c3", "event", S("start"), [R("theme", S("containers"))], asserted=False)]
+            C("c3", "event", S("start", within="to start"), [R("theme", S("containers"))], asserted=False)]
 
 
 def r10():
@@ -224,10 +224,12 @@ def r13():
 
 
 def r14():
+    # SCHEMA v0.3 rule 11: an imperative describing an option (--dry-run) is not a directive;
+    # the implicit actor is the command, which has no span in the sentence.
     return [C("c1", "event", S("remove"), [R("theme", S("any file(s)"))],
-              [X("r1", "modality", None, True, subtype="directive", note="imperative mood, no cue token"),
-               X("r2", "negation", S("n't"), True),
-               X("r3", "other", S("actually"), False, subtype="emphasis")], order=["r1", "r2"])]
+              [X("r1", "negation", S("n't"), True),
+               X("r2", "other", S("actually"), False, subtype="emphasis")], order=["r1"],
+              note="option description (--dry-run): implicit actor is git rm, not the reader")]
 
 
 ORDER = [("git-add-default-001", r01), ("docker-restart-prerequisite-001", r02),
