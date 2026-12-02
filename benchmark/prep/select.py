@@ -97,14 +97,22 @@ def main(config_path, split, out_path):
         if not best["cues"]:
             need_plain -= 1
 
-    reserve = [r for r in pool if para_key(r) not in used_para]
+    # Reserve: the first `reserve_per_document` unused rows of each document, in the same
+    # seeded order, so every document can replace its own rejections.
+    reserve, kept = [], {}
+    for r in pool:
+        if para_key(r) in used_para or kept.get(r["document"], 0) >= s["reserve_per_document"]:
+            continue
+        reserve.append(r)
+        kept[r["document"]] = kept.get(r["document"], 0) + 1
     with open(out_path, "w", encoding="utf-8") as out:
         for i, r in enumerate(chosen, 1):
             out.write(json.dumps({"rank": i, "role": "selected", **r}, ensure_ascii=False) + "\n")
-        for i, r in enumerate(reserve[: s["reserve"]], 1):
+        for i, r in enumerate(reserve, 1):
             out.write(json.dumps({"rank": i, "role": "reserve", **r}, ensure_ascii=False) + "\n")
 
-    print(f"{split}: {len(pre)} preselected + {len(chosen)}/{target} selected, {min(len(reserve), s['reserve'])} reserve -> {out_path}")
+    print(f"{split}: {len(pre)} preselected + {len(chosen)}/{target} selected, {len(reserve)} reserve -> {out_path}")
+    print("reserve per document:", dict(sorted(kept.items())))
     print("per document (incl. preselected):", dict(sorted(per_doc.items())))
     got = {}
     for r in chosen:

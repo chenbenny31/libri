@@ -84,6 +84,9 @@ Check any file with `python3 validate.py FILE.jsonl`.
 8. **"may not" and similar** keep one chosen reading in `scope_order` and record the alternative under `ambiguity`.
 9. Zero-claim sentences use `claims: []` plus `no_claim_reason` and stay in the denominator.
 10. Inline code is kept whole and may fill any role.
+11. **Imperatives in option descriptions are not directives.** "Exit with a zero status even if no files matched." under `--ignore-unmatch` describes what the option does: the implicit actor is the command or option, not the reader, and there is no `modality: directive`. Imperatives addressed to the reader ("Don't combine Docker restart policies with host-level process managers") remain `directive`. *(decided 2026-12-02)*
+12. **The option name is part of the input.** When a record has `option_term`, systems receive it with the paragraph, so "These options are only valid for the apply command" can be resolved. Every system gets the same input. *(decided 2026-12-02; the exact input format is set when adapters are written)*
+13. **Pronouns resolved inside the paragraph are annotated** with `reference`. Targets whose antecedent lies outside the paragraph (an earlier example, a following list) were rejected during screening.
 
 ## Retrieval reference (separate file, not yet written)
 

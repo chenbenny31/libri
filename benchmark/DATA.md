@@ -56,4 +56,13 @@ Stratified and deterministic (seeded). No `security_topic` sentences, 8-45 words
 
 Draft on 2026-12-02: dev has 10 sentences from each of its 6 documents; held-out has 6 from each of its 10. Every quota is met.
 
-**Screening.** A reviewer reads each `selected` row and rejects broken extractions (a mis-split sentence, an option name leaking into the text, a fragment with no clause). A rejected sentence is replaced by the first `reserve` row from the same document. Record every rejection and its reason; do not redraw.
+**Screening.** A reviewer reads each `selected` row and rejects broken extractions (a mis-split sentence, an option name leaking into the text, a fragment with no clause). A rejected sentence is replaced by the first `reserve` row from the same document. Record every rejection and its reason; do not redraw. Each document keeps up to 8 reserve rows (`reserve_per_document`); cp(1) and hostname(7) have only one, as their pages are short.
+
+```sh
+python3 prep/review.py sheet   # selection/review.csv
+python3 prep/review.py apply   # adds replacements; writes selection/dev.jsonl, heldout.jsonl when done
+```
+
+**Screening done 2026-12-02** (Avery, with Claude's suggested decisions reviewed and accepted). 135 rows read: 120 accepted, 15 rejected, reasons in `selection/review.csv`. Rejections were for context outside the paragraph (an example, a following list, a tutorial step), preparation artifacts (a leading `--`, a glued field name, a split inside parentheses), one near-duplicate, value lists, and a cross-reference. Dev: 14 pilot + 43 draft + 3 replacements. Held-out: 51 draft + 9 replacements.
+
+After replacement some cue counts fall just under the draft quotas (dev default 5/6, exception 3/4; held-out exception 4/5). The dev counts leave out the 14 pilot sentences, which carry no cue field but are annotated and include defaults and exceptions. Known text artifacts kept in context only: glued field names at a paragraph start (`$PIDFILE The path...`, `x Ignore a path...`) and a split hyphenation (`dot- separated`).

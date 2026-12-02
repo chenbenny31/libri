@@ -24,7 +24,7 @@
     "dev": {
       "size": 60,
       "preselected": "pilot/inputs.json",
-      "reserve": 30,
+      "reserve_per_document": 8,
       "seed": 20261202,
       "per_document": 12,
       "min_documents": 6,
@@ -38,7 +38,7 @@
     },
     "heldout": {
       "size": 60,
-      "reserve": 40,
+      "reserve_per_document": 8,
       "seed": 20261202,
       "per_document": 7,
       "min_documents": 10,
