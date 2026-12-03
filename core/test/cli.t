@@ -345,7 +345,7 @@ the core's internals.
   $ grep -c '"record"' full.json noscope.json
   full.json:6
   noscope.json:6
-  $ grep '"record"\|"basis"' full.json > a.txt; grep '"record"\|"basis"' noscope.json > b.txt; cmp a.txt b.txt
+  $ grep -E '"record"|"basis"' full.json > a.txt; grep -E '"record"|"basis"' noscope.json > b.txt; cmp a.txt b.txt
   $ sed -n '1,/"results"/p' full.json
   {
     "format": "libri-query-results",
@@ -787,14 +787,14 @@ them: they come back as written, with the reason.
 A predicate read this way can be found. The result says it rests on the
 core's reading; with --extractor-scope it is not counted.
 
-  $ libri query $P predicate exit | grep '^\[\|match:'
+  $ libri query $P predicate exit | grep -E '^\[|match:'
   [1] p-even-if-passive  status=partial  basis=structured
     match: "Exit" [0,4): predicate of f1
   [2] p-even-if-empty  status=partial  basis=structured
     match: "Exit" [0,4): predicate of f1
   [3] p-nested  status=partial  basis=read by the core from undecided words
     match: "exit" [71,75): predicate exit, read by the core inside restriction q1
-  $ libri query $P predicate exit --extractor-scope | grep '^\[\|match:'
+  $ libri query $P predicate exit --extractor-scope | grep -E '^\[|match:'
   [1] p-even-if-passive  status=partial  basis=structured
     match: "Exit" [0,4): predicate of f1
   [2] p-even-if-empty  status=partial  basis=structured
