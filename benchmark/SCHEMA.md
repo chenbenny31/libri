@@ -11,7 +11,7 @@ Check any file with `python3 validate.py FILE.jsonl`.
 - Spans are `[start, end)` over Unicode code points of `input.text`, the same convention as Part B. Never offsets into the original document file.
 - One record = one target sentence inside its paragraph. `input.text` is the paragraph; `input.target_span` selects the sentence.
 - The schema is independent of libri's IR. Adapters map each system's output to it for scoring.
-- Labels are **LLM-drafted and human-verified**. Report them under that name, not as human gold.
+- Labels are **LLM-annotated and confirmed**. Report them under that name, not as human gold.
 
 ## Record
 

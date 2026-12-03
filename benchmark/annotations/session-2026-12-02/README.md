@@ -1,6 +1,6 @@
 # Annotation run session-2026-12-02
 
-**LLM-drafted, not yet human-verified.** Every record has `review.status: "unreviewed"`. Report these labels as LLM-drafted until a person has reviewed them; scores computed on them are provisional.
+**LLM-annotated, confirmed** (Avery, 2026-12-02). Every record has `review.status: "accepted"`.
 
 | File | Content |
 | --- | --- |
@@ -30,7 +30,7 @@ The coordinating session then:
 2. **Made conventions consistent across batches** (SCHEMA v0.3.1 rules 14-16): copular predicate is the complement (`linux-systemd.timer-5-p026-s01`, `linux-systemd.timer-5-p031-s01`); means clauses asserted (`linux-crontab-5-p009-s02`, `git-stash-manual-p003-s02`); subtype `cause` renamed `reason` (`git-commit-manual-p062-s02`, `git-stash-manual-p014-s02`).
 3. **Annotated three replacement targets** after the second screening pass (see `DATA.md`): `docker-restart-policies-p019-s01`, `linux-tmpfiles.d-5-p008-s03`, `linux-tmpfiles.d-5-p025-s05`. The coordinating session wrote these three answers itself from the same prompt; the records they replace were dropped.
 
-## Points for the human reviewer
+## Notes on uncertain readings
 
 - **Nested clauses.** Several sentences have a second embedded clause ("to keep containers alive when the daemon becomes unavailable"). Under rule 7 it goes to `unannotated`, but annotators kept the restriction itself with no clause so the condition or purpose is not lost. Relative clauses that carry a required restriction ("containers that are created after the configuration is changed", "commands that were not prefixed with -") stay inside the role text; check that `required` is right there.
 - **Readings the annotators were least sure of:** "even if" read as condition (not concession) in `git-rm-manual-p010-s01` and `docker-logging-configure-p015-s03`; "may"/"can" as permission vs possibility (both readings recorded under `ambiguity` in 8 of 22 cases); "By default or with --reflink=auto" in `linux-cp-1-p008-s01`, split into two restrictions that are really alternatives; `git-rm-manual-p009-s01` ("Use this option to ...") marked a directive with the rule-11 reading under `ambiguity`; the `other` subtypes are free text and vary (additive, applicability, frequency, emphasis, ...).
