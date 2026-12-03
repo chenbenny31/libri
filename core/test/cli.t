@@ -349,7 +349,7 @@ the core's internals.
   $ sed -n '1,/"results"/p' full.json
   {
     "format": "libri-query-results",
-    "version": 1,
+    "version": 2,
     "view": "full",
     "scope_source": "core",
     "removed_restriction_kinds": null,
@@ -402,7 +402,9 @@ One result in full.
           {
             "record": "nr-docker-patch-only-11",
             "basis": "attached_words",
+            "runtime_status": "ok",
             "extraction_status": "partial",
+            "failure": null,
             "extractor_reports_complete": false,
             "unresolved_restrictions": 3,
             "source": {
@@ -446,11 +448,20 @@ One result in full.
                       "text": "Live restore",
                       "spans": [ [ 0, 12 ] ],
                       "mention_type": "nominal",
-                      "reference_status": "source_mention_only"
+                      "reference_status": "source_mention_only",
+                      "extractor_fields": {
+                        "head_word_id": 2,
+                        "syntactic_relation": "nsubj"
+                      }
                     }
                   ],
                   "subject_status": "explicit",
-                  "independent_statement": false
+                  "independent_statement": false,
+                  "extractor_fields": {
+                    "clause_form": "unspecified",
+                    "head_word_id": 3,
+                    "voice": "active"
+                  }
                 }
               ],
               "restrictions": [
@@ -605,6 +616,10 @@ One result in full.
                 }
               ],
               "structure": null,
+              "extractor_fields": {
+                "assertion_policy": "source_required",
+                "pp_candidates": []
+              },
               "composed": {
                 "claims": [ { "readings": [ { "frame": "f1" } ] } ],
                 "whole_sentence": false,
@@ -813,3 +828,115 @@ as written if not.
     read: 12; would be returned as written: 1 (code_as_grammar)
     same predicate: 12; different: 0
     the extractor's participants: 10; same words: 10; inside the core's longer phrase: 0; not found under that role: 0
+
+A bundle with a record the extractor failed on (B v0.13, mixed_batch). The
+failed record is kept as source text and its neighbours are imported as usual.
+
+  $ F=fixtures/b-v0.13/failures
+  $ libri import $F/mixed_batch.json -o mixed.snapshot
+  bundle 79d86bab7685 schema=libri-b-candidate-0.11-local rule=libri-b-local-0.13
+    records: 3 (added 3, already present 0)
+    status: not_extracted=1 partial=1 pattern_covered=1
+    frames: 2  qualifiers: 6 (unresolved 1)  with structure: 1
+    warnings: 0
+  saved mixed.snapshot: 3 records from 1 bundle(s)
+  $ libri list mixed.snapshot
+  git-add-default-001	pattern_covered
+  docker-restart-prerequisite-001	not_extracted	extraction_error
+  git-ignore-errors-status-004	partial
+  $ libri show mixed.snapshot docker-restart-prerequisite-001
+  record: docker-restart-prerequisite-001
+  status: not_extracted
+  runtime: extraction_error
+  error: RuntimeError: Explicit integration-fixture fault injection at extract_sentence; not an observed NLP failure.
+  bundle: 79d86bab7685
+  reasons: (none)
+  source: https://docs.docker.com/engine/containers/start-containers-automatically/ @ dc98e192e787 section "Restart policy details"
+  sentence [0,73): "A restart policy only takes effect after a container starts successfully."
+  
+  (not extracted: extraction_error. Only the source text is available.)
+  
+  details:
+    structure: (none proposed)
+    frames: (none)
+    restrictions: (none)
+
+Its words are found as source text. Its saved parse is never read, so no
+predicate query returns it.
+
+  $ libri query mixed.snapshot keyword takes effect
+  query: keyword "takes effect"
+  1 of 3 records matched
+  
+  [1] docker-restart-prerequisite-001  status=not_extracted  basis=source text only
+    match: "takes effect" [22,34): in the sentence, outside everything extracted
+    source: https://docs.docker.com/engine/containers/start-containers-automatically/ @ dc98e192e787 section "Restart policy details"
+    sentence: "A restart policy only takes effect after a container starts successfully."
+    (not extracted: extraction_error. Only the source text is available.)
+  $ libri query mixed.snapshot predicate take
+  query: predicate "take"
+  0 of 3 records matched. This does not show that the sources lack it.
+
+When the extractor never confirmed a sentence, the record is its whole input.
+The target it rejected is not used.
+
+  $ libri show $F/invalid_target.json git-add-default-001 | sed -n '/^status/,/^$/p'
+  status: not_extracted
+  runtime: alignment_or_contract_error
+  error: ValueError: Invalid nonempty Unicode character span: [0, 258]
+  bundle: 8860ccf16310
+  reasons: (none)
+  source: https://git-scm.com/docs/git-add @ a018953688f1 section "DESCRIPTION"
+  whole input [0,257): "The git add command will not add ignored files by default. You can use the --force option to add ignored files. If you specify the exact filename of an ignored file, git add will fail with a list of ignored files. Otherwise it will silently ignore the file."
+  
+
+The other four cases, each on its own because their record ids overlap.
+
+  $ for c in parse_error alignment_error extraction_error missing_target_parse_error; do libri list $F/$c.json; done
+  code-file-mwt	not_extracted	parse_error
+  code-file-mwt	not_extracted	alignment_or_contract_error
+  docker-restart-prerequisite-001	not_extracted	extraction_error
+  git-add-default-001	not_extracted	parse_error
+
+Every record has a line in the export, the failed one included.
+
+  $ libri export mixed.snapshot --extractor-scope | sed 's/"source":{[^}]*}/"source":{...}/; s/"statement":.*/"statement": .../' | cut -c1-420
+  {"format":"libri-record-export","version":2,"id":"git-add-default-001","view":"full","scope_source":"extractor","bundle":"79d86bab76859ec5353199b42c1762fe01e013aeaea6d453100c986c9c39ea55","runtime_status":"ok","extraction_status":"pattern_covered","failure":null,"extractor_reports_complete":true,"unresolved_restrictions":0,"source":{...},"sentence":{"text":"The git add command will not add ignored files by default.",
+  {"format":"libri-record-export","version":2,"id":"docker-restart-prerequisite-001","view":"full","scope_source":"extractor","bundle":"79d86bab76859ec5353199b42c1762fe01e013aeaea6d453100c986c9c39ea55","runtime_status":"extraction_error","extraction_status":"not_extracted","failure":{"type":"RuntimeError","message":"Explicit integration-fixture fault injection at extract_sentence; not an observed NLP failure.","stands_
+  {"format":"libri-record-export","version":2,"id":"git-ignore-errors-status-004","view":"full","scope_source":"extractor","bundle":"79d86bab76859ec5353199b42c1762fe01e013aeaea6d453100c986c9c39ea55","runtime_status":"ok","extraction_status":"partial","failure":null,"extractor_reports_complete":false,"unresolved_restrictions":1,"source":{...},"sentence":{"text":"The command shall still exit with non-zero status.","span"
+
+A failed record that claims to have run is refused, with the whole bundle.
+
+  $ sed 's/"runtime_status": "extraction_error"/"runtime_status": "ok"/' $F/extraction_error.json > claims-ok.json
+  $ libri import claims-ok.json -o never.snapshot
+  error[record.inconsistent] records[0].runtime_status (docker-restart-prerequisite-001): runtime_status is ok but the record has no candidate
+  [1]
+  $ test -e never.snapshot
+  [1]
+
+A state with a noun phrase as its predicate (B v0.13): the phrase is shown
+whole, under the modal that qualifies it.
+
+  $ N=fixtures/b-v0.13/nominal_pep8.json
+  $ libri show $N nom-pep8-comments --extractor-scope | sed -n '/^sentence/,/^details/p'
+  sentence [0,38): "Comments should be complete sentences."
+  
+  modal(weak_necessity): "should"
+  `-- sentence: "complete sentences" [f1]
+      |-- subject: "Comments"
+      `-- grammatical_auxiliary: "be"
+  
+  details:
+  $ libri query $N predicate sentence
+  query: predicate "sentence"
+  1 of 1 record matched
+  
+  [1] nom-pep8-comments  status=pattern_covered  basis=structured
+    match: "complete sentences" [19,37): predicate of f1
+    source: https://peps.python.org/pep-0008/#comments @ Rendered PEP section "Comments"
+    sentence: "Comments should be complete sentences."
+    modal(weak_necessity): "should"
+    `-- sentence: "complete sentences" [f1]   <== match
+        |-- subject: "Comments"
+        `-- grammatical_auxiliary: "be"
+    coverage: whole sentence; scope composed by the core

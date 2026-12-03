@@ -156,8 +156,16 @@ let rec chain_box (hits : Query.location list) (t : Chain.t) : box =
                 [] ))
           f.roles
       in
+      (* A state's predicate can be a whole phrase ("the preferred installer
+         program"); its head lemma alone would drop part of what is said. *)
+      let predicate =
+        match Tokens.words f.predicate.anchor.text with
+        | _ :: _ :: _ when f.frame_kind = "state" ->
+            Printf.sprintf "%s: %s" f.predicate.lemma (Json.quote f.predicate.anchor.text)
+        | _ -> f.predicate.lemma
+      in
       Box
-        ( Printf.sprintf "%s [%s]%s" f.predicate.lemma (fid f.frame_id)
+        ( Printf.sprintf "%s [%s]%s" predicate (fid f.frame_id)
             (mark (Predicate_of f.frame_id)),
           subject @ roles @ List.map (attached_box hits) attached )
 
@@ -199,7 +207,18 @@ let coverage : Compose.coverage -> string = function
              gaps)
       ^ ")"
 
-let chain ?(view = Chain.Full) ?(source = Chain.Core) buf pad hits (r : Record.t) =
+let failure_note (r : Record.t) (f : failure) =
+  Printf.sprintf "(not extracted: %s. Only the source text is available%s.)" r.runtime_status
+    (match f.stands_for with
+    | Validated_sentence -> ""
+    | Whole_input -> ", and no sentence was confirmed, so it is the whole input")
+
+let rec chain ?(view = Chain.Full) ?(source = Chain.Core) buf pad hits (r : Record.t) =
+  match r.failure with
+  | Some f -> Buffer.add_string buf (pad ^ failure_note r f ^ "\n")
+  | None -> chain_extracted ~view ~source buf pad hits r
+
+and chain_extracted ~view ~source buf pad hits (r : Record.t) =
   let line fmt = Printf.ksprintf (fun x -> Buffer.add_string buf (pad ^ x ^ "\n")) fmt in
   let ch = Chain.of_record ~view ~source r in
   Option.iter (fun note -> line "%s" note) (view_note view);
@@ -364,6 +383,11 @@ let details buf pad (r : Record.t) =
           (String.concat ", " (List.map fst q.qualifier_extra)))
     c.qualifiers
 
+let target_name (r : Record.t) =
+  match r.failure with
+  | Some { stands_for = Whole_input; _ } -> "whole input"
+  | _ -> "sentence"
+
 let record ?source:from (r : Record.t) =
   let buf = Buffer.create 1024 in
   let line fmt = Printf.ksprintf (fun x -> Buffer.add_string buf (x ^ "\n")) fmt in
@@ -371,10 +395,11 @@ let record ?source:from (r : Record.t) =
   line "record: %s" (r.id :> string);
   line "status: %s" (status_to_string c.status);
   line "runtime: %s" r.runtime_status;
+  Option.iter (fun (f : failure) -> line "error: %s: %s" f.error_type f.message) r.failure;
   line "bundle: %s" (String.sub r.bundle_digest 0 (min 12 (String.length r.bundle_digest)));
   line "reasons: %s" (if c.reasons = [] then "(none)" else String.concat "; " c.reasons);
   line "source: %s" (Option.value (source r) ~default:"(not recorded)");
-  line "sentence %s: %s" (span r.target_span) (Json.quote (Record.sentence r));
+  line "%s %s: %s" (target_name r) (span r.target_span) (Json.quote (Record.sentence r));
   line "";
   chain ?source:from buf "" [] r;
   line "";
@@ -440,7 +465,7 @@ let response ?(view = Chain.Full) ?source:from (resp : Query.response) =
         (basis res.basis);
       List.iter (fun h -> line "  match: %s" (hit r h)) res.hits;
       line "  source: %s" (Option.value (source r) ~default:"(not recorded)");
-      line "  sentence: %s" (Json.quote (Record.sentence r));
+      line "  %s: %s" (target_name r) (Json.quote (Record.sentence r));
       chain ~view ?source:from buf "  " (List.map (fun (h : Query.hit) -> h.location) res.hits) r)
     resp.results;
   Buffer.contents buf

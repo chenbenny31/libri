@@ -1,5 +1,6 @@
 let format_name = "libri-query-results"
-let version = 1
+let export_format_name = "libri-record-export"
+let version = 2
 
 type query = { id : string; request : Query.request }
 
@@ -13,9 +14,16 @@ let spans (l : Text.span list) : Json.t =
 
 let phrase (e : Model.evidence) = [ ("text", s e.text); ("spans", spans e.spans) ]
 
-let frame (f : Model.frame) : Json.t =
+(* What the extractor wrote on an object and the core stores without
+   interpreting, passed on verbatim so that nothing it said is lost between
+   the bundle and the scorer. Only in the full view: an ablated view must
+   not carry scope in through a side field. *)
+let passed_on ~fields (extra : Model.extra) =
+  if fields && extra <> [] then [ ("extractor_fields", `Assoc extra) ] else []
+
+let frame ~fields (f : Model.frame) : Json.t =
   `Assoc
-    [
+    ([
       ("id", fid f.frame_id);
       ("kind", s f.frame_kind);
       ("predicate", `Assoc (("lemma", s f.predicate.lemma) :: phrase f.predicate.anchor));
@@ -28,11 +36,13 @@ let frame (f : Model.frame) : Json.t =
                  @ [
                      ("mention_type", s ro.mention_type);
                      ("reference_status", s ro.reference_status);
-                   ]))
+                   ]
+                 @ passed_on ~fields ro.role_extra))
              f.roles) );
       ("subject_status", s f.subject_status);
       ("independent_statement", `Bool f.independent_assertion);
     ]
+    @ passed_on ~fields f.frame_extra)
 
 let core_reading (x : Refine.t option) : Json.t =
   match x with
@@ -105,7 +115,7 @@ let rec composed (x : Scope.t) : Json.t =
           ("consequent", composed consequent);
         ]
 
-let restriction ?reading ?clause (q : Model.qualifier) : Json.t =
+let restriction ?reading ?clause ~fields (q : Model.qualifier) : Json.t =
   `Assoc
     ([ ("id", qid q.qualifier_id); ("kind", s q.qualifier_kind) ]
     @ phrase q.cue
@@ -119,6 +129,7 @@ let restriction ?reading ?clause (q : Model.qualifier) : Json.t =
       ]
     @ (match reading with Some x -> [ ("core_reading", core_reading x) ] | None -> [])
     @ (match clause with Some l -> [ ("core_clause", core_clause l) ] | None -> [])
+    @ passed_on ~fields q.qualifier_extra
     @
     match q.action with
     | Modal_cue { force; order } ->
@@ -159,20 +170,23 @@ let rec structure (x : Model.structure) : Json.t =
 
 let statement ?(source = Chain.Core) view (r : Record.t) : Json.t =
   let c = r.candidate in
+  let fields = view = Chain.Full in
   let one (q : Model.qualifier) =
     match source with
     | Chain.Core ->
-        restriction ~reading:(Refine.restriction r q) ?clause:(Clause.of_restriction r q) q
-    | Chain.Extractor -> restriction q
+        restriction ~reading:(Refine.restriction r q) ?clause:(Clause.of_restriction r q)
+          ~fields q
+    | Chain.Extractor -> restriction ~fields q
   in
   `Assoc
     ([
-       ("frames", `List (List.map frame c.frames));
+       ("frames", `List (List.map (frame ~fields) c.frames));
        ("restrictions", `List (List.map one (List.filter (Chain.kept view) c.qualifiers)));
        (* What the extractor proposed, whichever source is shown. *)
        ( "structure",
          match (view, c.structure) with Chain.Full, Some x -> structure x | _ -> `Null );
      ]
+    @ passed_on ~fields c.candidate_extra
     @
     match (source, view) with
     | Chain.Core, Chain.Full ->
@@ -229,16 +243,31 @@ let hit (r : Record.t) (h : Query.hit) : Json.t =
         ]
     | Sentence -> [ ("in", s "sentence") ])
 
-let result ?source view (res : Query.result) : Json.t =
-  let r = res.record in
+(* Everything about one record that does not depend on a query. *)
+let about ?source ?(hits = []) view (r : Record.t) =
   let c = r.candidate in
   let shown = List.filter (Chain.kept view) c.qualifiers in
   let undecided (q : Model.qualifier) = q.interpretation <> Model.Supported in
-  `Assoc
-    [
-      ("record", s (r.id :> string));
-      ("basis", s (basis res.basis));
+  ( [
+      ("runtime_status", s r.runtime_status);
       ("extraction_status", s (Model.status_to_string c.status));
+      (* Set when the extractor failed on the record. Then there is no
+         statement, and "sentence" is the whole input unless the extractor
+         had confirmed a sentence before it failed. *)
+      ( "failure",
+        opt
+          (fun (f : Model.failure) ->
+            `Assoc
+              [
+                ("type", s f.error_type);
+                ("message", s f.message);
+                ( "stands_for",
+                  s
+                    (match f.stands_for with
+                    | Validated_sentence -> "sentence"
+                    | Whole_input -> "whole_input") );
+              ])
+          r.failure );
       (* The extractor's own claim, read off its output; not a judgment. *)
       ( "extractor_reports_complete",
         `Bool (c.status = Model.Pattern_covered && not (List.exists undecided c.qualifiers)) );
@@ -252,19 +281,28 @@ let result ?source view (res : Query.result) : Json.t =
             ("span", `List [ `Int r.target_span.start; `Int r.target_span.stop ]);
           ] );
       ("paragraph_sha256", s (Sha256.hex (Text.to_string r.paragraph)));
-      ("matches", `List (List.map (hit r) res.hits));
+    ],
+    [
       ("statement", statement ?source view r);
-      ( "rendered",
-        s
-          (Inspect.tree ~view ?source
-             ~hits:(List.map (fun (h : Query.hit) -> h.location) res.hits)
-             r) );
-    ]
+      ("rendered", s (Inspect.tree ~view ?source ~hits r));
+    ] )
+
+let result ?source view (res : Query.result) : Json.t =
+  let r = res.record in
+  let hits = List.map (fun (h : Query.hit) -> h.location) res.hits in
+  let head, tail = about ?source ~hits view r in
+  `Assoc
+    ([ ("record", s (r.id :> string)); ("basis", s (basis res.basis)) ]
+    @ head
+    @ [ ("matches", `List (List.map (hit r) res.hits)) ]
+    @ tail)
 
 let view_name : Chain.view -> string = function
   | Full -> "full"
   | Without_kinds _ -> "scope_removed"
   | Frames_only -> "frames_only"
+
+let scope_source : Chain.source -> string = function Core -> "core" | Extractor -> "extractor"
 
 let count_by f xs : Json.t =
   let tally =
@@ -339,7 +377,7 @@ let run ?timing ?(source = Chain.Core) ~view rt (queries : query list) : Json.t 
       ("view", s (view_name view));
       (* Whose scope the statements carry: the extractor's as emitted, or the
          core's composition and readings on top of it. *)
-      ("scope_source", s (match source with Chain.Core -> "core" | Chain.Extractor -> "extractor"));
+      ("scope_source", s (scope_source source));
       ( "removed_restriction_kinds",
         match view with
         | Without_kinds kinds -> `List (List.map s kinds)
@@ -375,6 +413,28 @@ let run ?timing ?(source = Chain.Core) ~view rt (queries : query list) : Json.t 
     ]
 
 let to_string j = Yojson.Safe.pretty_to_string j ^ "\n"
+
+let export ?(source = Chain.Core) ~view rt =
+  let b = Buffer.create 65536 in
+  List.iter
+    (fun (r : Record.t) ->
+      let head, tail = about ~source view r in
+      let line : Json.t =
+        `Assoc
+          ([
+             ("format", s export_format_name);
+             ("version", `Int version);
+             ("id", s (r.id :> string));
+             ("view", s (view_name view));
+             ("scope_source", s (scope_source source));
+             ("bundle", s r.bundle_digest);
+           ]
+          @ head @ tail)
+      in
+      Buffer.add_string b (Yojson.Safe.to_string line);
+      Buffer.add_char b '\n')
+    (Collection.records (Runtime.collection rt));
+  Buffer.contents b
 
 let parse_queries text =
   let bad path msg = Error [ Diagnostic.error ~code:"queries.invalid" ~path msg ] in

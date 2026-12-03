@@ -14,7 +14,12 @@
     looks at the view; only what is shown of each statement changes. *)
 
 val format_name : string
+val export_format_name : string
 val version : int
+(** Version 2 adds to each record [runtime_status], [failure], and, in the
+    full view, [extractor_fields] on the statement and on each frame,
+    participant and restriction: what the extractor wrote there and the
+    core stores without interpreting, verbatim. *)
 
 type query = { id : string; request : Query.request }
 
@@ -35,6 +40,13 @@ val run :
 (** [timing] is how many times each query is repeated to measure latency;
     without it no times are recorded and the output is a function of the
     collection and the queries only. *)
+
+val export : ?source:Chain.source -> view:Chain.view -> Runtime.t -> string
+(** Every record of the collection, in order of import, one JSON object per
+    line: what a query result says about a record, without the query. A
+    record the extractor failed on has its line like any other, with
+    [failure] set and an empty statement, so a scorer's denominator is the
+    collection. *)
 
 val to_string : Json.t -> string
 (** Indented, for people and for diffs. *)

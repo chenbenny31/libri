@@ -362,6 +362,17 @@ let parsed_words ctx path kvs : Model.word list option =
       in
       Some (List.concat per_sentence)
 
+(* The extractor's [error] object on a record it failed on. *)
+let failure ctx path kvs ~stands_for : Model.failure option =
+  let epath = sub path "error" in
+  let* e = obj_field ctx path kvs "error" in
+  let error_type = str_field ctx epath e "type" in
+  let message = str_field ctx epath e "message" in
+  let* error_type = error_type in
+  let* message = message in
+  Some
+    { Model.error_type; message; stands_for; failure_extra = without [ "type"; "message" ] e }
+
 let record ctx ~bundle_digest i (j : Json.t) : Record.t option =
   let path = Printf.sprintf "records[%d]" i in
   ctx.record <- None;
@@ -379,30 +390,61 @@ let record ctx ~bundle_digest i (j : Json.t) : Record.t option =
         error ctx ~code:"text.invalid_utf8" ~path:(sub ipath "text") m;
         None
   in
-  let target_span =
-    let* v = field ctx path kvs "target_span" in
-    span ctx (sub path "target_span") v
-  in
   let runtime_status = str_field ctx path kvs "runtime_status" in
-  let cand =
-    let* v = field ctx path kvs "candidate" in
-    candidate ctx (sub path "candidate") v
+  (* A null candidate is the extractor saying it failed on this record. The
+     record is kept as source text; its neighbours are not affected. *)
+  let failed = List.assoc_opt "candidate" kvs = Some `Null in
+  let confirmed_span =
+    match List.assoc_opt "target_span" kvs with
+    | Some `Null | None when failed -> Some None
+    | _ ->
+        let* v = field ctx path kvs "target_span" in
+        let* s = span ctx (sub path "target_span") v in
+        Some (Some s)
   in
-  let words = parsed_words ctx path kvs in
+  let outcome =
+    if not failed then
+      let* v = field ctx path kvs "candidate" in
+      let* c = candidate ctx (sub path "candidate") v in
+      Some (fun ~paragraph:_ ~target_span:_ -> (c, None))
+    else (
+      (match runtime_status with
+      | Some "ok" ->
+          error ctx ~code:"record.inconsistent" ~path:(sub path "runtime_status")
+            "runtime_status is ok but the record has no candidate"
+      | _ -> ());
+      let* confirmed = confirmed_span in
+      let stands_for =
+        if confirmed = None then Model.Whole_input else Model.Validated_sentence
+      in
+      let* f = failure ctx path kvs ~stands_for in
+      Some (fun ~paragraph ~target_span -> (Record.not_extracted ~paragraph ~target_span, Some f)))
+  in
+  (* The parse of a failed record stays in the record verbatim and is not
+     read: nothing in it can become a match. *)
+  let words = if failed then Some [] else parsed_words ctx path kvs in
   let* words = words in
   let* input = input in
   let* paragraph = paragraph in
-  let* target_span = target_span in
+  let* confirmed_span = confirmed_span in
+  let target_span =
+    match confirmed_span with
+    | Some s -> s
+    | None -> { Text.start = 0; stop = Text.length paragraph }
+  in
   let* runtime_status = runtime_status in
-  let* cand = cand in
+  let* outcome = outcome in
+  let cand, failure = outcome ~paragraph ~target_span in
   (* The extractor repeats some values inside [input]; they must agree. *)
   (match List.assoc_opt "id" input with
   | Some (`String s) when not (String.equal s id) ->
       error ctx ~code:"record.inconsistent" ~path:(sub ipath "id")
         "input.id differs from the record id"
   | _ -> ());
-  (match List.assoc_opt "target_span" input with
-  | Some (`List [ `Int a; `Int b ])
+  (* Without a confirmed sentence, input.target_span is what the extractor
+     rejected or never had; it is kept as written and not compared. *)
+  (match (confirmed_span, List.assoc_opt "target_span" input) with
+  | Some _, Some (`List [ `Int a; `Int b ])
     when a <> target_span.Text.start || b <> target_span.Text.stop ->
       error ctx ~code:"record.inconsistent" ~path:(sub ipath "target_span")
         "input.target_span differs from the record target_span"
@@ -421,10 +463,13 @@ let record ctx ~bundle_digest i (j : Json.t) : Record.t option =
   match
     Record.make ~prefix:(path ^ ".") ~id:(Id.Record.of_string id)
       ~digest:(Sha256.hex (Json.to_canonical_string j))
-      ~bundle_digest ~paragraph ~target_span ~runtime_status ~candidate:cand ~words
+      ~bundle_digest ~paragraph ~target_span ~runtime_status ?failure ~candidate:cand ~words
       ~input_extra:(without [ "text" ] input)
       ~record_extra:
-        (without [ "id"; "input"; "target_span"; "runtime_status"; "candidate" ] kvs)
+        (without
+           ([ "id"; "input"; "target_span"; "runtime_status"; "candidate" ]
+           @ if failed then [ "error" ] else [])
+           kvs)
       ()
   with
   | Ok r -> Some r

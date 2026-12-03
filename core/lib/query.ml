@@ -150,7 +150,9 @@ let run ?(derived = true) collection index request =
       match Collection.position collection id with
       | Some p ->
           respond
-            [ { position = p; record = Collection.get collection p; basis = Structured; hits = [] } ]
+            (let record = Collection.get collection p in
+             let basis = if record.candidate.frames = [] then Source_only else Structured in
+             [ { position = p; record; basis; hits = [] } ])
       | None -> respond [])
   | Predicate lemma ->
       if Index.normalize_lemma lemma = "" then respond ~problem:"empty predicate" []

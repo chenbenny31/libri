@@ -5,6 +5,7 @@ type t = {
   paragraph : Text.t;
   target_span : Text.span;
   runtime_status : string;
+  failure : Model.failure option;
   candidate : Model.candidate;
   words : Model.word list;
   tokens : Tokens.token array;
@@ -32,12 +33,53 @@ let check_words ?(prefix = "") ~record ~paragraph (words : Model.word list) =
          | Some _ -> [])
        words)
 
+let not_extracted ~paragraph ~target_span : Model.candidate =
+  {
+    status = Not_extracted;
+    reasons = [];
+    target_evidence =
+      {
+        text = Option.value (Text.slice paragraph target_span) ~default:"";
+        spans = [ target_span ];
+        word_ids = [];
+      };
+    structure = None;
+    frames = [];
+    qualifiers = [];
+    candidate_extra = [];
+  }
+
+(* A failed record is source text only, and nothing else claims that status. *)
+let check_failure ?(prefix = "") ~record ~paragraph ~target_span ~failure ~words
+    (c : Model.candidate) =
+  let err path msg =
+    [ Diagnostic.error ~record ~code:"record.inconsistent" ~path:(prefix ^ path) msg ]
+  in
+  match (failure, c.status) with
+  | None, Model.Not_extracted ->
+      err "candidate.status" "not_extracted is reserved for records the extractor failed on"
+  | None, _ -> []
+  | Some (f : Model.failure), _ ->
+      (if
+         c.status <> Model.Not_extracted || c.frames <> [] || c.qualifiers <> []
+         || c.structure <> None || c.reasons <> [] || c.candidate_extra <> []
+       then err "candidate" "a failed record carries no extraction"
+       else [])
+      @ (if words <> [] then err "words" "the parse of a failed record is not used" else [])
+      @
+      if
+        f.stands_for = Model.Whole_input
+        && (target_span.Text.start <> 0 || target_span.stop <> Text.length paragraph)
+      then err "target_span" "without a confirmed sentence the target is the whole paragraph"
+      else []
+
 let make ?prefix ~id ~digest ~bundle_digest ~paragraph ~target_span
-    ~runtime_status ~candidate ~words ~input_extra ~record_extra () =
+    ~runtime_status ?failure ~candidate ~words ~input_extra ~record_extra () =
   let record = Id.Record.to_string id in
   match
     Validate.candidate ?prefix ~record ~paragraph ~target_span candidate
     @ check_words ?prefix ~record ~paragraph words
+    @ check_failure ?prefix ~record ~paragraph ~target_span ~failure ~words candidate
   with
   | [] ->
       Ok
@@ -48,6 +90,7 @@ let make ?prefix ~id ~digest ~bundle_digest ~paragraph ~target_span
           paragraph;
           target_span;
           runtime_status;
+          failure;
           candidate;
           words;
           tokens =

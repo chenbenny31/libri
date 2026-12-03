@@ -1012,6 +1012,213 @@ let () =
        [ ""; "query"; "query keyword"; "show"; "show nope"; "load /no/such/file"; "import /no/such"; "\"unterminated" ]
     && Repl.execute rt "quit" = None);
 
+  (* --- records the extractor failed on (B v0.13 failure bundles) --- *)
+  let failure_case name = read ("fixtures/b-v0.13/failures/" ^ name ^ ".json") in
+  let cases =
+    [ "parse_error"; "alignment_error"; "extraction_error"; "mixed_batch";
+      "missing_target_parse_error"; "invalid_target" ]
+  in
+  let failed_of name =
+    List.filter (fun (r : Record.t) -> r.failure <> None)
+      (Collection.records (collection_of (failure_case name)))
+  in
+  check "failure: each of the six bundles is imported"
+    (List.for_all (fun n -> Result.is_ok (Import_b.import_string (failure_case n))) cases);
+  check "failure: a failed record has no frame, no restriction, no structure and no parse"
+    (List.for_all
+       (fun n ->
+         let l = failed_of n in
+         l <> []
+         && List.for_all
+              (fun (r : Record.t) ->
+                r.candidate.status = Model.Not_extracted
+                && r.candidate.frames = [] && r.candidate.qualifiers = []
+                && r.candidate.structure = None && r.words = []
+                && r.runtime_status <> "ok")
+              l)
+       cases);
+  let whole (r : Record.t) =
+    r.target_span.start = 0 && r.target_span.stop = Text.length r.paragraph
+  in
+  let stands name =
+    match failed_of name with
+    | [ ({ failure = Some f; _ } as r) ] -> Some (f.stands_for, whole r, r.runtime_status)
+    | _ -> None
+  in
+  check "failure: a sentence the extractor confirmed is kept"
+    (match failed_of "extraction_error" with
+    | [ ({ failure = Some { stands_for = Validated_sentence; error_type = "RuntimeError"; _ }; _ } as r) ] ->
+        r.target_span = { Text.start = 0; stop = 73 }
+        && Record.sentence r
+           = "A restart policy only takes effect after a container starts successfully."
+    | _ -> false);
+  check "failure: without a confirmed sentence the record is its whole input"
+    (stands "invalid_target" = Some (Whole_input, true, "alignment_or_contract_error")
+    && stands "missing_target_parse_error" = Some (Whole_input, true, "parse_error")
+    && stands "parse_error" = Some (Whole_input, true, "parse_error")
+    && stands "alignment_error" = Some (Whole_input, true, "alignment_or_contract_error"));
+  check "failure: the target the extractor rejected stays in the input as written"
+    (match failed_of "invalid_target" with
+    | [ r ] -> List.assoc_opt "target_span" r.input_extra = Some (`List [ `Int 0; `Int 258 ])
+    | _ -> false);
+  check "failure: the saved parse of a failed record is kept verbatim"
+    (match failed_of "extraction_error" with
+    | [ r ] -> (
+        match List.assoc_opt "syntax" r.record_extra with Some (`List (_ :: _)) -> true | _ -> false)
+    | _ -> false);
+  let mixed = json (failure_case "mixed_batch") in
+  let mixed_c = collection_of (failure_case "mixed_batch") in
+  check "failure: the healthy neighbours stay, in order"
+    (List.map (fun (r : Record.t) -> ((r.id :> string), r.failure <> None)) (Collection.records mixed_c)
+    = [ ("git-add-default-001", false); ("docker-restart-prerequisite-001", true);
+        ("git-ignore-errors-status-004", false) ]);
+  check "failure: healthy neighbours are what they are without the failed record"
+    (let alone =
+       collection_of
+         (text_of
+            (edit mixed [ K "records" ] (function
+              | Some (`List [ a; _; b ]) -> Some (`List [ a; b ])
+              | _ -> failwith "expected three records")))
+     in
+     List.for_all
+       (fun id ->
+         let a = get mixed_c id and b = get alone id in
+         a.candidate = b.candidate && a.words = b.words && a.digest = b.digest
+         && Results.statement Full a = Results.statement Full b)
+       [ "git-add-default-001"; "git-ignore-errors-status-004" ]);
+  let mixed_rt = runtime_of (failure_case "mixed_batch") in
+  check "failure: a keyword finds the failed record as source text only"
+    (let resp = Runtime.query mixed_rt (Keyword "takes effect") in
+     match resp.results with
+     | [ { basis = Source_only; hits = [ { location = Sentence; _ } ]; record; _ } ] ->
+         (record.id :> string) = "docker-restart-prerequisite-001"
+     | _ -> false);
+  check "failure: no predicate query returns a failed record, with or without core readings"
+    (List.for_all
+       (fun lemma ->
+         List.for_all
+           (fun derived ->
+             not
+               (List.mem "docker-restart-prerequisite-001"
+                  (ids (Runtime.query ~derived mixed_rt (Predicate lemma)))))
+           [ true; false ])
+       [ "take"; "take effect"; "start"; "takes"; "starts" ]);
+  check "failure: asking for the record by id answers with source text only"
+    (match (Runtime.query mixed_rt (Record "docker-restart-prerequisite-001")).results with
+    | [ { basis = Source_only; _ } ] -> true
+    | _ -> false);
+  check "failure: save and reload keep every failed record as it was"
+    (List.for_all
+       (fun n ->
+         let c = collection_of (failure_case n) in
+         match Snapshot.of_string (Snapshot.to_string c) with
+         | Ok c' -> Collection.equal c c'
+         | Error _ -> false)
+       cases);
+  let lines text = List.filter (fun l -> l <> "") (String.split_on_char '\n' text) in
+  check "failure: the export has a line for every record, failed ones included"
+    (let out = lines (Results.export ~view:Full mixed_rt) in
+     List.length out = 3
+     &&
+     match json (List.nth out 1) with
+     | `Assoc kvs -> (
+         List.assoc_opt "extraction_status" kvs = Some (`String "not_extracted")
+         && List.assoc_opt "runtime_status" kvs = Some (`String "extraction_error")
+         && (match List.assoc_opt "failure" kvs with
+            | Some (`Assoc f) -> List.assoc_opt "stands_for" f = Some (`String "sentence")
+            | _ -> false)
+         &&
+         match List.assoc_opt "statement" kvs with
+         | Some (`Assoc st) -> List.assoc_opt "frames" st = Some (`List [])
+         | _ -> false)
+     | _ -> false);
+  check "failure: the view shows the error and never a frame"
+    (match failed_of "invalid_target" with
+    | [ r ] ->
+        let text = Inspect.record r in
+        let has needle =
+          let n = String.length needle and m = String.length text in
+          let rec go i = i + n <= m && (String.sub text i n = needle || go (i + 1)) in
+          go 0
+        in
+        has "error: ValueError: Invalid nonempty Unicode character span: [0, 258]"
+        && has "whole input [0,257)" && has "frames: (none)" && not (has "sentence [")
+    | _ -> false);
+  let extraction_error = json (failure_case "extraction_error") in
+  let failed_record = [ K "records"; I 0 ] in
+  rejects "failure: reject a null candidate on a record that ran ok" "record.inconsistent"
+    (set (failed_record @ [ K "runtime_status" ]) (`String "ok") extraction_error);
+  rejects "failure: reject a null candidate with no error" "field.missing"
+    (remove (failed_record @ [ K "error" ]) extraction_error);
+  rejects "failure: reject a failed record whose text does not match its hash"
+    "source.text_hash_mismatch"
+    (set (failed_record @ [ K "input"; K "text" ]) (`String "Another paragraph entirely, long enough to hold the sentence span it had.") extraction_error);
+  rejects "failure: reject a confirmed sentence outside the text" "span.out_of_range"
+    (set (failed_record @ [ K "target_span" ]) (`List [ `Int 0; `Int 100000 ]) extraction_error);
+  rejects "failure: not_extracted is not a status a candidate can claim" "record.inconsistent"
+    (set [ K "records"; I default_; K "candidate"; K "status" ] (`String "not_extracted") ex);
+  check "failure: a healthy bundle is still refused whole for one corrupt record"
+    (List.mem "span.text_mismatch"
+       (codes
+          (Import_b.import_string
+             (text_of
+                (set [ K "records"; I 0; K "candidate"; K "evidence"; K "text" ] (`String "other words") mixed)))));
+  check "failure: a snapshot cannot give a failed record a frame or a parse"
+    (let snap = json (Snapshot.to_string (collection_of (failure_case "extraction_error"))) in
+     let bad path v = codes (Snapshot.of_string (text_of (set ([ K "records"; I 0 ] @ path) v snap))) in
+     List.mem "record.inconsistent"
+       (bad [ K "words" ]
+          (`List [ `List [ `Int 0; `Int 1; `String "a"; `String "DET"; `String "det"; `Int 0; `Int 1; `Int 2 ] ]))
+     && List.mem "record.inconsistent" (bad [ K "candidate"; K "status" ] (`String "partial"))
+     && List.mem "record.inconsistent" (bad [ K "failure"; K "stands_for" ] (`String "whole_input")));
+
+  (* --- nominal predicates (B v0.13) and what reaches the results --- *)
+  let pep8 = read "fixtures/b-v0.13/nominal_pep8.json" in
+  let pep8_rt = runtime_of pep8 in
+  let comments = get (Runtime.collection pep8_rt) "nom-pep8-comments" in
+  let contains text needle =
+    let n = String.length needle and m = String.length text in
+    let rec go i = i + n <= m && (String.sub text i n = needle || go (i + 1)) in
+    go 0
+  in
+  check "nominal: a state is shown with its whole predicate phrase, under its modal"
+    (let tree = Inspect.tree comments in
+     contains tree "modal(weak_necessity): \"should\""
+     && contains tree "sentence: \"complete sentences\" [f1]"
+     && contains (Inspect.tree ~source:Extractor comments) "sentence: \"complete sentences\" [f1]");
+  check "nominal: found by the head lemma of its predicate, as structured"
+    (match (Runtime.query pep8_rt (Predicate "sentence")).results with
+    | [ { basis = Structured; _ } ] -> true
+    | _ -> false);
+  check "nominal: the results carry the phrase and the modal, before and after reload"
+    (let st c = Results.statement Full (get c "nom-pep8-comments") in
+     let c = Runtime.collection pep8_rt in
+     let text = text_of (st c) in
+     contains text "\"text\":\"complete sentences\""
+     && contains text "\"force\":\"weak_necessity\""
+     &&
+     match Snapshot.of_string (Snapshot.to_string c) with
+     | Ok c' -> st c' = st c
+     | Error _ -> false);
+  check "results: what the extractor wrote and the core does not interpret is passed on"
+    (let r = get (collection_of examples) "git-add-default-001" in
+     let rec fields (j : Json.t) : (string * Json.t) list list =
+       match j with
+       | `Assoc kvs ->
+           (match List.assoc_opt "extractor_fields" kvs with Some (`Assoc f) -> [ f ] | _ -> [])
+           @ List.concat_map (fun (_, v) -> fields v) kvs
+       | `List l -> List.concat_map fields l
+       | _ -> []
+     in
+     let full = fields (Results.statement Full r) in
+     List.for_all
+       (fun (q : Model.qualifier) -> q.qualifier_extra = [] || List.mem q.qualifier_extra full)
+       r.candidate.qualifiers
+     && List.for_all (fun (f : Model.frame) -> List.mem f.frame_extra full) r.candidate.frames
+     && List.mem r.candidate.candidate_extra full
+     && fields (Results.statement Frames_only r) = []
+     && fields (Results.statement (Without_kinds Import_b.scope_operator_kinds) r) = []);
+
   (* --- damaged input never crashes: it is accepted whole or refused whole --- *)
   let rng = Random.State.make [| 20261112 |] in
   let rec mutate (j : Json.t) : Json.t =

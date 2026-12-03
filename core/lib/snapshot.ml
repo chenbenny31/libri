@@ -118,7 +118,7 @@ let candidate (c : Model.candidate) : Json.t =
 let record (r : Record.t) : Json.t =
   let text = Text.to_string r.paragraph in
   `Assoc
-    [
+    ([
       ("id", s (r.id :> string));
       ("digest", s r.digest);
       ("bundle", s r.bundle_digest);
@@ -126,6 +126,27 @@ let record (r : Record.t) : Json.t =
       ("text_sha256", s (Sha256.hex text));
       ("target_span", span r.target_span);
       ("runtime_status", s r.runtime_status);
+    ]
+    (* Written only for a record the extractor failed on, so snapshots of
+       collections without one are unchanged. *)
+    @ (match r.failure with
+      | None -> []
+      | Some f ->
+          [
+            ( "failure",
+              `Assoc
+                [
+                  ("type", s f.error_type);
+                  ("message", s f.message);
+                  ( "stands_for",
+                    s
+                      (match f.stands_for with
+                      | Validated_sentence -> "sentence"
+                      | Whole_input -> "whole_input") );
+                  ("extra", extra f.failure_extra);
+                ] );
+          ])
+    @ [
       ("candidate", candidate r.candidate);
       (* Spelling is the text itself, so only position and lemma are kept. *)
       ( "words",
@@ -140,7 +161,7 @@ let record (r : Record.t) : Json.t =
              r.words) );
       ("input_extra", extra r.input_extra);
       ("extra", extra r.record_extra);
-    ]
+    ])
 
 let bundle (b : Model.bundle) : Json.t =
   `Assoc
@@ -447,7 +468,7 @@ let d_record ctx i (j : Json.t) : Record.t option =
   only ctx path
     [
       "id"; "digest"; "bundle"; "text"; "text_sha256"; "target_span";
-      "runtime_status"; "candidate"; "words"; "input_extra"; "extra";
+      "runtime_status"; "failure"; "candidate"; "words"; "input_extra"; "extra";
     ]
     kvs;
   let digest = str_field ctx path kvs "digest" in
@@ -474,6 +495,31 @@ let d_record ctx i (j : Json.t) : Record.t option =
   let candidate =
     let* v = field ctx path kvs "candidate" in
     d_candidate ctx (sub path "candidate") v
+  in
+  let failure =
+    match List.assoc_opt "failure" kvs with
+    | None -> Some None
+    | Some v ->
+        let fpath = sub path "failure" in
+        let* f = obj ctx fpath v in
+        only ctx fpath [ "type"; "message"; "stands_for"; "extra" ] f;
+        let error_type = str_field ctx fpath f "type" in
+        let message = str_field ctx fpath f "message" in
+        let stands_for =
+          let* x = str_field ctx fpath f "stands_for" in
+          match x with
+          | "sentence" -> Some Model.Validated_sentence
+          | "whole_input" -> Some Model.Whole_input
+          | _ ->
+              type_error ctx (sub fpath "stands_for") "\"sentence\" or \"whole_input\"";
+              None
+        in
+        let failure_extra = extra_field ctx fpath f "extra" in
+        let* error_type = error_type in
+        let* message = message in
+        let* stands_for = stands_for in
+        let* failure_extra = failure_extra in
+        Some (Some { Model.error_type; message; stands_for; failure_extra })
   in
   let input_extra = extra_field ctx path kvs "input_extra" in
   let record_extra = extra_field ctx path kvs "extra" in
@@ -508,11 +554,13 @@ let d_record ctx i (j : Json.t) : Record.t option =
   let* target_span = target_span in
   let* runtime_status = runtime_status in
   let* candidate = candidate in
+  let* failure = failure in
   let* input_extra = input_extra in
   let* record_extra = record_extra in
   match
     Record.make ~prefix:(path ^ ".") ~id:(Id.Record.of_string id) ~digest ~bundle_digest
-      ~paragraph ~target_span ~runtime_status ~candidate ~words ~input_extra ~record_extra ()
+      ~paragraph ~target_span ~runtime_status ?failure ~candidate ~words ~input_extra
+      ~record_extra ()
   with
   | Ok r -> Some r
   | Error ds ->

@@ -254,9 +254,10 @@ let execute rt line =
         (String.concat ""
            (List.map
               (fun (r : Record.t) ->
-                Printf.sprintf "%s\t%s\n"
+                Printf.sprintf "%s\t%s%s\n"
                   (r.id :> string)
-                  (Model.status_to_string r.candidate.status))
+                  (Model.status_to_string r.candidate.status)
+                  (if r.failure = None then "" else "\t" ^ r.runtime_status))
               (Collection.records (Runtime.collection rt))))
   | [ "stats" ] -> Some (stats (Runtime.collection rt))
   | [ "audit" ] -> Some (audit (Runtime.collection rt))

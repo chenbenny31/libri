@@ -34,6 +34,7 @@ dune exec libri -- import $EX -o /tmp/ex.snapshot
 dune exec libri -- query /tmp/ex.snapshot keyword policy
 dune exec libri -- query /tmp/ex.snapshot predicate start
 dune exec libri -- run test/fixtures/queries.example.json /tmp/ex.snapshot -o /tmp/results.json
+dune exec libri -- export /tmp/ex.snapshot -o /tmp/records.jsonl
 dune exec libri -- show /tmp/ex.snapshot nr-docker-patch-only-11
 dune exec libri -- repl /tmp/ex.snapshot
 ```
@@ -109,6 +110,39 @@ from counting as matches, so a predicate query can return fewer records.
 
 `test/fixtures/queries.example.json` is an example, not the annotated
 retrieval reference.
+
+`libri export FILE` writes the same per-record content without a query:
+every record of the collection, in order of import, one JSON object per
+line. A scorer that pairs by record id reads this file.
+
+In the full view each frame, participant and restriction, and the statement
+itself, also carries `extractor_fields`: whatever the extractor wrote on
+that object and the core stores without interpreting (the actions and
+limitations of a purpose, the scopes of an "only" phrase, `pp_candidates`,
+`assertion_policy`), verbatim. The ablated views leave these out, so scope
+cannot come back in through a side field.
+
+## Records the extractor failed on
+
+A record with `"candidate": null` and an `error` is imported as source text.
+It does not stop its neighbours from being imported, and it stays in every
+count and in the export, with `extraction_status` `not_extracted` and
+`failure` set.
+
+- It has no frame, no restriction and no structure. Its saved parse stays in
+  the record verbatim and is never read, so no predicate query can return
+  it and the core reads no clause from it. A keyword finds its words with
+  basis `source_only`.
+- Its sentence is the record's own `target_span` when the extractor had
+  confirmed one before it failed (`"stands_for": "sentence"`). Otherwise the
+  record stands for its whole paragraph (`"whole_input"`). `input.target_span`
+  is kept as written and never used.
+- It must still be a sound record: readable text that matches its hash, an
+  `error` with a type and a message, a `runtime_status` other than `ok`.
+  Corrupt input is refused as before, and the bundle with it.
+
+`Record.t` enforces this: a record with a failure cannot be built with a
+frame or a parse, and no other record can have the status `not_extracted`.
 
 ## What the core adds
 
@@ -272,6 +306,13 @@ Reading order for the design: `model.ml`, `record.mli`, `query.mli`,
 copy of `nlp/examples/candidates.plain.json` from branch
 `codex/part-b-nlp-v0.11` at commit `aa9cccd`. It holds four real extractor
 records. Do not edit it.
+
+`test/fixtures/b-v0.13/` holds byte-for-byte copies from the same branch at
+commit `ca86b28`: `nlp/examples/nominal_pep8.json` (a state with a noun
+phrase as its predicate, under a modal) and the six bundles of
+`nlp/examples/failures/`. Some of those failures are injected on purpose by
+the extractor's fixture runner; they test the interface and are not
+observed parser errors. Do not edit them.
 
 `test/fixtures/constructed.valid.json` is written by hand in the same shape,
 for cases the real data does not contain (non-ASCII text, the two modal

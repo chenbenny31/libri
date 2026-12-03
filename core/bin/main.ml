@@ -82,12 +82,23 @@ let cmd_run (o : options) queries_path file =
       Printf.printf "wrote %s: %d queries over %d records\n" path (List.length queries)
         (Collection.size (Runtime.collection rt))
 
+let cmd_export (o : options) file =
+  let rt = open_any file in
+  let text = Results.export ~source:o.source ~view:o.view rt in
+  match o.out with
+  | None -> print_string text
+  | Some path ->
+      Out_channel.with_open_bin path (fun oc -> Out_channel.output_string oc text);
+      Printf.printf "wrote %s: %d records, one per line\n" path
+        (Collection.size (Runtime.collection rt))
+
 let usage =
   "usage:\n\
   \  libri import BUNDLE.json... [-o SNAPSHOT]    validate bundles, optionally save\n\
   \  libri query FILE keyword WORDS               statements containing the word, in any form\n\
   \  libri query FILE predicate LEMMA             statements whose predicate is this\n\
   \  libri run QUERIES.json FILE [-o OUT.json]    run a query set; results as JSON for scoring\n\
+  \  libri export FILE [-o OUT.jsonl]             every record's statement, one JSON object per line\n\
   \  libri show FILE RECORD_ID                    one record in full\n\
   \  libri list FILE                              record ids and extraction status\n\
   \  libri stats FILE                             counts\n\
@@ -95,8 +106,8 @@ let usage =
   \  libri repl [FILE]                            load once, then read commands\n\
   \  libri digest BUNDLE.json                     stable digest, as the extractor's replay check\n\
    FILE is an extractor bundle or a snapshot.\n\
-   query and run also take: --scope-removed | --frames-only   (same records, less of each shown)\n\
-   query, run and show also take: --extractor-scope   (show only what the extractor emitted;\n\
+   query, run and export also take: --scope-removed | --frames-only   (same records, less of each shown)\n\
+   query, run, export and show also take: --extractor-scope   (show only what the extractor emitted;\n\
   \                  the default adds the core's composed scope and readings)\n\
    run also takes: --timing N (default 20 runs per query) | --no-timing"
 
@@ -115,6 +126,7 @@ let () =
       print_string
         (Inspect.response ~view:o.view ~source:o.source (Runtime.query ~derived:(o.source = Chain.Core) (open_any path) request))
   | [ "run"; queries; file ] -> cmd_run o queries file
+  | [ "export"; file ] -> cmd_export o file
   | [ "show"; path; id ] -> (
       match Collection.find (Runtime.collection (open_any path)) (Id.Record.of_string id) with
       | Some r -> print_string (Inspect.record ~source:o.source r)

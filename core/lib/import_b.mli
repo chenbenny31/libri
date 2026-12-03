@@ -17,7 +17,16 @@
     - every code listed in {!Validate}
 
     A record that the extractor itself marked partial, ambiguous or
-    unsupported is ordinary valid input and is imported. *)
+    unsupported is ordinary valid input and is imported.
+
+    So is a record the extractor failed on: [candidate] is null and [error]
+    says why. It is imported as source text ({!Record.t.failure}) and the
+    rest of the bundle is unaffected. Its sentence is the record's own
+    [target_span] when the extractor got as far as confirming one, and the
+    whole paragraph otherwise; [input.target_span] is kept as written and
+    never used. Its [syntax] is kept verbatim and not read. A failed record
+    must still pass every check above that applies to it, and one whose
+    [runtime_status] is ["ok"] is [record.inconsistent]. *)
 
 val profile : string
 

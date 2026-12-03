@@ -31,6 +31,9 @@ type status =
   | Partial
   | Ambiguous
   | Unsupported
+  | Not_extracted
+      (** The extractor failed on this record and delivered no candidate.
+          Set by the importer, never read from a candidate. See {!failure}. *)
   | Other_status of string  (** A label this version does not know. *)
 
 type interpretation =
@@ -144,6 +147,23 @@ type candidate = {
   candidate_extra : extra;
 }
 
+(** What a failed record stands for. The core never works out a sentence
+    range of its own. *)
+type failed_target =
+  | Validated_sentence
+      (** The extractor had confirmed the target sentence before it failed. *)
+  | Whole_input
+      (** No confirmed sentence: the record stands for its whole paragraph. *)
+
+type failure = {
+  error_type : string;  (** As the extractor named it, e.g. ["ValueError"]. *)
+  message : string;
+  stands_for : failed_target;
+  failure_extra : extra;  (** The rest of the extractor's [error] object. *)
+}
+(** Why a record has no candidate. Such a record is kept as source text:
+    it has no frame and no restriction, and its parse is not used. *)
+
 type word = {
   surface : string;
   lemma : string;  (** The parser's dictionary form, e.g. ["store"] for ["stores"]. *)
@@ -172,6 +192,7 @@ let status_to_string = function
   | Partial -> "partial"
   | Ambiguous -> "ambiguous"
   | Unsupported -> "unsupported"
+  | Not_extracted -> "not_extracted"
   | Other_status s -> s
 
 let status_of_string = function
@@ -179,6 +200,7 @@ let status_of_string = function
   | "partial" -> Partial
   | "ambiguous" -> Ambiguous
   | "unsupported" -> Unsupported
+  | "not_extracted" -> Not_extracted
   | s -> Other_status s
 
 let interpretation_to_string = function
