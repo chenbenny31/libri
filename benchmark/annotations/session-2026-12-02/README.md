@@ -18,7 +18,7 @@ python3 prep/import_answers.py annotations/session-2026-12-02/answers.jsonl --ru
 python3 validate.py annotations/session-2026-12-02/heldout.jsonl
 ```
 
-For dev scoring, use `pilot/pilot.jsonl` together with `dev.jsonl` (the pilot records have `split: "pilot"`).
+For dev scoring, `python3 score.py dev SYSTEM.jsonl` loads `pilot/pilot.jsonl` and `dev.jsonl` together (60 sentences).
 
 ## How it was produced
 

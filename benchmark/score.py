@@ -2,10 +2,12 @@
 """Information-loss scorer (skeleton). Scores system output against SCHEMA.md reference records.
 
 Usage (from benchmark/):
+    python3 score.py dev SYSTEM.jsonl                # all 60 dev sentences (pilot + annotated)
+    python3 score.py heldout SYSTEM.jsonl --bootstrap 1000
     python3 score.py REFERENCE.jsonl SYSTEM.jsonl [--split heldout] [--bootstrap 1000]
-    python3 score.py --selftest REFERENCE.jsonl      # sanity checks with synthetic systems
+    python3 score.py --selftest dev                  # sanity checks with synthetic systems
 
-REFERENCE.jsonl: SCHEMA records (pilot/pilot.jsonl, annotations/<run>/*.jsonl). Records whose
+REFERENCE: `dev` or `heldout` (see REFERENCE_SETS), or a path to SCHEMA records (pilot/pilot.jsonl, annotations/<run>/*.jsonl). Records whose
 review.status is "rejected" are skipped. Unreviewed records are scored but counted in the
 report, because LLM-drafted labels are not final until a person has checked them.
 
@@ -46,6 +48,7 @@ a stricter matcher moves claims from overclaim to unsupported (see examples/READ
 """
 import argparse
 import json
+import os
 import random
 import re
 import sys
@@ -250,6 +253,20 @@ def load_jsonl(path):
         return [json.loads(l) for l in f if l.strip()]
 
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+# Named reference sets. Dev = the 14 hand-annotated pilot sentences + 46 annotated ones.
+REFERENCE_SETS = {
+    "dev": ["pilot/pilot.jsonl", "annotations/session-2026-12-02/dev.jsonl"],
+    "heldout": ["annotations/session-2026-12-02/heldout.jsonl"],
+}
+
+
+def load_reference(name_or_path):
+    if name_or_path in REFERENCE_SETS:
+        return [r for p in REFERENCE_SETS[name_or_path] for r in load_jsonl(os.path.join(HERE, p))]
+    return load_jsonl(name_or_path)
+
+
 def run(refs, systems, split=None, n_boot=0):
     refs = [r for r in refs if r.get("review", {}).get("status") != "rejected"
             and (split is None or r.get("split") == split)]
@@ -302,7 +319,7 @@ def reference_as_system(ref, keep_restrictions=True, assert_everything=False):
 
 
 def selftest(path):
-    refs = load_jsonl(path)
+    refs = load_reference(path)
     cases = {
         "perfect copy of the reference": [reference_as_system(r) for r in refs],
         "restrictions dropped, embedded clauses asserted": [
@@ -333,7 +350,7 @@ def main():
         return selftest(a.reference)
     if not a.system:
         ap.error("SYSTEM.jsonl is required unless --selftest")
-    rep = run(load_jsonl(a.reference), load_jsonl(a.system), a.split, a.bootstrap)
+    rep = run(load_reference(a.reference), load_jsonl(a.system), a.split, a.bootstrap)
     if a.json:
         print(json.dumps(rep, indent=2))
     else:
