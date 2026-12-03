@@ -1,6 +1,6 @@
 # Annotation run session-2026-12-02
 
-**LLM-annotated, confirmed** (Avery, 2026-12-02). Every record has `review.status: "accepted"`.
+**LLM-annotated, confirmed** (2026-12-02). Every record has `review.status: "accepted"`.
 
 | File | Content |
 | --- | --- |

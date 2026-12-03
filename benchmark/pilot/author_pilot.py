@@ -69,7 +69,7 @@ def build(id, make):
             "input": {"text": r["text"], "target_span": r["target_span"]},
             "claims": claims,
             "annotation": {"model": "hand-authored (schema pilot)", "prompt_sha256": None, "run_id": "pilot-v0.2"},
-            "review": {"status": "accepted", "reviewer": "Avery", "edits": []}}
+            "review": {"status": "accepted", "reviewer": None, "edits": []}}
 
 
 def r01():

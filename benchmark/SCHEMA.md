@@ -107,7 +107,7 @@ Check any file with `python3 validate.py FILE.jsonl`.
 
 ## Resolved decisions (2026-12-02)
 
-These close the v0.1/v0.2 open questions. Default values chosen by Avery; flag any you want changed before the first LLM run.
+These close the v0.1/v0.2 open questions. Flag any you want changed before the first LLM run.
 
 1. **Role set** is fixed at `actor, theme, recipient, location, instrument, source, goal, other`. Anything else is `other` + `label`. No further roles without a team change.
 2. **`required` is LLM-drafted, human-finalized.** The annotation run proposes a value; the reviewer sets the value that scoring uses. Both the proposed value and any reviewer change are kept in `review.edits`.
