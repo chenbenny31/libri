@@ -157,7 +157,7 @@ saved fresh.snapshot: 165 records from 2 bundle(s)
 $ libri run queries.json fresh.snapshot --no-timing -o from-bundles.json
 wrote from-bundles.json: 19 queries over 165 records
 
-$ cmp from-snapshot.json from-bundles.json && echo "identical: $(wc -c < from-snapshot.json) bytes of answers to $(grep -c "\"id\"" queries.json) queries"
+$ cmp from-snapshot.json from-bundles.json && echo "identical: $(( $(wc -c < from-snapshot.json) )) bytes of answers to $(grep -c "\"id\"" queries.json) queries"
 identical: 1319308 bytes of answers to 19 queries
 
 $ cmp docs.snapshot fresh.snapshot && echo "the two snapshot files are identical too"

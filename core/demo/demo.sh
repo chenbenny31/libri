@@ -51,7 +51,7 @@ run 'libri run queries.json docs.snapshot --no-timing -o from-snapshot.json'
 run 'libri repl <<< "import docs-a.json docs-b.json
 save fresh.snapshot" | tail -1'
 run 'libri run queries.json fresh.snapshot --no-timing -o from-bundles.json'
-run 'cmp from-snapshot.json from-bundles.json && echo "identical: $(wc -c < from-snapshot.json) bytes of answers to $(grep -c "\"id\"" queries.json) queries"'
+run 'cmp from-snapshot.json from-bundles.json && echo "identical: $(( $(wc -c < from-snapshot.json) )) bytes of answers to $(grep -c "\"id\"" queries.json) queries"'
 run 'cmp docs.snapshot fresh.snapshot && echo "the two snapshot files are identical too"'
 
 say "9. A damaged store is refused, not half-read"
