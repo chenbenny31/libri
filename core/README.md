@@ -24,8 +24,8 @@ dune test
 
 Built and tested with OCaml 5.5.2, dune 3.25.0 and yojson 3.0.0 on Linux
 arm64, and not yet tried on other versions. On macOS, `./setup-macos.sh` installs
-the toolchain through Homebrew and opam and builds; the demo has been run there
-(Apple silicon, 2026-12-03), the test suite has not been confirmed. `yojson` is the only
+the toolchain through Homebrew and opam and builds; the tests pass and the demo
+runs there (Apple silicon, 2026-12-03). `yojson` is the only
 library dependency outside the OCaml distribution.
 
 ## Try it
