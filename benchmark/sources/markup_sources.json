@@ -1,0 +1,101 @@
+{
+  "_note": "Git and Docker sources for prepare_markup.py. b-dev-docs are byte-identical copies of Part B's saved sources (branch codex/part-b-nlp-v0.11, commit ca86b28).",
+  "documents": [
+    {
+      "id": "git-add-manual",
+      "file": "b-dev-docs/git-add.adoc",
+      "format": "adoc",
+      "project": "git",
+      "url": "https://git-scm.com/docs/git-add",
+      "revision": "git v2.56.0",
+      "sha256": "42089b80b378a7e9711dde024b7ec94a6863378164ea434a34c6af07632e65db",
+      "license_file": "b-dev-docs/GIT_COPYING",
+      "license": "GPL-2.0-only",
+      "provenance": "Part B development document (old20)"
+    },
+    {
+      "id": "git-rm-manual",
+      "file": "b-dev-docs/git-rm.adoc",
+      "format": "adoc",
+      "project": "git",
+      "url": "https://git-scm.com/docs/git-rm/2.56.0",
+      "revision": "git v2.56.0",
+      "sha256": "9dfe80c55a2cb899d1a31cb1998f8dc0372134310f635e413079b6578b6c24fd",
+      "license_file": "b-dev-docs/GIT_COPYING",
+      "license": "GPL-2.0-only",
+      "provenance": "Part B development document (new12)"
+    },
+    {
+      "id": "docker-restart-policies",
+      "file": "b-dev-docs/docker-restart-policies.md",
+      "format": "md",
+      "project": "docker/docs",
+      "url": "https://docs.docker.com/engine/containers/start-containers-automatically/",
+      "revision": "as saved by Part B 2026-11-06",
+      "sha256": "51c7adf0856eb5ecc91a9d9f9b9567c75fbefa02d02abdfd5c3ec50c535a1881",
+      "license_file": "b-dev-docs/DOCKER_LICENSE",
+      "license": "Apache-2.0",
+      "provenance": "Part B development document (old20)"
+    },
+    {
+      "id": "docker-live-restore",
+      "file": "b-dev-docs/docker-live-restore.md",
+      "format": "md",
+      "project": "docker/docs",
+      "url": "https://docs.docker.com/engine/daemon/live-restore/",
+      "revision": "as saved by Part B 2026-11-07",
+      "sha256": "b6a26c1908d88ee141ed92f503e470b1bbc0f2dc57b98824eeefd457c363a76c",
+      "license_file": "b-dev-docs/DOCKER_LICENSE",
+      "license": "Apache-2.0",
+      "provenance": "Part B development document (new12)"
+    },
+    {
+      "id": "git-stash-manual",
+      "file": "gitdocker-2026-12-02/git-stash.adoc",
+      "format": "adoc",
+      "project": "git",
+      "url": "https://git-scm.com/docs/git-stash/2.56.0",
+      "revision": "git v2.56.0",
+      "sha256": "857d4544b700ea0eec8e98d04d90108eb9e52088281ad1d62d5415e4f8eef9f1",
+      "license_file": "gitdocker-2026-12-02/GIT_COPYING",
+      "license": "GPL-2.0-only",
+      "provenance": "fetched 2026-12-02 from raw.githubusercontent.com/git/git/v2.56.0"
+    },
+    {
+      "id": "git-commit-manual",
+      "file": "gitdocker-2026-12-02/git-commit.adoc",
+      "format": "adoc",
+      "project": "git",
+      "url": "https://git-scm.com/docs/git-commit/2.56.0",
+      "revision": "git v2.56.0",
+      "sha256": "ec670cfacaf3df8745e9cfe2fa68b74247cb111e4208e1a0095036732cb5e717",
+      "license_file": "gitdocker-2026-12-02/GIT_COPYING",
+      "license": "GPL-2.0-only",
+      "provenance": "fetched 2026-12-02 from raw.githubusercontent.com/git/git/v2.56.0"
+    },
+    {
+      "id": "docker-volumes",
+      "file": "gitdocker-2026-12-02/docker-volumes.md",
+      "format": "md",
+      "project": "docker/docs",
+      "url": "https://docs.docker.com/engine/storage/volumes/",
+      "revision": "docker/docs 7e404ea6b4b606143068a15891db65b31ca97838",
+      "sha256": "f0a89fa0a6e7082633692f5962f790db8540a1cc1f1e547b632bcc84a8ea56b7",
+      "license_file": "gitdocker-2026-12-02/DOCKER_LICENSE",
+      "license": "Apache-2.0",
+      "provenance": "fetched 2026-12-02 from raw.githubusercontent.com/docker/docs at that commit"
+    },
+    {
+      "id": "docker-logging-configure",
+      "file": "gitdocker-2026-12-02/docker-logging-configure.md",
+      "format": "md",
+      "project": "docker/docs",
+      "url": "https://docs.docker.com/engine/logging/configure/",
+      "revision": "docker/docs 7e404ea6b4b606143068a15891db65b31ca97838",
+      "sha256": "11da4e02cb071536086facf2a4acbad1eac6ed4cedcb089eee34b0917e2a8d19",
+      "license_file": "gitdocker-2026-12-02/DOCKER_LICENSE",
+      "license": "Apache-2.0",
+      "provenance": "fetched 2026-12-02 from raw.githubusercontent.com/docker/docs at that commit"
+    }
+  ]
+}

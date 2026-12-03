@@ -1,0 +1,376 @@
+[
+ {
+  "id": "git-add-default-001",
+  "document_group": "git-add-manual",
+  "text": "The git add command will not add ignored files by default. You can use the --force option to add ignored files. If you specify the exact filename of an ignored file, git add will fail with a list of ignored files. Otherwise it will silently ignore the file.",
+  "target_span": [
+   0,
+   58
+  ],
+  "source": {
+   "file": "sources/git-add-v2.56.0/git-add.adoc",
+   "file_sha256": "42089b80b378a7e9711dde024b7ec94a6863378164ea434a34c6af07632e65db",
+   "url": "https://git-scm.com/docs/git-add",
+   "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+   "format": "AsciiDoc",
+   "license_snapshot": "sources/git-add-v2.56.0/COPYING",
+   "section": "DESCRIPTION",
+   "raw_lines_inclusive": [
+    40,
+    43
+   ],
+   "raw_paragraph_span": [
+    1361,
+    1624
+   ],
+   "raw_paragraph_sha256": "58c30ae8e5f7a177fa79bc7d0995a40989ae225e61370a007c213970c1ea5395"
+  }
+ },
+ {
+  "id": "docker-restart-prerequisite-001",
+  "document_group": "docker-restart-policies",
+  "text": "A restart policy only takes effect after a container starts successfully. In this case, starting successfully means that the container is up for at least 10 seconds and Docker has started monitoring it. This prevents a container which doesn't start at all from going into a restart loop.",
+  "target_span": [
+   0,
+   73
+  ],
+  "source": {
+   "file": "sources/docker-restart-2026-11-06/start-containers-automatically.md",
+   "file_sha256": "51c7adf0856eb5ecc91a9d9f9b9567c75fbefa02d02abdfd5c3ec50c535a1881",
+   "url": "https://docs.docker.com/engine/containers/start-containers-automatically/",
+   "revision": "dc98e192e7879ab36c55905844feda9685487324",
+   "format": "Markdown",
+   "license_snapshot": "sources/docker-restart-2026-11-06/LICENSE",
+   "section": "Restart policy details",
+   "raw_lines_inclusive": [
+    61,
+    64
+   ],
+   "raw_paragraph_span": [
+    4131,
+    4426
+   ],
+   "raw_paragraph_sha256": "2ffdb51c6e68c7c2043926d493fedef09571601bd12ea6fa5cd853cf98f7cb73"
+  }
+ },
+ {
+  "id": "git-add-ignored-filename-002",
+  "document_group": "git-add-manual",
+  "text": "The git add command will not add ignored files by default. You can use the --force option to add ignored files. If you specify the exact filename of an ignored file, git add will fail with a list of ignored files. Otherwise it will silently ignore the file.",
+  "target_span": [
+   112,
+   213
+  ],
+  "source": {
+   "file": "sources/git-add-v2.56.0/git-add.adoc",
+   "file_sha256": "42089b80b378a7e9711dde024b7ec94a6863378164ea434a34c6af07632e65db",
+   "url": "https://git-scm.com/docs/git-add",
+   "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+   "format": "AsciiDoc",
+   "license_snapshot": "sources/git-add-v2.56.0/COPYING",
+   "section": "DESCRIPTION",
+   "raw_lines_inclusive": [
+    40,
+    43
+   ],
+   "raw_paragraph_span": [
+    1361,
+    1624
+   ],
+   "raw_paragraph_sha256": "58c30ae8e5f7a177fa79bc7d0995a40989ae225e61370a007c213970c1ea5395"
+  }
+ },
+ {
+  "id": "git-status-passive-003",
+  "document_group": "git-add-manual",
+  "text": "The git status command can be used to obtain a summary of which files have changes that are staged for the next commit.",
+  "target_span": [
+   0,
+   119
+  ],
+  "source": {
+   "file": "sources/git-add-v2.56.0/git-add.adoc",
+   "file_sha256": "42089b80b378a7e9711dde024b7ec94a6863378164ea434a34c6af07632e65db",
+   "url": "https://git-scm.com/docs/git-add",
+   "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+   "format": "AsciiDoc",
+   "license_snapshot": "sources/git-add-v2.56.0/COPYING",
+   "section": "DESCRIPTION",
+   "raw_lines_inclusive": [
+    37,
+    38
+   ],
+   "raw_paragraph_span": [
+    1238,
+    1359
+   ],
+   "raw_paragraph_sha256": "66ba8e590887f976a492ac22a6fbef377c3174fb5f68400ac92ba1647a8b268f"
+  }
+ },
+ {
+  "id": "docker-manual-stop-002",
+  "document_group": "docker-restart-policies",
+  "text": "If you manually stop a container, the restart policy is ignored until the Docker daemon restarts or the container is manually restarted. This prevents a restart loop.",
+  "target_span": [
+   0,
+   136
+  ],
+  "source": {
+   "file": "sources/docker-restart-2026-11-06/start-containers-automatically.md",
+   "file_sha256": "51c7adf0856eb5ecc91a9d9f9b9567c75fbefa02d02abdfd5c3ec50c535a1881",
+   "url": "https://docs.docker.com/engine/containers/start-containers-automatically/",
+   "revision": "dc98e192e7879ab36c55905844feda9685487324",
+   "format": "Markdown",
+   "license_snapshot": "sources/docker-restart-2026-11-06/LICENSE",
+   "section": "Restart policy details",
+   "raw_lines_inclusive": [
+    66,
+    68
+   ],
+   "raw_paragraph_span": [
+    4428,
+    4600
+   ],
+   "raw_paragraph_sha256": "605eb34335ccc175c914a190181c62d325a73ebc45d44f5e8b7a3731e4b51311"
+  }
+ },
+ {
+  "id": "docker-restart-exception-004",
+  "document_group": "docker-restart-policies",
+  "text": "The following command starts a Redis container with the unless-stopped restart policy. Docker restarts the container if it exits or if the daemon restarts, but not if you stopped the container yourself.",
+  "target_span": [
+   87,
+   202
+  ],
+  "source": {
+   "file": "sources/docker-restart-2026-11-06/start-containers-automatically.md",
+   "file_sha256": "51c7adf0856eb5ecc91a9d9f9b9567c75fbefa02d02abdfd5c3ec50c535a1881",
+   "url": "https://docs.docker.com/engine/containers/start-containers-automatically/",
+   "revision": "dc98e192e7879ab36c55905844feda9685487324",
+   "format": "Markdown",
+   "license_snapshot": "sources/docker-restart-2026-11-06/LICENSE",
+   "section": "Use a restart policy / unless-stopped example",
+   "raw_lines_inclusive": [
+    36,
+    38
+   ],
+   "raw_paragraph_span": [
+    3467,
+    3671
+   ],
+   "raw_paragraph_sha256": "4a2cddd44a7d9f6b399d276f3030192e9bd325c02306bcddca938cf281c9aec6"
+  }
+ },
+ {
+  "id": "git-probe-commit-staged-003",
+  "document_group": "git-add-manual",
+  "text": "When you run git commit without any other arguments, it will only commit staged changes. For example, if you've edited file.c and want to commit your changes to that file, you can run:",
+  "target_span": [
+   0,
+   88
+  ],
+  "source": {
+   "file": "sources/git-add-v2.56.0/git-add.adoc",
+   "file_sha256": "42089b80b378a7e9711dde024b7ec94a6863378164ea434a34c6af07632e65db",
+   "url": "https://git-scm.com/docs/git-add",
+   "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+   "format": "AsciiDoc",
+   "license_snapshot": "sources/git-add-v2.56.0/COPYING",
+   "section": "DESCRIPTION",
+   "raw_lines_inclusive": [
+    23,
+    25
+   ],
+   "raw_paragraph_span": [
+    661,
+    849
+   ],
+   "raw_paragraph_sha256": "f8daee9cb98e1f703c8275d603637f632047ab704f97862512b5286ef82c17a6"
+  }
+ },
+ {
+  "id": "git-probe-subsequent-changes-006",
+  "document_group": "git-add-manual",
+  "text": "This command can be performed multiple times before a commit. It only adds the content of the specified file(s) at the time the add command is run; if you want subsequent changes included in the next commit, then you must run git add again to add the new content to the index.",
+  "target_span": [
+   62,
+   276
+  ],
+  "source": {
+   "file": "sources/git-add-v2.56.0/git-add.adoc",
+   "file_sha256": "42089b80b378a7e9711dde024b7ec94a6863378164ea434a34c6af07632e65db",
+   "url": "https://git-scm.com/docs/git-add",
+   "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+   "format": "AsciiDoc",
+   "license_snapshot": "sources/git-add-v2.56.0/COPYING",
+   "section": "DESCRIPTION",
+   "raw_lines_inclusive": [
+    32,
+    35
+   ],
+   "raw_paragraph_span": [
+    957,
+    1236
+   ],
+   "raw_paragraph_sha256": "5d61724234c10089b1cb26309994c1f63100312855a38611b8725ebe6978e953"
+  }
+ },
+ {
+  "id": "docker-probe-recommends-002",
+  "document_group": "docker-restart-policies",
+  "text": "Docker provides restart policies to control whether your containers start automatically when they exit, or when Docker restarts. Docker recommends that you use restart policies, and avoid using process managers to start containers.",
+  "target_span": [
+   129,
+   231
+  ],
+  "source": {
+   "file": "sources/docker-restart-2026-11-06/start-containers-automatically.md",
+   "file_sha256": "51c7adf0856eb5ecc91a9d9f9b9567c75fbefa02d02abdfd5c3ec50c535a1881",
+   "url": "https://docs.docker.com/engine/containers/start-containers-automatically/",
+   "revision": "dc98e192e7879ab36c55905844feda9685487324",
+   "format": "Markdown",
+   "license_snapshot": "sources/docker-restart-2026-11-06/LICENSE",
+   "section": "Opening text / Use a restart policy",
+   "raw_lines_inclusive": [
+    13,
+    17
+   ],
+   "raw_paragraph_span": [
+    366,
+    645
+   ],
+   "raw_paragraph_sha256": "c0fe0de00945df5227d5807740189d634e9bdb0cb4a63e28349d64af0b0d256f"
+  }
+ },
+ {
+  "id": "docker-probe-upgrade-caveat-004",
+  "document_group": "docker-restart-policies",
+  "text": "Restart policies are different from the --live-restore flag of the dockerd command. Using --live-restore lets you keep your containers running during a Docker upgrade, though networking and user input are interrupted.",
+  "target_span": [
+   84,
+   217
+  ],
+  "source": {
+   "file": "sources/docker-restart-2026-11-06/start-containers-automatically.md",
+   "file_sha256": "51c7adf0856eb5ecc91a9d9f9b9567c75fbefa02d02abdfd5c3ec50c535a1881",
+   "url": "https://docs.docker.com/engine/containers/start-containers-automatically/",
+   "revision": "dc98e192e7879ab36c55905844feda9685487324",
+   "format": "Markdown",
+   "license_snapshot": "sources/docker-restart-2026-11-06/LICENSE",
+   "section": "Opening text / Use a restart policy",
+   "raw_lines_inclusive": [
+    19,
+    21
+   ],
+   "raw_paragraph_span": [
+    647,
+    870
+   ],
+   "raw_paragraph_sha256": "a2c5ac0cbed9381a2252f2edeaa88fd2748af516f64052c4418f10cb7fd5814c"
+  }
+ },
+ {
+  "id": "nr-git-not-worktree-only-02",
+  "document_group": "git-rm-manual",
+  "text": "Remove files matching pathspec from the index, or from the working tree and the index. git rm will not remove a file from just your working directory. (There is no option to remove a file only from the working tree and yet keep it in the index; use /bin/rm if you want to do that.) The files being removed have to be identical to the tip of the branch, and no updates to their contents can be staged in the index, though that default behavior can be overridden with the -f option. When --cached is given, the staged content has to match either the tip of the branch or the file on disk, allowing the file to be removed from just the index. When sparse-checkouts are in use (see linkgit:git-sparse-checkout[1]), git rm will only remove paths within the sparse-checkout patterns.",
+  "target_span": [
+   87,
+   150
+  ],
+  "source": {
+   "file": "sources/new-real-v09-2026-11-07/git-rm.adoc",
+   "file_sha256": "9dfe80c55a2cb899d1a31cb1998f8dc0372134310f635e413079b6578b6c24fd",
+   "url": "https://git-scm.com/docs/git-rm/2.56.0",
+   "raw_url": "https://raw.githubusercontent.com/git/git/a018953688f1b10bddf91bff8747068f5f4746a4/Documentation/git-rm.adoc",
+   "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+   "section": "DESCRIPTION",
+   "raw_lines_inclusive": [
+    17,
+    28
+   ],
+   "raw_paragraph_span": [
+    308,
+    1095
+   ],
+   "raw_paragraph_sha256": "2d90de8f6a14c427fe0a0142f0d02624ead4e7f25f3c41e7cb3b6601206269a0"
+  }
+ },
+ {
+  "id": "nr-docker-patch-only-11",
+  "document_group": "docker-live-restore",
+  "text": "Live restore allows you to keep containers running across Docker daemon updates, but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades.",
+  "target_span": [
+   0,
+   183
+  ],
+  "source": {
+   "file": "sources/new-real-v09-2026-11-07/live-restore.md",
+   "file_sha256": "b6a26c1908d88ee141ed92f503e470b1bbc0f2dc57b98824eeefd457c363a76c",
+   "url": "https://docs.docker.com/engine/daemon/live-restore/",
+   "raw_url": "https://raw.githubusercontent.com/docker/docs/dc98e192e7879ab36c55905844feda9685487324/content/manuals/engine/daemon/live-restore.md",
+   "revision": "dc98e192e7879ab36c55905844feda9685487324",
+   "section": "Live restore during upgrades",
+   "raw_lines_inclusive": [
+    53,
+    55
+   ],
+   "raw_paragraph_span": [
+    1965,
+    2152
+   ],
+   "raw_paragraph_sha256": "f12618451d405ec378aca37448a4103eecf698e24f2787c83a978704d582f1f1"
+  }
+ },
+ {
+  "id": "nr-docker-skip-releases-12",
+  "document_group": "docker-live-restore",
+  "text": "If you skip releases during an upgrade, the daemon may not restore its connection to the containers. If the daemon can't restore the connection, it can't manage the running containers and you must stop them manually.",
+  "target_span": [
+   0,
+   100
+  ],
+  "source": {
+   "file": "sources/new-real-v09-2026-11-07/live-restore.md",
+   "file_sha256": "b6a26c1908d88ee141ed92f503e470b1bbc0f2dc57b98824eeefd457c363a76c",
+   "url": "https://docs.docker.com/engine/daemon/live-restore/",
+   "raw_url": "https://raw.githubusercontent.com/docker/docs/dc98e192e7879ab36c55905844feda9685487324/content/manuals/engine/daemon/live-restore.md",
+   "revision": "dc98e192e7879ab36c55905844feda9685487324",
+   "section": "Live restore during upgrades",
+   "raw_lines_inclusive": [
+    57,
+    59
+   ],
+   "raw_paragraph_span": [
+    2154,
+    2370
+   ],
+   "raw_paragraph_sha256": "7b51f077daba2aac184f66c8b7b8f20894ac59d0ef2ce4376594dfedfa35a833"
+  }
+ },
+ {
+  "id": "nr-git-dry-run-04",
+  "document_group": "git-rm-manual",
+  "text": "Don't actually remove any file(s). Instead, just show if they exist in the index and would otherwise be removed by the command.",
+  "target_span": [
+   0,
+   34
+  ],
+  "source": {
+   "file": "sources/new-real-v09-2026-11-07/git-rm.adoc",
+   "file_sha256": "9dfe80c55a2cb899d1a31cb1998f8dc0372134310f635e413079b6578b6c24fd",
+   "url": "https://git-scm.com/docs/git-rm/2.56.0",
+   "raw_url": "https://raw.githubusercontent.com/git/git/a018953688f1b10bddf91bff8747068f5f4746a4/Documentation/git-rm.adoc",
+   "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+   "section": "OPTIONS / -n, --dry-run",
+   "raw_lines_inclusive": [
+    54,
+    56
+   ],
+   "raw_paragraph_span": [
+    1804,
+    1935
+   ],
+   "raw_paragraph_sha256": "6d07878993d5e481f08ba251a287be49a60eabecc1c485add65e140e18d8f32d"
+  }
+ }
+]

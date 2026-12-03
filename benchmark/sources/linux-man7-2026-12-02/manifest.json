@@ -1,0 +1,102 @@
+{
+  "fetched_on": "2026-12-02",
+  "fetched_by": "curl, one HTML page per request; no archives",
+  "documents": [
+    {
+      "id": "linux-cp-1",
+      "file": "html/cp.1.html",
+      "url": "https://man7.org/linux/man-pages/man1/cp.1.html",
+      "sha256": "0e886e87a2f0d6b93e0a2592daa256eb59e5cc1c21bed7d9ec4ce7844e2ffaf4",
+      "project": "coreutils (basic file, shell and text manipulation utilities)",
+      "upstream_obtained_from": "the tarball coreutils-9.11.tar.xz fetched from ⟨http://ftp.gnu.org/gnu/coreutils/⟩",
+      "upstream_obtained_on": "2026-08-03",
+      "upstream_latest_commit_date": null,
+      "page_footer": "GNU coreutils 9.11 | April 2026 | CP(1)",
+      "license": "GPL-3.0-or-later (stated in page COPYRIGHT section)"
+    },
+    {
+      "id": "linux-crontab-5",
+      "file": "html/crontab.5.html",
+      "url": "https://man7.org/linux/man-pages/man5/crontab.5.html",
+      "sha256": "f6e7842e80994cb1a922e242a8e71a0650aa6c903bec8d79000d5f64de1bf106",
+      "project": "cronie (crond daemon)",
+      "upstream_obtained_from": "the project's upstream Git repository ⟨https://github.com/cronie-crond/cronie.git⟩",
+      "upstream_obtained_on": "2026-08-03",
+      "upstream_latest_commit_date": "2025-12-05",
+      "page_footer": "cronie | 2012-11-22 | CRONTAB(5)",
+      "license": "unverified"
+    },
+    {
+      "id": "linux-hostname-7",
+      "file": "html/hostname.7.html",
+      "url": "https://man7.org/linux/man-pages/man7/hostname.7.html",
+      "sha256": "a59ec4162df63a4b8cb99256c5f4b316468cb6b17870b5aa16a472c1d24bf394",
+      "project": "man-pages (Linux kernel and C library user-space interface documentation)",
+      "upstream_obtained_from": "the tarball man-pages-6.19.tar.gz fetched from ⟨https://mirrors.edge.kernel.org/pub/linux/docs/man-pages/⟩",
+      "upstream_obtained_on": "2026-09-09",
+      "upstream_latest_commit_date": null,
+      "page_footer": "Linux man-pages 6.19 | 2026-04-07 | hostname(7)",
+      "license": "unverified"
+    },
+    {
+      "id": "linux-journald.conf-5",
+      "file": "html/journald.conf.5.html",
+      "url": "https://man7.org/linux/man-pages/man5/journald.conf.5.html",
+      "sha256": "91d2e0604ffdc85bf1ff2548c3e26060cd8cb9512926a2547dab7f23a3024000",
+      "project": "systemd (systemd system and service manager)",
+      "upstream_obtained_from": "the project's upstream Git repository ⟨https://github.com/systemd/systemd.git⟩",
+      "upstream_obtained_on": "2026-08-04",
+      "upstream_latest_commit_date": "2026-08-03",
+      "page_footer": "JOURNALD.CONF(5) | journald.conf | JOURNALD.CONF(5)",
+      "license": "unverified"
+    },
+    {
+      "id": "linux-systemd.exec-5",
+      "file": "html/systemd.exec.5.html",
+      "url": "https://man7.org/linux/man-pages/man5/systemd.exec.5.html",
+      "sha256": "48c720bf2640be42055e1e6f18df44fcec9d203de345d98ba2f67d7280d8cdbf",
+      "project": "systemd (systemd system and service manager)",
+      "upstream_obtained_from": "the project's upstream Git repository ⟨https://github.com/systemd/systemd.git⟩",
+      "upstream_obtained_on": "2026-08-04",
+      "upstream_latest_commit_date": "2026-08-03",
+      "page_footer": "SYSTEMD.EXEC(5) | systemd.exec | SYSTEMD.EXEC(5)",
+      "license": "unverified"
+    },
+    {
+      "id": "linux-systemd.service-5",
+      "file": "html/systemd.service.5.html",
+      "url": "https://man7.org/linux/man-pages/man5/systemd.service.5.html",
+      "sha256": "bbd3531e461f46fbb7008cde44127cc42f53cdb267900fa28c53b9e2fcf75dcb",
+      "project": "systemd (systemd system and service manager)",
+      "upstream_obtained_from": "the project's upstream Git repository ⟨https://github.com/systemd/systemd.git⟩",
+      "upstream_obtained_on": "2026-08-04",
+      "upstream_latest_commit_date": "2026-08-03",
+      "page_footer": "SYSTEMD.SERVICE(5) | systemd.service | SYSTEMD.SERVICE(5)",
+      "license": "unverified"
+    },
+    {
+      "id": "linux-systemd.timer-5",
+      "file": "html/systemd.timer.5.html",
+      "url": "https://man7.org/linux/man-pages/man5/systemd.timer.5.html",
+      "sha256": "ce7a670d18c2731fd06404545e16b2a38258756ba5d74d9edd5dee2d74729d24",
+      "project": "systemd (systemd system and service manager)",
+      "upstream_obtained_from": "the project's upstream Git repository ⟨https://github.com/systemd/systemd.git⟩",
+      "upstream_obtained_on": "2026-08-04",
+      "upstream_latest_commit_date": "2026-08-03",
+      "page_footer": "SYSTEMD.TIMER(5) | systemd.timer | SYSTEMD.TIMER(5)",
+      "license": "unverified"
+    },
+    {
+      "id": "linux-tmpfiles.d-5",
+      "file": "html/tmpfiles.d.5.html",
+      "url": "https://man7.org/linux/man-pages/man5/tmpfiles.d.5.html",
+      "sha256": "2a4ba5aef47bcdb7b21724730783cee477fa79397df32e6519b7b1ea5aa1744a",
+      "project": "systemd (systemd system and service manager)",
+      "upstream_obtained_from": "the project's upstream Git repository ⟨https://github.com/systemd/systemd.git⟩",
+      "upstream_obtained_on": "2026-08-04",
+      "upstream_latest_commit_date": "2026-08-03",
+      "page_footer": "TMPFILES.D(5) | tmpfiles.d | TMPFILES.D(5)",
+      "license": "unverified"
+    }
+  ]
+}
