@@ -32,6 +32,7 @@ type response = {
   neighbours : Id.Record.t list;
   searched : int;
   problem : string option;
+  restricted_by : string option;
 }
 
 (* Every path from the root of a structure to a reference to [id]. *)
@@ -134,14 +135,54 @@ let order results =
     (fun a b -> compare (rank a.basis, a.position) (rank b.basis, b.position))
     results
 
-let run ?(derived = true) collection index request =
+let restricted (r : Record.t) kind frame =
+  List.exists
+    (fun (q : Model.qualifier) ->
+      (match q.target with Frame id -> Id.Frame.equal id frame | Qualifier _ -> false)
+      &&
+      if kind = "unresolved" then q.interpretation <> Model.Supported
+      else
+        q.interpretation = Model.Supported
+        && (String.equal q.qualifier_kind kind
+           ||
+           match (kind, q.action) with
+           | "negation", Negation_cue
+           | "modal", Modal_cue _
+           | "default", Default_cue
+           | "condition", Condition_cue _ -> true
+           | _ -> false))
+    r.candidate.qualifiers
+
+let frame_of_hit (r : Record.t) (h : hit) =
+  match h.location with
+  | Predicate_of id | Role_of (id, _) -> Some id
+  | Cue_of q -> (
+      match Record.qualifier r q with Some { target = Frame id; _ } -> Some id | _ -> None)
+  | Read_predicate _ | Sentence -> None
+
+let passes kind (res : result) =
+  let r = res.record in
+  let frames =
+    match res.hits with
+    | [] -> List.map (fun (f : Model.frame) -> f.frame_id) r.candidate.frames
+    | hits -> List.filter_map (frame_of_hit r) hits
+  in
+  List.exists (restricted r kind) frames
+
+let run ?(derived = true) ?restricted_by collection index request =
   let respond ?problem ?(neighbours = []) results =
+    let results =
+      match restricted_by with
+      | None -> results
+      | Some kind -> List.filter (passes kind) results
+    in
     {
       request;
       results = order results;
       neighbours;
       searched = Collection.size collection;
       problem;
+      restricted_by;
     }
   in
   match request with

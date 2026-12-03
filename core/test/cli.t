@@ -378,6 +378,7 @@ the core's internals.
         "id": "kw-policy",
         "kind": "keyword",
         "text": "policy",
+        "with": null,
         "forms": [ [ "policy" ] ],
         "problem": null,
         "searched": 4,
@@ -392,6 +393,7 @@ One result in full.
         "id": "kw-patch-releases",
         "kind": "keyword",
         "text": "patch releases",
+        "with": null,
         "forms": [ [ "patch" ], [ "releases", "release" ] ],
         "problem": null,
         "searched": 4,
@@ -940,3 +942,53 @@ whole, under the modal that qualifies it.
         |-- subject: "Comments"
         `-- grammatical_auxiliary: "be"
     coverage: whole sentence; scope composed by the core
+
+A saved collection grows: the second bundle is imported into the snapshot
+and the file is written again. Adding the same bundle twice changes nothing,
+and a bundle that is refused leaves the file as it was.
+
+  $ libri import $EX -o grows.snapshot | tail -1
+  saved grows.snapshot: 4 records from 1 bundle(s)
+  $ libri add grows.snapshot $N
+  bundle ea915f2b3101 schema=libri-b-candidate-0.11-local rule=libri-b-local-0.13
+    records: 1 (added 1, already present 0)
+    status: pattern_covered=1
+    frames: 1  qualifiers: 2 (unresolved 0)  with structure: 1
+    warnings: 0
+  saved grows.snapshot: 5 records from 2 bundle(s), 1 more than before
+  $ libri add grows.snapshot $N | tail -1
+  saved grows.snapshot: 5 records from 2 bundle(s), 0 more than before
+  $ libri add grows.snapshot claims-ok.json
+  error[record.inconsistent] records[0].runtime_status (docker-restart-prerequisite-001): runtime_status is ok but the record has no candidate
+  [1]
+  $ libri stats grows.snapshot
+  records: 5  bundles: 2
+    status: partial=1 pattern_covered=3 unsupported=1
+    frames: 5  qualifiers: 10 (unresolved 3)  with structure: 3
+
+Questions that need the restrictions and not only the words: where is "add"
+negated, which statements hold only under a condition, which carry something
+whose meaning nobody decided.
+
+  $ libri query grows.snapshot predicate add --with negation | sed -n '1,/^$/p;/^  default/,$p'
+  query: predicate "add", on a frame restricted by a decided negation
+  1 of 5 records matched
+  
+    default: "by default"
+    `-- modal(prediction): "will"
+        `-- negation: "not"
+            `-- add [f1]   <== match
+                |-- subject: "git add command"
+                `-- object: "ignored files"
+    coverage: whole sentence; scope composed by the core
+  $ libri query grows.snapshot keyword policy --with condition | sed -n '1,2p;/^\[/p'
+  query: keyword "policy", on a frame restricted by a decided condition
+  1 of 5 records matched
+  [1] docker-restart-prerequisite-001  status=pattern_covered  basis=structured
+  $ libri query grows.snapshot keyword restore --with unresolved | sed -n '1,2p;/^\[/p'
+  query: keyword "restore", on a frame with a restriction whose meaning is not decided
+  1 of 5 records matched
+  [1] nr-docker-patch-only-11  status=partial  basis=structured
+  $ libri query grows.snapshot keyword comments --with negation
+  query: keyword "comments", on a frame restricted by a decided negation
+  0 of 5 records matched. This does not show that the sources lack it.

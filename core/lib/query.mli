@@ -86,9 +86,25 @@ type response = {
           so they are not results. *)
   searched : int;  (** Number of records in the collection. *)
   problem : string option;  (** Why the request could not be run, if so. *)
+  restricted_by : string option;  (** The filter the results passed, if one was given. *)
 }
 
 val placements : Record.t -> placement list
-val run : ?derived:bool -> Collection.t -> Index.t -> request -> response
+val restricted : Record.t -> string -> Id.Frame.t -> bool
+(** Whether the frame carries a restriction of this kind whose meaning the
+    extractor decided. The kind is the extractor's own label (["negation"],
+    ["modal"], ["default"], ["if"], ["only_after"], ["manner"]...), or
+    ["condition"] for any condition cue, or ["unresolved"] for a restriction
+    of any kind whose meaning it left open. *)
+
+val run :
+  ?derived:bool -> ?restricted_by:string -> Collection.t -> Index.t -> request -> response
 (** [derived] (default [true]) lets clauses read by the core count as
-    matches. With [false] the answer rests on the extractor's output alone. *)
+    matches. With [false] the answer rests on the extractor's output alone.
+
+    [restricted_by] keeps a result only when a frame the match is in (as
+    predicate, participant or restriction) is {!restricted} that way; for a
+    [Record] request, any frame of the record. A match outside every frame
+    cannot pass. This is what a store of bare triples cannot answer: "where
+    is [add] negated", "which statements about [restart] hold only under a
+    condition". *)

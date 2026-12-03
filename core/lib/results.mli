@@ -21,11 +21,12 @@ val version : int
     participant and restriction: what the extractor wrote there and the
     core stores without interpreting, verbatim. *)
 
-type query = { id : string; request : Query.request }
+type query = { id : string; request : Query.request; restricted_by : string option }
 
 val parse_queries : string -> (query list, Diagnostic.t list) result
 (** Reads a query set:
-    [{"queries": [{"id": "q1", "keyword": "store"}, {"id": "q2", "predicate": "add"}]}]. *)
+    [{"queries": [{"id": "q1", "keyword": "store"}, {"id": "q2", "predicate": "add"}]}].
+    A query may also have ["with": KIND], the filter of {!Query.run}. *)
 
 val statement : ?source:Chain.source -> Chain.view -> Record.t -> Json.t
 (** One record's statement as shown in the given view. With [Chain.Core]

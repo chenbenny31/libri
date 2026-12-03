@@ -1,0 +1,183 @@
+
+
+### 1. Persistence: build the store once, from the extractor's output
+
+$ time libri import docs-a.json -o docs.snapshot
+bundle 754cbaef8377 schema=libri-b-candidate-0.11-local rule=libri-b-local-0.13
+  records: 60 (added 60, already present 0)
+  status: ambiguous=5 not_extracted=1 partial=49 pattern_covered=2 unsupported=3
+  frames: 64  qualifiers: 169 (unresolved 115)  with structure: 2
+  warnings: 0
+saved docs.snapshot: 60 records from 1 bundle(s)
+  [0.096 s]
+
+$ ls -l docs-a.json docs.snapshot | awk "{print \$5, \$9}"
+2987326 docs-a.json
+1381090 docs.snapshot
+
+
+### 2. A new process reads the store. No Python, no parser, no model.
+
+$ time libri stats docs.snapshot
+records: 60  bundles: 1
+  status: ambiguous=5 not_extracted=1 partial=49 pattern_covered=2 unsupported=3
+  frames: 64  qualifiers: 169 (unresolved 115)  with structure: 2
+  [0.045 s]
+
+
+### 3. The store grows. Importing the same bundle again adds nothing.
+
+$ libri add docs.snapshot docs-b.json
+bundle ada5c1152ece schema=libri-b-candidate-0.11-local rule=libri-b-local-0.11
+  records: 105 (added 105, already present 0)
+  status: ambiguous=3 partial=76 unsupported=26
+  frames: 80  qualifiers: 185 (unresolved 137)  with structure: 0
+  warnings: 0
+saved docs.snapshot: 165 records from 2 bundle(s), 105 more than before
+
+$ libri add docs.snapshot docs-b.json | tail -1
+saved docs.snapshot: 165 records from 2 bundle(s), 0 more than before
+
+
+### 4. Query: a keyword in any of its forms returns the whole statement
+
+$ libri query docs.snapshot keyword restart policy --with condition
+query: keyword "restart policy", on a frame restricted by a decided condition
+2 of 165 records matched
+not counted, keyword only in a neighbouring sentence: docker-restart-exception-004, docker-probe-upgrade-caveat-004, k8s-p07-s2
+
+[1] docker-restart-prerequisite-001  status=pattern_covered  basis=structured
+  match: "restart policy" [2,16): subject of f1
+  source: https://docs.docker.com/engine/containers/start-containers-automatically/ @ dc98e192e787 section "Restart policy details"
+  sentence: "A restart policy only takes effect after a container starts successfully."
+  conditional only_after: "only after"   (the condition is required; it is not stated to be enough)
+  |-- condition
+  |   `-- start [f2]
+  |       |-- subject: "container"
+  |       `-- manner: "successfully"
+  `-- consequent
+      `-- take effect [f1]
+          `-- subject: "restart policy"   <== match
+  coverage: whole sentence; scope composed by the core
+
+[2] docker-manual-stop-002  status=partial  basis=structured
+  match: "restart policy" [38,52): subject of f1
+  source: https://docs.docker.com/engine/containers/start-containers-automatically/ @ dc98e192e787 section "Restart policy details"
+  sentence: "If you manually stop a container, the restart policy is ignored until the Docker daemon restarts or the container is manually restarted."
+  conditional if: "If"   (stated for the case where the condition holds)
+  |-- condition
+  |   `-- stop [f2]
+  |       |-- subject: "you"
+  |       |-- object: "container"
+  |       `-- manner: "manually"
+  `-- consequent
+      `-- ignore [f1]
+          |-- subject: "restart policy"   <== match
+          |-- passive_auxiliary: "is"
+          |-- unmodeled, unresolved => time(until): "until the Docker daemon restarts"
+          |   `-- core: left as written (the parser attached "until" to something other than the clause it introduces)
+          `-- unmodeled, unresolved => alternative: "or the container is manually restarted"
+              `-- core reads, or: restart (passive)
+                  |-- subject: "the container"
+                  |-- auxiliary, as written: "is"
+                  `-- adverb: "manually"
+  coverage: partial (2 restrictions not composed; the extractor reports material it did not model); scope composed by the core
+
+
+### 5. The same statement with its restrictions left out: what a store of bare frames would answer
+
+$ libri query docs.snapshot keyword restart policy --with condition --frames-only --extractor-scope | sed -n "/^\[1\]/,/^\$/p"
+[1] docker-restart-prerequisite-001  status=pattern_covered  basis=structured
+  match: "restart policy" [2,16): subject of f1
+  source: https://docs.docker.com/engine/containers/start-containers-automatically/ @ dc98e192e787 section "Restart policy details"
+  sentence: "A restart policy only takes effect after a container starts successfully."
+  (view: frames only; every restriction is left out)
+  take effect [f1]
+  `-- subject: "restart policy"   <== match
+  (not connected to the above)
+  start [f2]
+  `-- subject: "container"
+
+
+
+### 6. Questions that need the restrictions: where is "add" negated?
+
+$ libri query docs.snapshot predicate add --with negation
+query: predicate "add", on a frame restricted by a decided negation
+1 of 165 records matched
+
+[1] git-add-default-001  status=pattern_covered  basis=structured
+  match: "add" [29,32): predicate of f1
+  source: https://git-scm.com/docs/git-add @ a018953688f1 section "DESCRIPTION"
+  sentence: "The git add command will not add ignored files by default."
+  default: "by default"
+  `-- modal(prediction): "will"
+      `-- negation: "not"
+          `-- add [f1]   <== match
+              |-- subject: "git add command"
+              `-- object: "ignored files"
+  coverage: whole sentence; scope composed by the core
+
+$ libri query docs.snapshot keyword container | sed -n 2p
+39 of 165 records matched
+
+$ libri query docs.snapshot keyword container --with negation | sed -n 2p
+4 of 165 records matched
+
+$ libri query docs.snapshot keyword container --with unresolved | sed -n 2p
+32 of 165 records matched
+
+
+### 7. What the store does not know, it says
+
+$ libri query docs.snapshot keyword kubelet scheduler
+query: keyword "kubelet scheduler"
+0 of 165 records matched. This does not show that the sources lack it.
+
+$ libri query docs.snapshot keyword acquire | sed -n "1,/^\$/p;/^\[1\]/,\$p" | cut -c1-200
+query: keyword "acquire"
+1 of 165 records matched
+
+[1] linux-systemd.timer-5-p009-s01  status=not_extracted  basis=source text only
+  match: "acquire" [54,61): in the sentence, outside everything extracted
+  source: linux-systemd.timer-5
+  whole input: "• Timer units with at least one OnCalendar= directive acquire a pair of additional After= dependencies on time-set.target and time-sync.target, in order to avoid being started before
+  (not extracted: alignment_or_contract_error. Only the source text is available, and no sentence was confirmed, so it is the whole input.)
+
+
+### 8. The saved store answers exactly as the freshly imported one
+
+$ libri run queries.json docs.snapshot --no-timing -o from-snapshot.json
+wrote from-snapshot.json: 19 queries over 165 records
+
+$ libri repl <<< "import docs-a.json docs-b.json
+save fresh.snapshot" | tail -1
+saved fresh.snapshot: 165 records from 2 bundle(s)
+
+$ libri run queries.json fresh.snapshot --no-timing -o from-bundles.json
+wrote from-bundles.json: 19 queries over 165 records
+
+$ cmp from-snapshot.json from-bundles.json && echo "identical: $(wc -c < from-snapshot.json) bytes of answers to $(grep -c "\"id\"" queries.json) queries"
+identical: 1319308 bytes of answers to 19 queries
+
+$ cmp docs.snapshot fresh.snapshot && echo "the two snapshot files are identical too"
+the two snapshot files are identical too
+
+
+### 9. A damaged store is refused, not half-read
+
+$ sed "s/takes effect after a container starts/takes effect before a container starts/" docs.snapshot > edited.snapshot
+
+$ libri stats edited.snapshot
+error[span.text_mismatch] records[1].candidate.evidence (docker-restart-prerequisite-001): reported "A restart policy only takes effect before a container starts successfully." but the source has "A restart policy only takes effect after a container starts successfully."
+
+
+### 10. Latency: each query 200 times on the reloaded store (milliseconds)
+
+$ libri run queries.json docs.snapshot --timing 200 -o timed.json
+wrote timed.json: 19 queries over 165 records
+
+$ python3 "$here/latency.py" timed.json
+165 records, 19 queries, 200 runs each
+median of the medians 0.008 ms, slowest median 0.032 ms (k-container-undecided), slowest single run 0.126 ms
+results by what they rest on: attached_words 62, core_read 14, source_only 15, structured 90

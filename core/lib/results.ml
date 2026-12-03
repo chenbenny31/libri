@@ -2,7 +2,7 @@ let format_name = "libri-query-results"
 let export_format_name = "libri-record-export"
 let version = 2
 
-type query = { id : string; request : Query.request }
+type query = { id : string; request : Query.request; restricted_by : string option }
 
 let s x : Json.t = `String x
 let opt f = function None -> `Null | Some x -> f x
@@ -316,11 +316,11 @@ let count_by f xs : Json.t =
 
 let milliseconds x : Json.t = `Float (Float.round (x *. 1e7) /. 1e4)
 
-let time_query ~derived rt request runs : Json.t =
+let time_query ~derived rt (q : query) runs : Json.t =
   let samples =
     List.init runs (fun _ ->
         let t0 = Unix.gettimeofday () in
-        ignore (Runtime.query ~derived rt request);
+        ignore (Runtime.query ~derived ?restricted_by:q.restricted_by rt q.request);
         Unix.gettimeofday () -. t0)
     |> List.sort compare
   in
@@ -337,7 +337,7 @@ let run ?timing ?(source = Chain.Core) ~view rt (queries : query list) : Json.t 
   (* The extractor-only answer does not count what the core read. *)
   let derived = source = Chain.Core in
   let one (q : query) : Json.t =
-    let resp = Runtime.query ~derived rt q.request in
+    let resp = Runtime.query ~derived ?restricted_by:q.restricted_by rt q.request in
     let kind, text =
       match q.request with
       | Keyword t -> ("keyword", t)
@@ -345,7 +345,7 @@ let run ?timing ?(source = Chain.Core) ~view rt (queries : query list) : Json.t 
       | Record t -> ("record", t)
     in
     `Assoc
-      ([ ("id", s q.id); ("kind", s kind); ("text", s text) ]
+      ([ ("id", s q.id); ("kind", s kind); ("text", s text); ("with", opt s q.restricted_by) ]
       @ (match q.request with
         | Keyword t ->
             (* Which written forms and lemmas the keyword was allowed to match. *)
@@ -366,7 +366,7 @@ let run ?timing ?(source = Chain.Core) ~view rt (queries : query list) : Json.t 
             `List (List.map (fun (id : Id.Record.t) -> s (id :> string)) resp.neighbours) );
         ]
       @ (match timing with
-        | Some runs when runs > 0 -> [ ("latency_ms", time_query ~derived rt q.request runs) ]
+        | Some runs when runs > 0 -> [ ("latency_ms", time_query ~derived rt q runs) ]
         | _ -> [])
       @ [ ("results", `List (List.map (result ~source view) resp.results)) ])
   in
@@ -458,9 +458,10 @@ let parse_queries text =
                 | `Assoc kvs -> (
                     let str k = match List.assoc_opt k kvs with Some (`String v) -> Some v | _ -> None in
                     let id = Option.value (str "id") ~default:(Printf.sprintf "q%d" (i + 1)) in
+                    let restricted_by = str "with" in
                     match (str "keyword", str "predicate") with
-                    | Some k, None -> Ok { id; request = Keyword k }
-                    | None, Some p -> Ok { id; request = Predicate p }
+                    | Some k, None -> Ok { id; request = Keyword k; restricted_by }
+                    | None, Some p -> Ok { id; request = Predicate p; restricted_by }
                     | _ -> bad path "each query needs exactly one of \"keyword\" or \"predicate\"")
                 | _ -> bad path "expected an object")
               items

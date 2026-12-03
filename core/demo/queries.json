@@ -1,0 +1,21 @@
+{"queries": [
+  {"id": "k-restart", "keyword": "restart"},
+  {"id": "k-restart-policy", "keyword": "restart policy"},
+  {"id": "k-restart-policy-conditional", "keyword": "restart policy", "with": "condition"},
+  {"id": "k-container", "keyword": "container"},
+  {"id": "k-container-negated", "keyword": "container", "with": "negation"},
+  {"id": "k-container-undecided", "keyword": "container", "with": "unresolved"},
+  {"id": "k-ignored-files", "keyword": "ignored files"},
+  {"id": "k-comments", "keyword": "comments"},
+  {"id": "k-timer", "keyword": "timer"},
+  {"id": "k-index", "keyword": "index"},
+  {"id": "p-use", "predicate": "use"},
+  {"id": "p-remove", "predicate": "remove"},
+  {"id": "p-remove-negated", "predicate": "remove", "with": "negation"},
+  {"id": "p-restart", "predicate": "restart"},
+  {"id": "p-add", "predicate": "add"},
+  {"id": "p-add-negated", "predicate": "add", "with": "negation"},
+  {"id": "p-take-effect", "predicate": "take effect"},
+  {"id": "p-start", "predicate": "start"},
+  {"id": "k-absent", "keyword": "kubelet scheduler"}
+]}

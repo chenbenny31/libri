@@ -315,19 +315,29 @@ let position (c : candidate) (p : Query.placement) =
   ^ if p.independent then "; offered as an independent statement" else "; not an independent statement"
 
 let source (r : Record.t) =
+  let group () =
+    match List.assoc_opt "document_group" r.input_extra with
+    | Some (`String g) when g <> "" -> Some g
+    | _ -> None
+  in
   match List.assoc_opt "source" r.input_extra with
   | Some (`Assoc kvs) ->
       let get k = match List.assoc_opt k kvs with Some (`String s) -> Some s | _ -> None in
       let short s = if String.length s > 12 then String.sub s 0 12 else s in
-      Some
-        (String.concat " "
-           (List.filter_map Fun.id
-              [
-                get "url";
-                Option.map (fun s -> "@ " ^ short s) (get "revision");
-                Option.map (fun s -> "section " ^ Json.quote s) (get "section");
-              ]))
-  | _ -> None
+      (* A source without a URL is named by its file. One with neither is
+         not recorded, which is different from an empty line. *)
+      let where = match get "url" with Some u -> Some u | None -> get "file" in
+      (match
+         List.filter_map Fun.id
+           [
+             where;
+             Option.map (fun s -> "@ " ^ short s) (get "revision");
+             Option.map (fun s -> "section " ^ Json.quote s) (get "section");
+           ]
+       with
+      | [] -> group ()
+      | parts -> Some (String.concat " " parts))
+  | _ -> group ()
 
 let action : action -> string = function
   | Negation_cue -> "negation cue"
@@ -443,7 +453,11 @@ let request : Query.request -> string = function
 let response ?(view = Chain.Full) ?source:from (resp : Query.response) =
   let buf = Buffer.create 1024 in
   let line fmt = Printf.ksprintf (fun x -> Buffer.add_string buf (x ^ "\n")) fmt in
-  line "query: %s" (request resp.request);
+  line "query: %s%s" (request resp.request)
+    (match resp.restricted_by with
+    | None -> ""
+    | Some "unresolved" -> ", on a frame with a restriction whose meaning is not decided"
+    | Some kind -> Printf.sprintf ", on a frame restricted by a decided %s" kind);
   (match resp.problem with
   | Some m -> line "cannot run: %s" m
   | None -> (

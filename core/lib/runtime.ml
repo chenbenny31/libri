@@ -23,7 +23,8 @@ let import_string t text =
       | Error ds -> Error ds
       | Ok summary -> Ok (batch, summary, warnings))
 
-let query ?derived t request = Query.run ?derived t.collection t.index request
+let query ?derived ?restricted_by t request =
+  Query.run ?derived ?restricted_by t.collection t.index request
 let forms t word = Index.expand t.index word
 let save t path = Snapshot.save t.collection path
 

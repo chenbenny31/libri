@@ -1219,6 +1219,45 @@ let () =
      && fields (Results.statement Frames_only r) = []
      && fields (Results.statement (Without_kinds Import_b.scope_operator_kinds) r) = []);
 
+  (* --- queries that need the restrictions: "where is this negated" --- *)
+  let ex_rt = runtime_of examples in
+  let with_ kind request = ids (Runtime.query ~restricted_by:kind ex_rt request) in
+  check "filter: add is found where it is negated, and where it has a default"
+    (with_ "negation" (Predicate "add") = [ "git-add-default-001" ]
+    && with_ "default" (Predicate "add") = [ "git-add-default-001" ]
+    && with_ "modal" (Keyword "ignored files") = [ "git-add-default-001" ]);
+  check "filter: a condition is found by its general name and by the extractor's own"
+    (with_ "condition" (Predicate "take effect") = [ "docker-restart-prerequisite-001" ]
+    && with_ "only_after" (Predicate "take effect") = [ "docker-restart-prerequisite-001" ]
+    && with_ "negation" (Predicate "take effect") = []);
+  check "filter: a restriction kept as words does not count as decided, and is found as unresolved"
+    (with_ "unmodeled" (Predicate "allow") = []
+    && with_ "unresolved" (Predicate "allow") = [ "nr-docker-patch-only-11" ]
+    && with_ "unresolved" (Predicate "add") = []);
+  check "filter: a match outside every frame cannot pass"
+    (ids (Runtime.query ex_rt (Keyword "policies")) <> []
+    && List.for_all
+         (fun kind -> not (List.mem "docker-policy-only-containers-003" (with_ kind (Keyword "policies"))))
+         [ "negation"; "modal"; "condition"; "default"; "unresolved" ]);
+  check "filter: it only ever removes results, and keeps their order"
+    (List.for_all
+       (fun request ->
+         let all = ids (Runtime.query ex_rt request) in
+         List.for_all
+           (fun kind ->
+             let kept = with_ kind request in
+             kept = List.filter (fun id -> List.mem id kept) all)
+           [ "negation"; "modal"; "condition"; "default"; "unresolved"; "no such kind" ])
+       [ Keyword "restart"; Keyword "the"; Predicate "add"; Predicate "start"; Record "git-add-default-001" ]);
+  check "filter: a record the extractor failed on passes none"
+    (List.for_all
+       (fun kind -> Runtime.query ~restricted_by:kind mixed_rt (Keyword "takes effect") |> ids = [])
+       [ "negation"; "condition"; "unresolved" ]);
+  check "filter: a query set can carry it"
+    (match Results.parse_queries "{\"queries\": [{\"id\": \"a\", \"predicate\": \"add\", \"with\": \"negation\"}]}" with
+    | Ok [ { restricted_by = Some "negation"; request = Predicate "add"; _ } ] -> true
+    | _ -> false);
+
   (* --- damaged input never crashes: it is accepted whole or refused whole --- *)
   let rng = Random.State.make [| 20261112 |] in
   let rec mutate (j : Json.t) : Json.t =

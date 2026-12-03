@@ -35,6 +35,8 @@ dune exec libri -- query /tmp/ex.snapshot keyword policy
 dune exec libri -- query /tmp/ex.snapshot predicate start
 dune exec libri -- run test/fixtures/queries.example.json /tmp/ex.snapshot -o /tmp/results.json
 dune exec libri -- export /tmp/ex.snapshot -o /tmp/records.jsonl
+dune exec libri -- add /tmp/ex.snapshot test/fixtures/b-v0.13/nominal_pep8.json
+dune exec libri -- query /tmp/ex.snapshot predicate add --with negation
 dune exec libri -- show /tmp/ex.snapshot nr-docker-patch-only-11
 dune exec libri -- repl /tmp/ex.snapshot
 ```
@@ -45,6 +47,47 @@ In the REPL: `import PATH...`, `load PATH`, `save PATH`,
 
 `libri digest BUNDLE.json` prints the same value as `stable_bundle_sha256`
 in the extractor's `fixtures/replay.sha256.json`.
+
+## Demo
+
+`demo/demo.sh` runs the core on 165 sentences of real documentation and prints every
+command it runs; `demo/transcript.txt` is its output from 2026-12-03. It shows the two
+things the core is for.
+
+**Persistence.** The extractor's output is imported once and saved. After that a new
+process reads the store with no Python, no parser and no model. On the 60 Git, Docker
+and Linux sentences, parsing and extraction took 8.8 s; importing the result took 0.10 s
+and reopening the saved store 0.05 s (one run each, Linux arm64 VM, process start
+included).
+
+- `libri add SNAPSHOT BUNDLE...` grows a saved store. Adding a bundle it already has
+  changes nothing, and a refused bundle leaves the file as it was.
+- A store that was saved, reopened and grown gives byte-identical answers to one built
+  in memory from the same bundles, and the two snapshot files are identical.
+- A snapshot whose words no longer match its source text is refused.
+
+**Query.** A keyword in any of its forms, or a predicate, returns the whole statement
+with its conditions. `--with KIND` asks what a store of bare frames cannot answer:
+
+```sh
+libri query docs.snapshot predicate add --with negation        # where is "add" negated
+libri query docs.snapshot keyword restart policy --with condition
+libri query docs.snapshot keyword container --with unresolved  # something nobody decided
+```
+
+`KIND` is `negation`, `modal`, `default`, `condition`, any restriction kind the extractor
+names, or `unresolved`. Except for `unresolved`, only restrictions whose meaning the
+extractor decided count. The demo also shows the same result with `--frames-only`: "A
+restart policy only takes effect after a container starts successfully" comes back as
+two unconnected frames, "restart policy takes effect" and "container starts".
+
+The 19 queries of `demo/queries.json` on the 165 records: median latency 0.008 ms,
+slowest query 0.032 ms. The collection is small; "Rough scale check" below has larger
+numbers.
+
+The two bundles are not in the repository. The script reads them from
+`../handoff-2026-12-03/dev/bundle.json` and `../e2e-run/bundle.stanza.json`, or from
+`DOCS_A` and `DOCS_B`.
 
 ## What a query returns
 
