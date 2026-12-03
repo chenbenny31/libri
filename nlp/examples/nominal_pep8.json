@@ -1,0 +1,550 @@
+{
+  "schema_version": "libri-b-candidate-0.11-local",
+  "schema_status": "local_proposal_not_OCaml_importer_verified",
+  "rule_version": "libri-b-local-0.13",
+  "artifact_type": "automatic_rule_candidates_development_not_gold",
+  "created_at_utc": "2026-12-02T00:15:35.510061+00:00",
+  "rule_files_sha256": {
+    "extract.py": "7fde68a92a93094f27f1d97e2974987f565872e518ed0f0c016af5a38a85e95a",
+    "code_input.py": "2c9e488c3e7fc3aeffbd41d5807be579fb7e9821a4761456e6f7672d65d8d517",
+    "local_qualifiers.py": "8a5d0090863b3d37260b4efb4fc7b9a183d407a92e0c9eca3f4c028f0a011eea",
+    "semantic_bindings.py": "2261f2c83917f7a2003a7075781b043e953ed9d24852b3b0090f3b74a0f68409",
+    "purpose.py": "cda9eed3b8050ea42d4dbda4467c013cdd0d21ee1be7e3d019b8779f43eb5c65",
+    "only_pp.py": "4b2ed3d7136ad126d0fe38aa36c4058613ab6b683b93d06b5af3fafe63335037",
+    "run.py": "ac983a4b4644c6f395a443bf873f5d4740c0d7d1fcdbb89180b9042aab69b0d8"
+  },
+  "parser_run": {
+    "artifact_type": "observed_parser_annotations_not_semantic_extraction",
+    "run_at_utc": "2026-12-01T23:36:48.103184+00:00",
+    "python": "3.12.14",
+    "resources_version": "1.15.0",
+    "parser_adapter_files_sha256": {
+      "run.py": "1130b456e5b03ebce4fe29dda6f2d527d503ee9c8a99640204cba217fd7a4cff",
+      "code_input.py": "2c9e488c3e7fc3aeffbd41d5807be579fb7e9821a4761456e6f7672d65d8d517",
+      "probe.py": "05523c1af7431e760a77fcb57c65624107bf6ba7ae61a6caf0299187ad49b523"
+    },
+    "packages": {
+      "stanza": "1.15.0",
+      "torch": "2.14.1",
+      "numpy": "2.5.4"
+    },
+    "configuration": {
+      "processors": {
+        "tokenize": "ewt_nocharlm",
+        "mwt": "ewt",
+        "pos": "ewt_nocharlm",
+        "lemma": "ewt_nocharlm",
+        "depparse": "ewt_nocharlm"
+      },
+      "device": "cpu",
+      "threads": 2,
+      "download": false,
+      "code_mode": "plain"
+    },
+    "resources_sha256": "18f5cc209b1d94eeaccda6931204fc4cd1a7af7e2a178663e4ca8ad00dccc995",
+    "models": {
+      "en/depparse/ewt_nocharlm.pt": "c30e330648c2ca340e0deb81324553df404b766ac49a1c4531d7572ac2a8d6c3",
+      "en/lemma/ewt_nocharlm.pt": "883ae9d88d190fd24ee3dc7e8c0b69e34dace68915cba95b8b1e0b252b45e3bc",
+      "en/mwt/ewt.pt": "731c21049ba6e5a1a4c3788ad029001c2a1dfa871dad61b7b3698a3b06a3d376",
+      "en/pos/ewt_nocharlm.pt": "2637eaac91a5b0814717f8ebe9b0f70d16349e637299623945ed21ddd77b02a2",
+      "en/pretrain/conll17.pt": "edde4c195f91ba45aab3f3a6254202011f284559da8a5ead5e62ce522f819c5e",
+      "en/tokenize/ewt_nocharlm.pt": "6ae118af27faac116dcd351b79b2a106d5ccfb56b59c835346347a328192981c"
+    },
+    "inputs_sha256": "96f7381c220c8a6b0c72435fe19dad788c6ed28bb27b112f41c4381074f0cf8b",
+    "derivation": {
+      "parent_inputs_sha256": "01e7141df6f2a615e2faaa006d8b71fed395b740a68308d489cc1a54e5ed041d",
+      "parent_observed_sha256": "8dc4d8c088fe9937f8dc17026c5a98e7bd9ec57c2959cabad45d9b8a97dbaeff",
+      "selected_ids": [
+        "nom-pep8-comments"
+      ],
+      "operations": [
+        "Select complete existing records without reparsing.",
+        "Remove local preparation/annotation administration from inputs; text, target, source and code mappings are unchanged.",
+        "Relabel record kind as a public development fixture and update the exact child input hash."
+      ],
+      "new_parser_run": false
+    }
+  },
+  "parser_provenance_note": "Metadata presence/format and record alignment checked; saved model hashes identify the prior run. Replay does not reload or independently reproduce the parser models.",
+  "offset_convention": "Unicode code points in input.text, zero-based half-open; not UTF-8 bytes or original-file offsets",
+  "extract_seconds_total": 0.000931750051677227,
+  "counts": {
+    "inputs": 1,
+    "runtime": {
+      "ok": 1
+    },
+    "candidate_status": {
+      "pattern_covered": 1
+    },
+    "note": "Processing counts only, not accuracy, retention, overclaim rate, or independent evaluation."
+  },
+  "evaluation_denominator_policy": "Retain every input, including partial/unsupported/errors. scope_ablation_eligible only pairs full-vs-no-scope representations; it must not filter the evaluation dataset or another baseline.",
+  "records": [
+    {
+      "id": "nom-pep8-comments",
+      "kind": "real_document_development_fixture",
+      "input": {
+        "id": "nom-pep8-comments",
+        "kind": "real_document_development_fixture",
+        "text": "Comments should be complete sentences.",
+        "target_span": [
+          0,
+          38
+        ],
+        "preparation": {
+          "text_sha256": "8c2a6b969fa0f26931e84a7224c58fe88954b0f73a7ed5dd95b4a349492ed4d5"
+        },
+        "context_policy": "Single sentence selected before parsing; development probe, not a held-out evaluation.",
+        "source": {
+          "file": "sources/PEP8_comments_sentence_2026-12-01.txt",
+          "file_sha256": "4d31242509f66146fc26c801c24e728770f4e4d34a8c0d41fa9dda73f791f329",
+          "url": "https://peps.python.org/pep-0008/#comments",
+          "snapshot_type": "One exact sentence excerpt, not a full source-page snapshot.",
+          "revision": "Rendered PEP8 Comments section verified 2026-12-01; no Git revision claimed.",
+          "section": "Comments",
+          "format": "Plain-text sentence excerpt",
+          "raw_paragraph_span": [
+            0,
+            38
+          ],
+          "raw_paragraph_sha256": "8c2a6b969fa0f26931e84a7224c58fe88954b0f73a7ed5dd95b4a349492ed4d5"
+        }
+      },
+      "runtime_status": "ok",
+      "candidate": {
+        "status": "pattern_covered",
+        "reasons": [],
+        "frames": [
+          {
+            "id": "f1",
+            "kind": "state",
+            "head_word_id": 5,
+            "voice": "not_applicable",
+            "clause_form": "unspecified",
+            "subject_status": "explicit",
+            "predicate": {
+              "text": "complete sentences",
+              "spans": [
+                [
+                  19,
+                  37
+                ]
+              ],
+              "word_ids": [
+                4,
+                5
+              ],
+              "lemma": "sentence"
+            },
+            "roles": [
+              {
+                "role": "subject",
+                "phrase": {
+                  "text": "Comments",
+                  "spans": [
+                    [
+                      0,
+                      8
+                    ]
+                  ],
+                  "word_ids": [
+                    1
+                  ]
+                },
+                "head_word_id": 1,
+                "syntactic_relation": "nsubj",
+                "mention_type": "nominal",
+                "reference_status": "source_mention_only"
+              }
+            ],
+            "qualifier_ids": [
+              "q1",
+              "q2"
+            ],
+            "is_independent_assertion": false
+          }
+        ],
+        "qualifiers": [
+          {
+            "id": "q1",
+            "kind": "modal",
+            "cue": {
+              "text": "should",
+              "spans": [
+                [
+                  9,
+                  15
+                ]
+              ],
+              "word_ids": [
+                2
+              ]
+            },
+            "target": "f1",
+            "interpretation_status": "supported",
+            "modal_force": "weak_necessity",
+            "modal_flavor": "not_determined"
+          },
+          {
+            "id": "q2",
+            "kind": "grammatical_auxiliary",
+            "cue": {
+              "text": "be",
+              "spans": [
+                [
+                  16,
+                  18
+                ]
+              ],
+              "word_ids": [
+                3
+              ]
+            },
+            "target": "f1",
+            "interpretation_status": "supported"
+          }
+        ],
+        "pp_candidates": [],
+        "candidate_structure": {
+          "kind": "modal",
+          "force": "weak_necessity",
+          "child": {
+            "kind": "frame",
+            "frame": "f1"
+          }
+        },
+        "evidence": {
+          "text": "Comments should be complete sentences.",
+          "spans": [
+            [
+              0,
+              38
+            ]
+          ],
+          "word_ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        "assertion_policy": "source_required"
+      },
+      "variants": {
+        "literal_svo": {
+          "variant": "literal_svo_heads",
+          "triples": [],
+          "note": "Drops modifiers and scope by design; evaluation only, not a safe user-facing claim.",
+          "reason": "no_single_verbal_root"
+        },
+        "frames_without_scope": {
+          "variant": "frames_without_scope",
+          "frames": [
+            {
+              "id": "f1",
+              "kind": "state",
+              "head_word_id": 5,
+              "voice": "not_applicable",
+              "clause_form": "unspecified",
+              "subject_status": "explicit",
+              "predicate": {
+                "text": "complete sentences",
+                "spans": [
+                  [
+                    19,
+                    37
+                  ]
+                ],
+                "word_ids": [
+                  4,
+                  5
+                ],
+                "lemma": "sentence"
+              },
+              "roles": [
+                {
+                  "role": "subject",
+                  "phrase": {
+                    "text": "Comments",
+                    "spans": [
+                      [
+                        0,
+                        8
+                      ]
+                    ],
+                    "word_ids": [
+                      1
+                    ]
+                  },
+                  "head_word_id": 1,
+                  "syntactic_relation": "nsubj",
+                  "mention_type": "nominal",
+                  "reference_status": "source_mention_only"
+                }
+              ],
+              "is_independent_assertion": false
+            }
+          ],
+          "ablation_definition": "all_qualifiers_removed_including_manner_time_result_configuration_method_destination_purpose",
+          "qualifiers": [],
+          "candidate_structure": null,
+          "parent_status": "pattern_covered",
+          "scope_ablation_eligible": true,
+          "note": "Same frame inventory and eligibility as full variant; all qualifiers removed, including time/result/configuration/method/destination and nested purpose as well as scope. Legacy key kept for compatibility. Score this payload, not raw evidence. Eligibility is NOT a dataset filter; all inputs remain in denominators. Partial fragments are diagnostic only."
+        },
+        "scope_operators_removed": {
+          "variant": "scope_operators_removed",
+          "removed_kinds": [
+            "default",
+            "if",
+            "modal",
+            "negation",
+            "only_after",
+            "purpose",
+            "unresolved_condition"
+          ],
+          "frames": [
+            {
+              "id": "f1",
+              "kind": "state",
+              "head_word_id": 5,
+              "voice": "not_applicable",
+              "clause_form": "unspecified",
+              "subject_status": "explicit",
+              "predicate": {
+                "text": "complete sentences",
+                "spans": [
+                  [
+                    19,
+                    37
+                  ]
+                ],
+                "word_ids": [
+                  4,
+                  5
+                ],
+                "lemma": "sentence"
+              },
+              "roles": [
+                {
+                  "role": "subject",
+                  "phrase": {
+                    "text": "Comments",
+                    "spans": [
+                      [
+                        0,
+                        8
+                      ]
+                    ],
+                    "word_ids": [
+                      1
+                    ]
+                  },
+                  "head_word_id": 1,
+                  "syntactic_relation": "nsubj",
+                  "mention_type": "nominal",
+                  "reference_status": "source_mention_only"
+                }
+              ],
+              "qualifier_ids": [
+                "q2"
+              ],
+              "is_independent_assertion": false
+            }
+          ],
+          "qualifiers": [
+            {
+              "id": "q2",
+              "kind": "grammatical_auxiliary",
+              "cue": {
+                "text": "be",
+                "spans": [
+                  [
+                    16,
+                    18
+                  ]
+                ],
+                "word_ids": [
+                  3
+                ]
+              },
+              "target": "f1",
+              "interpretation_status": "supported"
+            }
+          ],
+          "candidate_structure": null,
+          "parent_status": "pattern_covered",
+          "scope_ablation_eligible": true,
+          "note": "Evaluation-only ablation: removes selected negation/modal/condition/default operators, including unresolved_condition and nested purpose; retains manner/time/result/configuration/method/destination content. Unmodeled cue text, purpose text and condition frames can remain: this is node removal, not erasure of all scope information. Same input/frame denominator. No independent assertions or safe user-facing claims."
+        }
+      },
+      "syntax": [
+        {
+          "sentence_id": 1,
+          "text": "Comments should be complete sentences.",
+          "tokens": [
+            {
+              "id": [
+                1
+              ],
+              "text": "Comments",
+              "start_char": 0,
+              "end_char": 8,
+              "word_ids": [
+                1
+              ]
+            },
+            {
+              "id": [
+                2
+              ],
+              "text": "should",
+              "start_char": 9,
+              "end_char": 15,
+              "word_ids": [
+                2
+              ]
+            },
+            {
+              "id": [
+                3
+              ],
+              "text": "be",
+              "start_char": 16,
+              "end_char": 18,
+              "word_ids": [
+                3
+              ]
+            },
+            {
+              "id": [
+                4
+              ],
+              "text": "complete",
+              "start_char": 19,
+              "end_char": 27,
+              "word_ids": [
+                4
+              ]
+            },
+            {
+              "id": [
+                5
+              ],
+              "text": "sentences",
+              "start_char": 28,
+              "end_char": 37,
+              "word_ids": [
+                5
+              ]
+            },
+            {
+              "id": [
+                6
+              ],
+              "text": ".",
+              "start_char": 37,
+              "end_char": 38,
+              "word_ids": [
+                6
+              ]
+            }
+          ],
+          "words": [
+            {
+              "id": 1,
+              "text": "Comments",
+              "lemma": "comment",
+              "upos": "NOUN",
+              "xpos": "NNS",
+              "feats": "Number=Plur",
+              "head": 5,
+              "deprel": "nsubj",
+              "start_char": 0,
+              "end_char": 8
+            },
+            {
+              "id": 2,
+              "text": "should",
+              "lemma": "should",
+              "upos": "AUX",
+              "xpos": "MD",
+              "feats": "VerbForm=Fin",
+              "head": 5,
+              "deprel": "aux",
+              "start_char": 9,
+              "end_char": 15
+            },
+            {
+              "id": 3,
+              "text": "be",
+              "lemma": "be",
+              "upos": "AUX",
+              "xpos": "VB",
+              "feats": "VerbForm=Inf",
+              "head": 5,
+              "deprel": "cop",
+              "start_char": 16,
+              "end_char": 18
+            },
+            {
+              "id": 4,
+              "text": "complete",
+              "lemma": "complete",
+              "upos": "ADJ",
+              "xpos": "JJ",
+              "feats": "Degree=Pos",
+              "head": 5,
+              "deprel": "amod",
+              "start_char": 19,
+              "end_char": 27
+            },
+            {
+              "id": 5,
+              "text": "sentences",
+              "lemma": "sentence",
+              "upos": "NOUN",
+              "xpos": "NNS",
+              "feats": "Number=Plur",
+              "head": 0,
+              "deprel": "root",
+              "start_char": 28,
+              "end_char": 37
+            },
+            {
+              "id": 6,
+              "text": ".",
+              "lemma": ".",
+              "upos": "PUNCT",
+              "xpos": ".",
+              "feats": null,
+              "head": 5,
+              "deprel": "punct",
+              "start_char": 37,
+              "end_char": 38
+            }
+          ]
+        }
+      ],
+      "provenance": {
+        "status": "local_snapshot_hash_verified",
+        "mapping": "paragraph level only; not a per-word original-file map"
+      },
+      "representation": {
+        "mode": "plain"
+      },
+      "target_span": [
+        0,
+        38
+      ],
+      "target_sentence_id": 1,
+      "code_mentions": [],
+      "code_boundary_issues": [],
+      "scope_ablation_eligible": true
+    }
+  ],
+  "input_file_sha256": "96f7381c220c8a6b0c72435fe19dad788c6ed28bb27b112f41c4381074f0cf8b",
+  "observed_file_sha256": "f14e61d14b72c57b1a8add241d4dee13ca546d1835ea6cfec3cd9b929946ae43"
+}

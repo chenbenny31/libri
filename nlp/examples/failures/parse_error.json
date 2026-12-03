@@ -1,0 +1,175 @@
+{
+  "schema_version": "libri-b-candidate-0.11-local",
+  "schema_status": "local_proposal_not_OCaml_importer_verified",
+  "rule_version": "libri-b-local-0.13",
+  "artifact_type": "automatic_rule_candidates_development_not_gold",
+  "created_at_utc": "2026-12-02T00:15:35.534951+00:00",
+  "rule_files_sha256": {
+    "extract.py": "7fde68a92a93094f27f1d97e2974987f565872e518ed0f0c016af5a38a85e95a",
+    "code_input.py": "2c9e488c3e7fc3aeffbd41d5807be579fb7e9821a4761456e6f7672d65d8d517",
+    "local_qualifiers.py": "8a5d0090863b3d37260b4efb4fc7b9a183d407a92e0c9eca3f4c028f0a011eea",
+    "semantic_bindings.py": "2261f2c83917f7a2003a7075781b043e953ed9d24852b3b0090f3b74a0f68409",
+    "purpose.py": "cda9eed3b8050ea42d4dbda4467c013cdd0d21ee1be7e3d019b8779f43eb5c65",
+    "only_pp.py": "4b2ed3d7136ad126d0fe38aa36c4058613ab6b683b93d06b5af3fafe63335037",
+    "run.py": "ac983a4b4644c6f395a443bf873f5d4740c0d7d1fcdbb89180b9042aab69b0d8"
+  },
+  "parser_run": {
+    "artifact_type": "observed_parser_annotations_not_semantic_extraction",
+    "run_at_utc": "2026-11-07T22:02:27.678089+00:00",
+    "python": "3.12.14",
+    "resources_version": "1.15.0",
+    "parser_adapter_files_sha256": {
+      "run.py": "ced251af1358f14b2f507250146f45217067bf25632895f1eb0b935798e13911",
+      "code_input.py": "b94973f6f7c135ea1e58b9f122778cd8c03df043c7b063d28471fcf87ac6498a",
+      "probe.py": "05523c1af7431e760a77fcb57c65624107bf6ba7ae61a6caf0299187ad49b523"
+    },
+    "packages": {
+      "stanza": "1.15.0",
+      "torch": "2.14.1",
+      "numpy": "2.5.4"
+    },
+    "configuration": {
+      "processors": {
+        "tokenize": "ewt_nocharlm",
+        "mwt": "ewt",
+        "pos": "ewt_nocharlm",
+        "lemma": "ewt_nocharlm",
+        "depparse": "ewt_nocharlm"
+      },
+      "device": "cpu",
+      "threads": 2,
+      "download": false,
+      "code_mode": "atomic_code"
+    },
+    "resources_sha256": "18f5cc209b1d94eeaccda6931204fc4cd1a7af7e2a178663e4ca8ad00dccc995",
+    "models": {
+      "en/depparse/ewt_nocharlm.pt": "c30e330648c2ca340e0deb81324553df404b766ac49a1c4531d7572ac2a8d6c3",
+      "en/lemma/ewt_nocharlm.pt": "883ae9d88d190fd24ee3dc7e8c0b69e34dace68915cba95b8b1e0b252b45e3bc",
+      "en/mwt/ewt.pt": "731c21049ba6e5a1a4c3788ad029001c2a1dfa871dad61b7b3698a3b06a3d376",
+      "en/pos/ewt_nocharlm.pt": "2637eaac91a5b0814717f8ebe9b0f70d16349e637299623945ed21ddd77b02a2",
+      "en/pretrain/conll17.pt": "edde4c195f91ba45aab3f3a6254202011f284559da8a5ead5e62ce522f819c5e",
+      "en/tokenize/ewt_nocharlm.pt": "6ae118af27faac116dcd351b79b2a106d5ccfb56b59c835346347a328192981c"
+    },
+    "inputs_sha256": "323f65501437eee927c60fdb455ff0b59ee636b2d32ba25f082bafa1633ee6a7",
+    "derivation": {
+      "fixture_only_not_new_parser_run": true,
+      "parent_input": {
+        "sha256": "4e615048efcbf7827967e3ba9fa3b9843a7ee5de8fd0384ae4606242bc13eef7"
+      },
+      "parent_observed": {
+        "sha256": "f7f99a8a233ed5137270ef3b3bd8c1e2260c8ba2f4249ee2e9bf32bece5c157b"
+      },
+      "selected_ids": [
+        "code-file-mwt"
+      ],
+      "operations": [
+        "Select records in the listed order; preserve original record IDs."
+      ],
+      "mode": "atomic_code",
+      "basis": "Observed historical atomic_token_plan failure on synthetic text, not a newly observed real-document failure."
+    },
+    "public_fixture_parent_sha256": "5e99654123d5cfc93c334790c6a01c6bbe38d8bf5fdbebea06710721b0fe2778"
+  },
+  "parser_provenance_note": "Metadata presence/format and record alignment checked; saved model hashes identify the prior run. Replay does not reload or independently reproduce the parser models.",
+  "offset_convention": "Unicode code points in input.text, zero-based half-open; not UTF-8 bytes or original-file offsets",
+  "extract_seconds_total": 0.00028408411890268326,
+  "counts": {
+    "inputs": 1,
+    "runtime": {
+      "parse_error": 1
+    },
+    "candidate_status": {},
+    "note": "Processing counts only, not accuracy, retention, overclaim rate, or independent evaluation."
+  },
+  "evaluation_denominator_policy": "Retain every input, including partial/unsupported/errors. scope_ablation_eligible only pairs full-vs-no-scope representations; it must not filter the evaluation dataset or another baseline.",
+  "records": [
+    {
+      "id": "code-file-mwt",
+      "kind": "synthetic_diagnostic",
+      "input": {
+        "id": "code-file-mwt",
+        "kind": "synthetic_diagnostic",
+        "text": "The service doesn't read config.yaml.",
+        "target_span": [
+          0,
+          37
+        ],
+        "source_code": {
+          "version": "libri-inline-code-0.1",
+          "raw_paragraph": "The service doesn't read `config.yaml`.",
+          "raw_sha256": "d67a16cfa021ff3c031c50426d279308890689e35c7ba83a2a9575ba30977880",
+          "text_sha256": "186d09229305317ecf9168af4851c4033b82bb85fe2c646ec61bce9876eb8630",
+          "plain_to_raw": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            38
+          ],
+          "spans": [
+            {
+              "id": "c1",
+              "text": "config.yaml",
+              "span": [
+                25,
+                36
+              ],
+              "raw_content_span": [
+                26,
+                37
+              ]
+            }
+          ],
+          "meaning": "source_inline_code_not_semantic_command_label"
+        }
+      },
+      "runtime_status": "parse_error",
+      "candidate": null,
+      "variants": {},
+      "syntax": [],
+      "error": {
+        "type": "ValueError",
+        "message": "Code interval crosses sentence/token boundaries"
+      },
+      "parser_failure": {
+        "stage": "atomic_token_plan",
+        "requested_code_mode": "atomic_code",
+        "normal_parse_preserved": true
+      }
+    }
+  ],
+  "input_file_sha256": "323f65501437eee927c60fdb455ff0b59ee636b2d32ba25f082bafa1633ee6a7",
+  "observed_file_sha256": "75724280f3d269731f1eb79f88e98cb73d754fd52abbd8c6e2480d2053d78543"
+}

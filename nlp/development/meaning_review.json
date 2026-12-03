@@ -1,0 +1,3673 @@
+{
+  "review_type": "assistant_development_review",
+  "methods": [
+    "v05_plain",
+    "v11_plain",
+    "svo_plain",
+    "scope_removed_plain"
+  ],
+  "records": [
+    {
+      "id": "git-add-default-001",
+      "target_span": [
+        0,
+        58
+      ],
+      "target_text": "The git add command will not add ignored files by default.",
+      "input_text_sha256": "f02d70612a5809afbfe53da2c7a3e6bd627fe22ee4d8d8cdc22d75c8de714dbc",
+      "source": {
+        "url": "https://git-scm.com/docs/git-add",
+        "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+        "section": "DESCRIPTION",
+        "raw_lines_inclusive": [
+          40,
+          43
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "git-add-default-001:r1",
+          "label": "action_and_participants",
+          "meaning": "git add command is the subject; add is the predicate; ignored files is the qualified object.",
+          "binding": "statement",
+          "evidence": [
+            {
+              "text": "git add command",
+              "span": [
+                4,
+                19
+              ],
+              "in_target": true
+            },
+            {
+              "text": "add ignored files",
+              "span": [
+                29,
+                46
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "partial"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-add-default-001:r2",
+          "label": "negation",
+          "meaning": "Negation restricts adding the ignored files.",
+          "binding": "add",
+          "evidence": [
+            {
+              "text": "not",
+              "span": [
+                25,
+                28
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "missing"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-add-default-001:r3",
+          "label": "default",
+          "meaning": "Default behavior scopes over the negative behavior; not a universal prohibition.",
+          "binding": "default(negative documented behavior)",
+          "evidence": [
+            {
+              "text": "will not add ignored files by default",
+              "span": [
+                20,
+                57
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "missing"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "git-add-ignored-filename-002",
+      "target_span": [
+        112,
+        213
+      ],
+      "target_text": "If you specify the exact filename of an ignored file, git add will fail with a list of ignored files.",
+      "input_text_sha256": "f02d70612a5809afbfe53da2c7a3e6bd627fe22ee4d8d8cdc22d75c8de714dbc",
+      "source": {
+        "url": "https://git-scm.com/docs/git-add",
+        "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+        "section": "DESCRIPTION",
+        "raw_lines_inclusive": [
+          40,
+          43
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "git-add-ignored-filename-002:r1",
+          "label": "conditional_main_behavior",
+          "meaning": "git add fails under the stated condition; will describes the documented behavior, not an unconditional failure or obligation.",
+          "binding": "main behavior under if-condition",
+          "evidence": [
+            {
+              "text": "git add will fail",
+              "span": [
+                166,
+                183
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "missing"
+            },
+            "v11_plain": {
+              "judgment": "missing"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "missing"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-add-ignored-filename-002:r2",
+          "label": "complete_condition",
+          "meaning": "The addressee specifies the exact filename of an ignored file; neither exact nor ignored is dispensable.",
+          "binding": "condition for failure",
+          "evidence": [
+            {
+              "text": "If you specify the exact filename of an ignored file",
+              "span": [
+                112,
+                164
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "missing"
+            },
+            "v11_plain": {
+              "judgment": "missing"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "missing"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-add-ignored-filename-002:r3",
+          "label": "failure_output",
+          "meaning": "Failure is accompanied by a list of ignored files; the list is an output/result, not a tool used to run git add.",
+          "binding": "qualification of failure",
+          "evidence": [
+            {
+              "text": "with a list of ignored files",
+              "span": [
+                184,
+                212
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "git-status-passive-003",
+      "target_span": [
+        0,
+        119
+      ],
+      "target_text": "The git status command can be used to obtain a summary of which files have changes that are staged for the next commit.",
+      "input_text_sha256": "fb50d8f836b6fdad2cb8f1a6345ff5cbcb4ba9713090c921c5b6461d261db5b3",
+      "source": {
+        "url": "https://git-scm.com/docs/git-add",
+        "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+        "section": "DESCRIPTION",
+        "raw_lines_inclusive": [
+          37,
+          38
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "git-status-passive-003:r1",
+          "label": "command_and_possibility",
+          "meaning": "The complete git status command can be used; no performing actor or actual execution is asserted.",
+          "binding": "modal passive main statement",
+          "evidence": [
+            {
+              "text": "The git status command can be used",
+              "span": [
+                0,
+                34
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "missing"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-status-passive-003:r2",
+          "label": "purpose",
+          "meaning": "Its stated purpose is obtaining a summary, rather than staging or committing the files.",
+          "binding": "purpose of using the command",
+          "evidence": [
+            {
+              "text": "to obtain a summary",
+              "span": [
+                35,
+                54
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "missing"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-status-passive-003:r3",
+          "label": "summary_scope",
+          "meaning": "The summary concerns which files have changes staged for the next commit; staged qualifies changes, and next commit supplies their scope.",
+          "binding": "content of summary",
+          "evidence": [
+            {
+              "text": "which files have changes that are staged for the next commit",
+              "span": [
+                58,
+                118
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "missing"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "git-ignore-errors-status-004",
+      "target_span": [
+        126,
+        176
+      ],
+      "target_text": "The command shall still exit with non-zero status.",
+      "input_text_sha256": "44accc673bdf2f70d82441d94dc3537d496e27f04f3529695b1685f46ea07f3f",
+      "source": {
+        "url": "https://git-scm.com/docs/git-add",
+        "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+        "section": "OPTIONS / --ignore-errors",
+        "raw_lines_inclusive": [
+          170,
+          174
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "git-ignore-errors-status-004:r1",
+          "label": "exit_behavior",
+          "meaning": "The referenced command shall still exit; the statement does not assert an execution that has already happened.",
+          "binding": "documented exit behavior",
+          "evidence": [
+            {
+              "text": "The command shall still exit",
+              "span": [
+                126,
+                154
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-ignore-errors-status-004:r2",
+          "label": "non_zero_result",
+          "meaning": "The exit status is non-zero; the lexical negation belongs inside the status value and must not become 'does not exit'.",
+          "binding": "result/status of exit",
+          "evidence": [
+            {
+              "text": "with non-zero status",
+              "span": [
+                155,
+                175
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "git-probe-add-contents-001",
+      "target_span": [
+        0,
+        50
+      ],
+      "target_text": "Add contents of new or changed files to the index.",
+      "input_text_sha256": "8039a3b0c61fa07ac529f060d056845b9c6b2f5beeb528c9320c8f375977a03d",
+      "source": {
+        "url": "https://git-scm.com/docs/git-add",
+        "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+        "section": "DESCRIPTION",
+        "raw_lines_inclusive": [
+          19,
+          21
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "git-probe-add-contents-001:r1",
+          "label": "action",
+          "meaning": "add is an action expressed in a subjectless base-form clause; no explicit actor is given.",
+          "binding": "target action; not an observed occurrence",
+          "evidence": [
+            {
+              "text": "Add",
+              "span": [
+                0,
+                3
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-probe-add-contents-001:r2",
+          "label": "object_extent",
+          "meaning": "The object is contents of files, qualified as new OR changed; not every file.",
+          "binding": "object with internal of relation and alternative modifiers",
+          "evidence": [
+            {
+              "text": "contents of new or changed files",
+              "span": [
+                4,
+                36
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-probe-add-contents-001:r3",
+          "label": "destination",
+          "meaning": "to the index describes where the contents are added; not a kind of file.",
+          "binding": "add destination",
+          "evidence": [
+            {
+              "text": "to the index",
+              "span": [
+                37,
+                49
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "git-probe-index-definition-002",
+      "target_span": [
+        51,
+        157
+      ],
+      "target_text": "The \"index\" (also known as the \"staging area\") is what you use to prepare the contents of the next commit.",
+      "input_text_sha256": "8039a3b0c61fa07ac529f060d056845b9c6b2f5beeb528c9320c8f375977a03d",
+      "source": {
+        "url": "https://git-scm.com/docs/git-add",
+        "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+        "section": "DESCRIPTION",
+        "raw_lines_inclusive": [
+          19,
+          21
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "git-probe-index-definition-002:r1",
+          "label": "defined_concept_and_alias",
+          "meaning": "Index and staging area are names for the same concept here, not two separate stores or sequential operations.",
+          "binding": "concept identity/alias",
+          "evidence": [
+            {
+              "text": "The \"index\" (also known as the \"staging area\")",
+              "span": [
+                51,
+                97
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "missing"
+            },
+            "v11_plain": {
+              "judgment": "missing"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "missing"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-probe-index-definition-002:r2",
+          "label": "purpose_and_contents",
+          "meaning": "The addressee uses this concept to prepare contents of the next commit; retain prepare and the next-commit scope.",
+          "binding": "definition by intended use",
+          "evidence": [
+            {
+              "text": "is what you use to prepare the contents of the next commit",
+              "span": [
+                98,
+                156
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "missing"
+            },
+            "v11_plain": {
+              "judgment": "missing"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "missing"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "git-probe-commit-staged-003",
+      "target_span": [
+        0,
+        88
+      ],
+      "target_text": "When you run git commit without any other arguments, it will only commit staged changes.",
+      "input_text_sha256": "9b43fedc58cf642b213f57f9d57c261caf58b317fce34572675081430c2d7119",
+      "source": {
+        "url": "https://git-scm.com/docs/git-add",
+        "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+        "section": "DESCRIPTION",
+        "raw_lines_inclusive": [
+          23,
+          25
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "git-probe-commit-staged-003:r1",
+          "label": "complete_condition",
+          "meaning": "The addressee runs the complete git commit command without any other arguments; absence of other arguments is part of the condition.",
+          "binding": "condition for the stated commit behavior",
+          "evidence": [
+            {
+              "text": "When you run git commit without any other arguments",
+              "span": [
+                0,
+                51
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-probe-commit-staged-003:r2",
+          "label": "main_behavior_and_reference",
+          "meaning": "It refers to the git commit invocation; will describes what that invocation commits rather than an obligation or a completed event.",
+          "binding": "conditioned behavior of git commit",
+          "evidence": [
+            {
+              "text": "it will only commit staged changes",
+              "span": [
+                53,
+                87
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "partial"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-probe-commit-staged-003:r3",
+          "label": "restricted_content",
+          "meaning": "Only staged changes are committed; retain both the restriction and staged qualification.",
+          "binding": "restriction of commit content",
+          "evidence": [
+            {
+              "text": "only commit staged changes",
+              "span": [
+                61,
+                87
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "partial"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "git-probe-partial-add-004",
+      "target_span": [
+        0,
+        69
+      ],
+      "target_text": "You can also add only part of your changes to a file with git add -p.",
+      "input_text_sha256": "92858ae9809259ffaa23824c057848d5c497b87d85486eea3504885ff288285c",
+      "source": {
+        "url": "https://git-scm.com/docs/git-add",
+        "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+        "section": "DESCRIPTION",
+        "raw_lines_inclusive": [
+          30,
+          30
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "git-probe-partial-add-004:r1",
+          "label": "participants",
+          "meaning": "you is the addressee; add acts on part of your changes.",
+          "binding": "subject/add/object",
+          "evidence": [
+            {
+              "text": "You",
+              "span": [
+                0,
+                3
+              ],
+              "in_target": true
+            },
+            {
+              "text": "also add",
+              "span": [
+                8,
+                16
+              ],
+              "in_target": true
+            },
+            {
+              "text": "part of your changes",
+              "span": [
+                22,
+                42
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "partial"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-probe-partial-add-004:r2",
+          "label": "possibility",
+          "meaning": "can also presents an additional capability, not an obligation.",
+          "binding": "capability to add a subset",
+          "evidence": [
+            {
+              "text": "can also",
+              "span": [
+                4,
+                12
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "missing"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-probe-partial-add-004:r3",
+          "label": "subset_and_attachment",
+          "meaning": "only part is a subset of changes to a file; not all changes and not add-to-file.",
+          "binding": "only(part(changes-to-file))",
+          "evidence": [
+            {
+              "text": "only part of your changes to a file",
+              "span": [
+                17,
+                52
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "partial"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-probe-partial-add-004:r4",
+          "label": "method",
+          "meaning": "The complete method identifier is git add -p, with the flag preserved.",
+          "binding": "method of adding the subset",
+          "evidence": [
+            {
+              "text": "with git add -p",
+              "span": [
+                53,
+                68
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "git-probe-repeat-add-005",
+      "target_span": [
+        0,
+        61
+      ],
+      "target_text": "This command can be performed multiple times before a commit.",
+      "input_text_sha256": "eb12cfe53bae2ca7a1d65d1e8d30e2cb85110c04c5047386fcbd736a91d3057c",
+      "source": {
+        "url": "https://git-scm.com/docs/git-add",
+        "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+        "section": "DESCRIPTION",
+        "raw_lines_inclusive": [
+          32,
+          35
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "git-probe-repeat-add-005:r1",
+          "label": "passive_participant",
+          "meaning": "This command is what is performed; no performing agent is explicitly named.",
+          "binding": "patient-like grammatical subject, unspecified actor",
+          "evidence": [
+            {
+              "text": "This command",
+              "span": [
+                0,
+                12
+              ],
+              "in_target": true
+            },
+            {
+              "text": "be performed",
+              "span": [
+                17,
+                29
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "missing"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-probe-repeat-add-005:r2",
+          "label": "possibility",
+          "meaning": "can expresses possibility/ability, not obligation.",
+          "binding": "perform command",
+          "evidence": [
+            {
+              "text": "can",
+              "span": [
+                13,
+                16
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "missing"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "missing"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-probe-repeat-add-005:r3",
+          "label": "frequency",
+          "meaning": "Repeated performance is allowed; preserve multiple times.",
+          "binding": "performance frequency",
+          "evidence": [
+            {
+              "text": "multiple times",
+              "span": [
+                30,
+                44
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "missing"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-probe-repeat-add-005:r4",
+          "label": "temporal_limit",
+          "meaning": "The repeated performance is before a commit.",
+          "binding": "perform command before commit",
+          "evidence": [
+            {
+              "text": "before a commit",
+              "span": [
+                45,
+                60
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "missing"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "git-probe-subsequent-changes-006",
+      "target_span": [
+        62,
+        276
+      ],
+      "target_text": "It only adds the content of the specified file(s) at the time the add command is run; if you want subsequent changes included in the next commit, then you must run git add again to add the new content to the index.",
+      "input_text_sha256": "eb12cfe53bae2ca7a1d65d1e8d30e2cb85110c04c5047386fcbd736a91d3057c",
+      "source": {
+        "url": "https://git-scm.com/docs/git-add",
+        "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+        "section": "DESCRIPTION",
+        "raw_lines_inclusive": [
+          32,
+          35
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "git-probe-subsequent-changes-006:r1",
+          "label": "snapshot_content_and_scope",
+          "meaning": "It refers to the add command and adds only the content of the specified files; the claim is about content, not moving entire files.",
+          "binding": "first main subclaim",
+          "evidence": [
+            {
+              "text": "It only adds the content of the specified file(s)",
+              "span": [
+                62,
+                111
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "partial"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-probe-subsequent-changes-006:r2",
+          "label": "snapshot_time",
+          "meaning": "Content is captured at the time the add command is run; later edits are not silently included in the snapshot claim.",
+          "binding": "time boundary of first subclaim",
+          "evidence": [
+            {
+              "text": "at the time the add command is run",
+              "span": [
+                112,
+                146
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-probe-subsequent-changes-006:r3",
+          "label": "conditional_goal",
+          "meaning": "The obligation applies if the addressee wants subsequent changes included in the next commit.",
+          "binding": "condition for rerunning git add",
+          "evidence": [
+            {
+              "text": "if you want subsequent changes included in the next commit",
+              "span": [
+                148,
+                206
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-probe-subsequent-changes-006:r4",
+          "label": "conditional_obligation_and_repetition",
+          "meaning": "Under that goal, the addressee must run the full git add command again; preserve must and again.",
+          "binding": "consequent of the goal condition",
+          "evidence": [
+            {
+              "text": "then you must run git add again",
+              "span": [
+                208,
+                239
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        },
+        {
+          "requirement_id": "git-probe-subsequent-changes-006:r5",
+          "label": "purpose_and_destination",
+          "meaning": "The repeated invocation adds the new content to the index, not directly to a completed commit.",
+          "binding": "purpose/result of repeated invocation",
+          "evidence": [
+            {
+              "text": "to add the new content to the index",
+              "span": [
+                240,
+                275
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nr-git-remove-scope-01",
+      "target_span": [
+        0,
+        86
+      ],
+      "target_text": "Remove files matching pathspec from the index, or from the working tree and the index.",
+      "input_text_sha256": "27e2313e94f03c582ee11a48eb1ef30f8ef947ec5ecf425eff42bd30ea88e327",
+      "source": {
+        "url": "https://git-scm.com/docs/git-rm/2.56.0",
+        "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+        "section": "DESCRIPTION",
+        "raw_lines_inclusive": [
+          17,
+          28
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "nr-git-remove-scope-01:r1",
+          "label": "removal_action_and_object",
+          "meaning": "Remove is the described/instructed action and files are its object; no explicit performing actor or completed deletion is asserted.",
+          "binding": "main action and object",
+          "evidence": [
+            {
+              "text": "Remove files",
+              "span": [
+                0,
+                12
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-git-remove-scope-01:r2",
+          "label": "pathspec_restriction",
+          "meaning": "The files are restricted to those matching pathspec, not all files.",
+          "binding": "restricts files being removed",
+          "evidence": [
+            {
+              "text": "files matching pathspec",
+              "span": [
+                7,
+                30
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-git-remove-scope-01:r3",
+          "label": "alternative_removal_scopes",
+          "meaning": "Preserve the alternatives: removal from the index, OR removal from both the working tree AND the index; from marks removal scope, not an add destination.",
+          "binding": "OR(index, AND(working tree,index)) as removal scopes",
+          "evidence": [
+            {
+              "text": "from the index, or from the working tree and the index",
+              "span": [
+                31,
+                85
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nr-git-not-worktree-only-02",
+      "target_span": [
+        87,
+        150
+      ],
+      "target_text": "git rm will not remove a file from just your working directory.",
+      "input_text_sha256": "27e2313e94f03c582ee11a48eb1ef30f8ef947ec5ecf425eff42bd30ea88e327",
+      "source": {
+        "url": "https://git-scm.com/docs/git-rm/2.56.0",
+        "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+        "section": "DESCRIPTION",
+        "raw_lines_inclusive": [
+          17,
+          28
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "nr-git-not-worktree-only-02:r1",
+          "label": "command_and_removal_participants",
+          "meaning": "git rm is the documented command; remove is the action, a file is the object, and your working directory is the stated removal location.",
+          "binding": "command-removal-object-location",
+          "evidence": [
+            {
+              "text": "git rm",
+              "span": [
+                87,
+                93
+              ],
+              "in_target": true
+            },
+            {
+              "text": "remove a file",
+              "span": [
+                103,
+                116
+              ],
+              "in_target": true
+            },
+            {
+              "text": "your working directory",
+              "span": [
+                127,
+                149
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "partial"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-git-not-worktree-only-02:r2",
+          "label": "documented_negative_behavior",
+          "meaning": "will not states documented negative behavior, not an observed completed action or a general moral/permission prohibition.",
+          "binding": "scopes over remove with the just-working-directory restriction",
+          "evidence": [
+            {
+              "text": "will not",
+              "span": [
+                94,
+                102
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "missing"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-git-not-worktree-only-02:r3",
+          "label": "exclusive_location_scope",
+          "meaning": "just restricts the removal scope to the working directory only. Preserve not(remove from only working directory), not not(remove from working directory at all).",
+          "binding": "exclusivity inside the negated removal description",
+          "evidence": [
+            {
+              "text": "from just your working directory",
+              "span": [
+                117,
+                149
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nr-git-force-check-03",
+      "target_span": [
+        0,
+        30
+      ],
+      "target_text": "Override the up-to-date check.",
+      "input_text_sha256": "a418dcd70c4b2cec6c163952b6295dfc19816cd6224e676c5b9810bffbfd974d",
+      "source": {
+        "url": "https://git-scm.com/docs/git-rm/2.56.0",
+        "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+        "section": "OPTIONS / -f, --force",
+        "raw_lines_inclusive": [
+          50,
+          50
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "nr-git-force-check-03:r1",
+          "label": "override_instruction",
+          "meaning": "Override is the described/instructed action; no explicit actor or actual completed override is asserted.",
+          "binding": "option behavior/instruction",
+          "evidence": [
+            {
+              "text": "Override",
+              "span": [
+                0,
+                8
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-git-force-check-03:r2",
+          "label": "qualified_check",
+          "meaning": "The object is specifically the up-to-date check; preserve the qualifier rather than replacing it with any/all checks.",
+          "binding": "object of override",
+          "evidence": [
+            {
+              "text": "the up-to-date check",
+              "span": [
+                9,
+                29
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nr-git-dry-run-04",
+      "target_span": [
+        0,
+        34
+      ],
+      "target_text": "Don't actually remove any file(s).",
+      "input_text_sha256": "e30aa0019afe262d2304e7dbcfa42d62e08170779e49587f1cbbafadcec5808a",
+      "source": {
+        "url": "https://git-scm.com/docs/git-rm/2.56.0",
+        "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+        "section": "OPTIONS / -n, --dry-run",
+        "raw_lines_inclusive": [
+          54,
+          56
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "nr-git-dry-run-04:r1",
+          "label": "removal_participants",
+          "meaning": "The operation under discussion is removal and its object is file(s); no explicit actor appears in the target.",
+          "binding": "removal action/object under the negative instruction",
+          "evidence": [
+            {
+              "text": "remove any file(s)",
+              "span": [
+                15,
+                33
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-git-dry-run-04:r2",
+          "label": "negative_actual_execution",
+          "meaning": "Do not actually remove expresses absence of actual removal, preserving the negative and actually qualifier; preview/display is not ruled out.",
+          "binding": "negative actual-execution scope",
+          "evidence": [
+            {
+              "text": "Don't actually remove",
+              "span": [
+                0,
+                21
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "missing"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-git-dry-run-04:r3",
+          "label": "any_file_scope",
+          "meaning": "any file(s) means the no-actual-removal condition applies to every file considered; not merely one selected file or some files.",
+          "binding": "quantified object within the negation",
+          "evidence": [
+            {
+              "text": "any file(s)",
+              "span": [
+                22,
+                33
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nr-git-cached-only-05",
+      "target_span": [
+        0,
+        64
+      ],
+      "target_text": "Use this option to unstage and remove paths only from the index.",
+      "input_text_sha256": "2f504939976d3dd2384537e5812d0b7994f399d47a8b88f5297f3478c38ccf9e",
+      "source": {
+        "url": "https://git-scm.com/docs/git-rm/2.56.0",
+        "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+        "section": "OPTIONS / --cached",
+        "raw_lines_inclusive": [
+          68,
+          70
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "nr-git-cached-only-05:r1",
+          "label": "use_option_instruction",
+          "meaning": "The main instruction is to use this option. Preserve the demonstrative option mention or resolve it with separately identified heading evidence; no executed use is asserted.",
+          "binding": "main instruction and context-dependent object",
+          "evidence": [
+            {
+              "text": "Use this option",
+              "span": [
+                0,
+                15
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-git-cached-only-05:r2",
+          "label": "coordinated_purpose_actions",
+          "meaning": "The purpose is to unstage AND remove paths; retain both stated actions and their coordination, not just a use-option triple.",
+          "binding": "purpose of using the option",
+          "evidence": [
+            {
+              "text": "to unstage and remove paths",
+              "span": [
+                16,
+                43
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-git-cached-only-05:r3",
+          "label": "index_only_removal",
+          "meaning": "only from the index restricts removal location; it does not mean only some unspecified paths, and does not describe removal from the working tree.",
+          "binding": "exclusive removal scope attached to the purpose action",
+          "evidence": [
+            {
+              "text": "only from the index",
+              "span": [
+                44,
+                63
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nr-git-zero-even-if-06",
+      "target_span": [
+        0,
+        49
+      ],
+      "target_text": "Exit with a zero status even if no files matched.",
+      "input_text_sha256": "3cd6ae69457dddb3640aec1f876580f7640d01c31718fcb42c3c7bc6f7361fdd",
+      "source": {
+        "url": "https://git-scm.com/docs/git-rm/2.56.0",
+        "revision": "a018953688f1b10bddf91bff8747068f5f4746a4",
+        "section": "OPTIONS / --ignore-unmatch",
+        "raw_lines_inclusive": [
+          73,
+          73
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "nr-git-zero-even-if-06:r1",
+          "label": "exit_with_zero_status",
+          "meaning": "The described/instructed event is exit with a zero status. Preserve the status value and bind it to exit; no exit occurrence is asserted.",
+          "binding": "exit result/status",
+          "evidence": [
+            {
+              "text": "Exit with a zero status",
+              "span": [
+                0,
+                23
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-git-zero-even-if-06:r2",
+          "label": "no_matching_files_scenario",
+          "meaning": "The concessive scenario is that no files matched (zero matches), not that every file matched or merely that some failed.",
+          "binding": "complete embedded scenario",
+          "evidence": [
+            {
+              "text": "no files matched",
+              "span": [
+                32,
+                48
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "missing"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "missing"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-git-zero-even-if-06:r3",
+          "label": "even_if_concession",
+          "meaning": "even if preserves the zero-status behavior in the no-match case; it is not an only-if requirement, an assertion that the condition happened, or a statement that zero status occurs only without matches.",
+          "binding": "concessive relation between no-match scenario and zero-status exit",
+          "evidence": [
+            {
+              "text": "even if",
+              "span": [
+                24,
+                31
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "missing"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "missing"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "docker-restart-prerequisite-001",
+      "target_span": [
+        0,
+        73
+      ],
+      "target_text": "A restart policy only takes effect after a container starts successfully.",
+      "input_text_sha256": "441c82403c8d6b32678b6b2be52937a23c04e378d7e58ae854676297a0559e49",
+      "source": {
+        "url": "https://docs.docker.com/engine/containers/start-containers-automatically/",
+        "revision": "dc98e192e7879ab36c55905844feda9685487324",
+        "section": "Restart policy details",
+        "raw_lines_inclusive": [
+          61,
+          64
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "docker-restart-prerequisite-001:r1",
+          "label": "main_state",
+          "meaning": "The restart policy takes effect; the main event is not a container restart.",
+          "binding": "main statement",
+          "evidence": [
+            {
+              "text": "A restart policy",
+              "span": [
+                0,
+                16
+              ],
+              "in_target": true
+            },
+            {
+              "text": "takes effect",
+              "span": [
+                22,
+                34
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "partial"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        },
+        {
+          "requirement_id": "docker-restart-prerequisite-001:r2",
+          "label": "complete_prerequisite",
+          "meaning": "The prerequisite includes the container as subject and successfully as qualification.",
+          "binding": "prerequisite of policy taking effect",
+          "evidence": [
+            {
+              "text": "a container starts successfully",
+              "span": [
+                41,
+                72
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "docker-restart-prerequisite-001:r3",
+          "label": "direction",
+          "meaning": "Only-after is necessary and temporal, not sufficient-trigger or immediate-restart semantics.",
+          "binding": "main requires condition; no occurrence asserted",
+          "evidence": [
+            {
+              "text": "only",
+              "span": [
+                17,
+                21
+              ],
+              "in_target": true
+            },
+            {
+              "text": "after",
+              "span": [
+                35,
+                40
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "missing"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "docker-manual-stop-002",
+      "target_span": [
+        0,
+        136
+      ],
+      "target_text": "If you manually stop a container, the restart policy is ignored until the Docker daemon restarts or the container is manually restarted.",
+      "input_text_sha256": "e749cc401b26a7b741224620fd95a33b6a9d55e69855bfd2e9e9d34d1e002041",
+      "source": {
+        "url": "https://docs.docker.com/engine/containers/start-containers-automatically/",
+        "revision": "dc98e192e7879ab36c55905844feda9685487324",
+        "section": "Restart policy details",
+        "raw_lines_inclusive": [
+          66,
+          68
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "docker-manual-stop-002:r1",
+          "label": "main_passive",
+          "meaning": "Restart policy is what is ignored; no ignoring agent is stated.",
+          "binding": "main consequent",
+          "evidence": [
+            {
+              "text": "the restart policy is ignored",
+              "span": [
+                34,
+                63
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "missing"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        },
+        {
+          "requirement_id": "docker-manual-stop-002:r2",
+          "label": "if_condition",
+          "meaning": "Manual stopping by the addressee is the condition; ordinary exits are not equivalent.",
+          "binding": "condition of ignoring policy",
+          "evidence": [
+            {
+              "text": "If you manually stop a container",
+              "span": [
+                0,
+                32
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "missing"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "docker-manual-stop-002:r3",
+          "label": "until_or",
+          "meaning": "Ignoring lasts until either daemon restart OR manual restart of the same container.",
+          "binding": "temporal boundary of ignored state; disjunctive endpoints",
+          "evidence": [
+            {
+              "text": "until the Docker daemon restarts or the container is manually restarted",
+              "span": [
+                64,
+                135
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "missing"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "docker-policy-only-containers-003",
+      "target_span": [
+        0,
+        42
+      ],
+      "target_text": "Restart policies only apply to containers.",
+      "input_text_sha256": "f472be18aaadf1e527575f0339b02b72dbfa6000d20e48d03091107c5ea26e30",
+      "source": {
+        "url": "https://docs.docker.com/engine/containers/start-containers-automatically/",
+        "revision": "dc98e192e7879ab36c55905844feda9685487324",
+        "section": "Restart policy details",
+        "raw_lines_inclusive": [
+          70,
+          72
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "docker-policy-only-containers-003:r1",
+          "label": "applicability",
+          "meaning": "Restart policies apply to containers; this is applicability, not an event of restarting a container.",
+          "binding": "main applicability statement",
+          "evidence": [
+            {
+              "text": "Restart policies",
+              "span": [
+                0,
+                16
+              ],
+              "in_target": true
+            },
+            {
+              "text": "apply to containers",
+              "span": [
+                22,
+                41
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "missing"
+            },
+            "v11_plain": {
+              "judgment": "missing"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "missing"
+            }
+          }
+        },
+        {
+          "requirement_id": "docker-policy-only-containers-003:r2",
+          "label": "restricted_target",
+          "meaning": "Only restricts the objects to which these policies apply; dropping only loses a substantive scope restriction.",
+          "binding": "restriction of applicability to containers",
+          "evidence": [
+            {
+              "text": "only",
+              "span": [
+                17,
+                21
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "missing"
+            },
+            "v11_plain": {
+              "judgment": "missing"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "missing"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "docker-restart-exception-004",
+      "target_span": [
+        87,
+        202
+      ],
+      "target_text": "Docker restarts the container if it exits or if the daemon restarts, but not if you stopped the container yourself.",
+      "input_text_sha256": "814c3be7299b7c4e96eddda752e464d26355de34f8bbc6c528afb40628303474",
+      "source": {
+        "url": "https://docs.docker.com/engine/containers/start-containers-automatically/",
+        "revision": "dc98e192e7879ab36c55905844feda9685487324",
+        "section": "Use a restart policy / unless-stopped example",
+        "raw_lines_inclusive": [
+          36,
+          38
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "docker-restart-exception-004:r1",
+          "label": "participants",
+          "meaning": "Docker is the restarting subject; the container is the same referenced container, and it refers to that container.",
+          "binding": "main restart and condition coreference",
+          "evidence": [
+            {
+              "text": "Docker restarts the container",
+              "span": [
+                87,
+                116
+              ],
+              "in_target": true
+            },
+            {
+              "text": "it exits",
+              "span": [
+                120,
+                128
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "partial"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "docker-restart-exception-004:r2",
+          "label": "alternative_conditions",
+          "meaning": "Either container exit OR daemon restart is the stated condition.",
+          "binding": "OR condition for restart",
+          "evidence": [
+            {
+              "text": "if it exits or if the daemon restarts",
+              "span": [
+                117,
+                154
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "docker-restart-exception-004:r3",
+          "label": "exception",
+          "meaning": "Manual stopping by the addressee blocks the restart described by either condition.",
+          "binding": "exception over the whole OR-conditioned behavior",
+          "evidence": [
+            {
+              "text": "but not if you stopped the container yourself",
+              "span": [
+                156,
+                201
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "docker-probe-provides-policies-001",
+      "target_span": [
+        0,
+        128
+      ],
+      "target_text": "Docker provides restart policies to control whether your containers start automatically when they exit, or when Docker restarts.",
+      "input_text_sha256": "d619406949a96bc7901e388bb8a0595236011dc9c3415c3c72dadb8e244dbdd0",
+      "source": {
+        "url": "https://docs.docker.com/engine/containers/start-containers-automatically/",
+        "revision": "dc98e192e7879ab36c55905844feda9685487324",
+        "section": "Opening text / Use a restart policy",
+        "raw_lines_inclusive": [
+          13,
+          17
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "docker-probe-provides-policies-001:r1",
+          "label": "provider_and_feature",
+          "meaning": "Docker provides restart policies.",
+          "binding": "main provision statement",
+          "evidence": [
+            {
+              "text": "Docker provides restart policies",
+              "span": [
+                0,
+                32
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "partial"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        },
+        {
+          "requirement_id": "docker-probe-provides-policies-001:r2",
+          "label": "purpose_and_whether",
+          "meaning": "The policies control whether the addressee's containers start automatically; this is control of an outcome, not assertion that it occurs.",
+          "binding": "purpose of policies and non-asserted embedded outcome",
+          "evidence": [
+            {
+              "text": "to control whether your containers start automatically",
+              "span": [
+                33,
+                87
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        },
+        {
+          "requirement_id": "docker-probe-provides-policies-001:r3",
+          "label": "alternative_contexts",
+          "meaning": "The relevant events are container exit OR Docker restart; they refers to the containers, and the two events need not both occur.",
+          "binding": "alternative event contexts for controlled startup",
+          "evidence": [
+            {
+              "text": "when they exit, or when Docker restarts",
+              "span": [
+                88,
+                127
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "docker-probe-recommends-002",
+      "target_span": [
+        129,
+        231
+      ],
+      "target_text": "Docker recommends that you use restart policies, and avoid using process managers to start containers.",
+      "input_text_sha256": "d619406949a96bc7901e388bb8a0595236011dc9c3415c3c72dadb8e244dbdd0",
+      "source": {
+        "url": "https://docs.docker.com/engine/containers/start-containers-automatically/",
+        "revision": "dc98e192e7879ab36c55905844feda9685487324",
+        "section": "Opening text / Use a restart policy",
+        "raw_lines_inclusive": [
+          13,
+          17
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "docker-probe-recommends-002:r1",
+          "label": "attributed_recommendation",
+          "meaning": "Docker is the source of a recommendation to the addressee; neither obligation nor actual user behavior is asserted.",
+          "binding": "attribution/modality over both coordinated recommendations",
+          "evidence": [
+            {
+              "text": "Docker recommends that you",
+              "span": [
+                129,
+                155
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "docker-probe-recommends-002:r2",
+          "label": "positive_recommendation",
+          "meaning": "Use restart policies is one recommended action.",
+          "binding": "first content under recommends",
+          "evidence": [
+            {
+              "text": "use restart policies",
+              "span": [
+                156,
+                176
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        },
+        {
+          "requirement_id": "docker-probe-recommends-002:r3",
+          "label": "avoidance_and_purpose_scope",
+          "meaning": "Avoid using process managers to start containers is the other recommended action; preserve avoidance and its container-starting purpose.",
+          "binding": "second content under recommends",
+          "evidence": [
+            {
+              "text": "and avoid using process managers to start containers",
+              "span": [
+                178,
+                230
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "docker-probe-live-restore-distinction-003",
+      "target_span": [
+        0,
+        83
+      ],
+      "target_text": "Restart policies are different from the --live-restore flag of the dockerd command.",
+      "input_text_sha256": "de474253033c5131394112d5bcf643b6482d7856fecaefe4f11360d2f56e07aa",
+      "source": {
+        "url": "https://docs.docker.com/engine/containers/start-containers-automatically/",
+        "revision": "dc98e192e7879ab36c55905844feda9685487324",
+        "section": "Opening text / Use a restart policy",
+        "raw_lines_inclusive": [
+          19,
+          21
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "docker-probe-live-restore-distinction-003:r1",
+          "label": "distinction",
+          "meaning": "Restart policies and the specified flag are different mechanisms, not aliases for the same thing.",
+          "binding": "main comparison/distinction",
+          "evidence": [
+            {
+              "text": "Restart policies are different from",
+              "span": [
+                0,
+                35
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "docker-probe-live-restore-distinction-003:r2",
+          "label": "complete_flag_and_owner",
+          "meaning": "The comparison is with the complete --live-restore flag belonging to the dockerd command; do not lose d or split the identifier into semantic negation.",
+          "binding": "second comparison participant and its owner",
+          "evidence": [
+            {
+              "text": "the --live-restore flag of the dockerd command",
+              "span": [
+                36,
+                82
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "docker-probe-upgrade-caveat-004",
+      "target_span": [
+        84,
+        217
+      ],
+      "target_text": "Using --live-restore lets you keep your containers running during a Docker upgrade, though networking and user input are interrupted.",
+      "input_text_sha256": "de474253033c5131394112d5bcf643b6482d7856fecaefe4f11360d2f56e07aa",
+      "source": {
+        "url": "https://docs.docker.com/engine/containers/start-containers-automatically/",
+        "revision": "dc98e192e7879ab36c55905844feda9685487324",
+        "section": "Opening text / Use a restart policy",
+        "raw_lines_inclusive": [
+          19,
+          21
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "docker-probe-upgrade-caveat-004:r1",
+          "label": "flag_enabled_capability",
+          "meaning": "Using the complete --live-restore flag permits keeping the addressee's containers running; this is capability, not assertion that an upgrade or invocation has occurred.",
+          "binding": "main enabled capability",
+          "evidence": [
+            {
+              "text": "Using --live-restore lets you keep your containers running",
+              "span": [
+                84,
+                142
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "docker-probe-upgrade-caveat-004:r2",
+          "label": "temporal_scope",
+          "meaning": "The stated capability is during a Docker upgrade; do not generalize it to uninterrupted operation under all circumstances.",
+          "binding": "scope of keeping containers running",
+          "evidence": [
+            {
+              "text": "during a Docker upgrade",
+              "span": [
+                143,
+                166
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        },
+        {
+          "requirement_id": "docker-probe-upgrade-caveat-004:r3",
+          "label": "concessive_interruptions",
+          "meaning": "Despite containers remaining running, both networking AND user input are interrupted; do not omit either item or turn the caveat into the prerequisite for using the flag.",
+          "binding": "concession/caveat to the main capability",
+          "evidence": [
+            {
+              "text": "though networking and user input are interrupted",
+              "span": [
+                168,
+                216
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "docker-probe-configure-flag-005",
+      "target_span": [
+        0,
+        106
+      ],
+      "target_text": "To configure the restart policy for a container, use the --restart flag when using the docker run command.",
+      "input_text_sha256": "482145dc9a2c28fb7af20276a345089567fb30ba1a401df2fc9e92b724b8b9fa",
+      "source": {
+        "url": "https://docs.docker.com/engine/containers/start-containers-automatically/",
+        "revision": "dc98e192e7879ab36c55905844feda9685487324",
+        "section": "Opening text / Use a restart policy",
+        "raw_lines_inclusive": [
+          25,
+          27
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "docker-probe-configure-flag-005:r1",
+          "label": "configuration_goal",
+          "meaning": "The instruction's purpose is configuring the restart policy for a container.",
+          "binding": "goal of the use-flag instruction",
+          "evidence": [
+            {
+              "text": "To configure the restart policy for a container",
+              "span": [
+                0,
+                47
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        },
+        {
+          "requirement_id": "docker-probe-configure-flag-005:r2",
+          "label": "complete_flag_instruction",
+          "meaning": "Use the complete --restart flag; do not interpret its hyphens as negation or lose its parameter boundary.",
+          "binding": "main imperative instruction",
+          "evidence": [
+            {
+              "text": "use the --restart flag",
+              "span": [
+                49,
+                71
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        },
+        {
+          "requirement_id": "docker-probe-configure-flag-005:r3",
+          "label": "command_context",
+          "meaning": "The flag-use instruction applies when using the complete docker run command.",
+          "binding": "context/condition for flag use",
+          "evidence": [
+            {
+              "text": "when using the docker run command",
+              "span": [
+                72,
+                105
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "docker-probe-redis-example-006",
+      "target_span": [
+        0,
+        86
+      ],
+      "target_text": "The following command starts a Redis container with the unless-stopped restart policy.",
+      "input_text_sha256": "814c3be7299b7c4e96eddda752e464d26355de34f8bbc6c528afb40628303474",
+      "source": {
+        "url": "https://docs.docker.com/engine/containers/start-containers-automatically/",
+        "revision": "dc98e192e7879ab36c55905844feda9685487324",
+        "section": "Opening text / Use a restart policy",
+        "raw_lines_inclusive": [
+          36,
+          38
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "docker-probe-redis-example-006:r1",
+          "label": "action_and_object",
+          "meaning": "Following command is the subject; starts a Redis container is the action and qualified object.",
+          "binding": "command/start/container",
+          "evidence": [
+            {
+              "text": "The following command",
+              "span": [
+                0,
+                21
+              ],
+              "in_target": true
+            },
+            {
+              "text": "starts a Redis container",
+              "span": [
+                22,
+                46
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "partial"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        },
+        {
+          "requirement_id": "docker-probe-redis-example-006:r2",
+          "label": "policy_configuration",
+          "meaning": "The started container uses the complete unless-stopped restart policy identifier; not a natural-language unless clause.",
+          "binding": "configuration of the started container",
+          "evidence": [
+            {
+              "text": "with the unless-stopped restart policy",
+              "span": [
+                47,
+                85
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nr-docker-default-when-07",
+      "target_span": [
+        0,
+        80
+      ],
+      "target_text": "By default, when the Docker daemon terminates, it shuts down running containers.",
+      "input_text_sha256": "709419091baaf079a94f7f326b29f044235b56042637e9293b0e5bd00e2f347b",
+      "source": {
+        "url": "https://docs.docker.com/engine/daemon/live-restore/",
+        "revision": "dc98e192e7879ab36c55905844feda9685487324",
+        "section": "Opening behavior",
+        "raw_lines_inclusive": [
+          12,
+          16
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "nr-docker-default-when-07:r1",
+          "label": "shutdown_and_participants",
+          "meaning": "The Docker daemon (it) shuts down running containers; running restricts the affected containers. The action is shutdown, not container restart.",
+          "binding": "daemon/it -> shut down -> running containers",
+          "evidence": [
+            {
+              "text": "the Docker daemon",
+              "span": [
+                17,
+                34
+              ],
+              "in_target": true
+            },
+            {
+              "text": "it shuts down running containers",
+              "span": [
+                47,
+                79
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "partial"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-docker-default-when-07:r2",
+          "label": "termination_condition",
+          "meaning": "Shutdown is described when the Docker daemon terminates; preserve the temporal/conditional dependency without asserting that termination has occurred.",
+          "binding": "daemon termination -> contextual trigger for described shutdown",
+          "evidence": [
+            {
+              "text": "when the Docker daemon terminates",
+              "span": [
+                12,
+                45
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-docker-default-when-07:r3",
+          "label": "default_scope",
+          "meaning": "By default scopes over the behavior when the daemon terminates; this is overridable default behavior, not a universal guarantee under every configuration.",
+          "binding": "default(when daemon terminates, shutdown running containers)",
+          "evidence": [
+            {
+              "text": "By default",
+              "span": [
+                0,
+                10
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "missing"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nr-docker-configure-running-08",
+      "target_span": [
+        81,
+        178
+      ],
+      "target_text": "You can configure the daemon so that containers remain running if the daemon becomes unavailable.",
+      "input_text_sha256": "709419091baaf079a94f7f326b29f044235b56042637e9293b0e5bd00e2f347b",
+      "source": {
+        "url": "https://docs.docker.com/engine/daemon/live-restore/",
+        "revision": "dc98e192e7879ab36c55905844feda9685487324",
+        "section": "Opening behavior",
+        "raw_lines_inclusive": [
+          12,
+          16
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "nr-docker-configure-running-08:r1",
+          "label": "configure_action_participants",
+          "meaning": "You is the addressee who can configure the daemon; configuring is the main action, not an assertion that the daemon is already configured.",
+          "binding": "addressee -> configure -> daemon",
+          "evidence": [
+            {
+              "text": "You",
+              "span": [
+                81,
+                84
+              ],
+              "in_target": true
+            },
+            {
+              "text": "configure the daemon",
+              "span": [
+                89,
+                109
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "retained"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-docker-configure-running-08:r2",
+          "label": "possibility",
+          "meaning": "can expresses available capability/possibility, not an obligation to configure.",
+          "binding": "can(configure daemon)",
+          "evidence": [
+            {
+              "text": "can configure",
+              "span": [
+                85,
+                98
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "missing"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-docker-configure-running-08:r3",
+          "label": "configuration_effect",
+          "meaning": "so that links the configuration to containers remaining running; preserve continuity of running rather than starting or restarting them.",
+          "binding": "configuration enables/intends continued container running",
+          "evidence": [
+            {
+              "text": "so that containers remain running",
+              "span": [
+                110,
+                143
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-docker-configure-running-08:r4",
+          "label": "unavailability_condition",
+          "meaning": "The continued-running effect is qualified by the daemon becoming unavailable. The source does not assert that this has happened.",
+          "binding": "daemon unavailability qualifies continued running under the configuration",
+          "evidence": [
+            {
+              "text": "if the daemon becomes unavailable",
+              "span": [
+                144,
+                177
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nr-docker-restart-step-09",
+      "target_span": [
+        0,
+        26
+      ],
+      "target_text": "Restart the Docker daemon.",
+      "input_text_sha256": "be149985203943483f42358ea38cf5ad2d460869004bbac915ee8ba006fe231f",
+      "source": {
+        "url": "https://docs.docker.com/engine/daemon/live-restore/",
+        "revision": "dc98e192e7879ab36c55905844feda9685487324",
+        "section": "Enable live restore / configuration-file approach",
+        "raw_lines_inclusive": [
+          41,
+          44
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "nr-docker-restart-step-09:r1",
+          "label": "restart_instruction",
+          "meaning": "Restart is an instruction/base-form operational step, not a reported completed event; do not fabricate an explicit actor span.",
+          "binding": "instruction to the document addressee",
+          "evidence": [
+            {
+              "text": "Restart",
+              "span": [
+                0,
+                7
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-docker-restart-step-09:r2",
+          "label": "restart_object",
+          "meaning": "The object to restart is the Docker daemon, not containers or the whole host.",
+          "binding": "restart -> Docker daemon",
+          "evidence": [
+            {
+              "text": "the Docker daemon",
+              "span": [
+                8,
+                25
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nr-docker-manual-flag-10",
+      "target_span": [
+        0,
+        87
+      ],
+      "target_text": "If you prefer, you can start the dockerd process manually with the --live-restore flag.",
+      "input_text_sha256": "6a97a9b17006d17428d7594c7aa6eadb578624d8763ffc1add75cb79c4f57b78",
+      "source": {
+        "url": "https://docs.docker.com/engine/daemon/live-restore/",
+        "revision": "dc98e192e7879ab36c55905844feda9685487324",
+        "section": "Enable live restore / manual approach",
+        "raw_lines_inclusive": [
+          46,
+          49
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "nr-docker-manual-flag-10:r1",
+          "label": "start_action_participants",
+          "meaning": "The addressee can start the dockerd process; dockerd is the process being started, not a second predicate.",
+          "binding": "you -> start -> dockerd process",
+          "evidence": [
+            {
+              "text": "you can start the dockerd process",
+              "span": [
+                15,
+                48
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "partial"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-docker-manual-flag-10:r2",
+          "label": "optional_preference_context",
+          "meaning": "If you prefer presents this as a preference-dependent alternative. Preserve that optional framing rather than treating user preference as a technical necessity for Docker operation.",
+          "binding": "optional-choice framing of the manual-start alternative",
+          "evidence": [
+            {
+              "text": "If you prefer",
+              "span": [
+                0,
+                13
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-docker-manual-flag-10:r3",
+          "label": "possibility",
+          "meaning": "can expresses an available alternative, not an obligation, a prohibition or an observed execution.",
+          "binding": "can(start dockerd process)",
+          "evidence": [
+            {
+              "text": "can start",
+              "span": [
+                19,
+                28
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "retained"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "missing"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-docker-manual-flag-10:r4",
+          "label": "manual_manner",
+          "meaning": "manually modifies how the process is started.",
+          "binding": "manner of start",
+          "evidence": [
+            {
+              "text": "manually",
+              "span": [
+                49,
+                57
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "retained"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "retained"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-docker-manual-flag-10:r5",
+          "label": "flag_binding",
+          "meaning": "The complete --live-restore flag is used with the process-start action; do not split its name or claim a generic command-method relation to git add.",
+          "binding": "flag/option associated with starting dockerd",
+          "evidence": [
+            {
+              "text": "with the --live-restore flag",
+              "span": [
+                58,
+                86
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nr-docker-patch-only-11",
+      "target_span": [
+        0,
+        183
+      ],
+      "target_text": "Live restore allows you to keep containers running across Docker daemon updates, but is only supported when installing patch releases (YY.MM.x), not for major (YY.MM) daemon upgrades.",
+      "input_text_sha256": "c6e86680948eec689984b5301913cb36b73702860dec3814578af74e0b4f66dd",
+      "source": {
+        "url": "https://docs.docker.com/engine/daemon/live-restore/",
+        "revision": "dc98e192e7879ab36c55905844feda9685487324",
+        "section": "Live restore during upgrades",
+        "raw_lines_inclusive": [
+          53,
+          55
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "nr-docker-patch-only-11:r1",
+          "label": "continued_running_capability",
+          "meaning": "Live restore enables the addressee to keep containers running; preserve the enabling relationship and continuity of running.",
+          "binding": "live restore -> enables -> continued running of containers",
+          "evidence": [
+            {
+              "text": "Live restore allows you to keep containers running",
+              "span": [
+                0,
+                50
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-docker-patch-only-11:r2",
+          "label": "update_interval",
+          "meaning": "Continued running is described across Docker daemon updates, not as an unconditional claim of permanent availability.",
+          "binding": "temporal/event span of continued running",
+          "evidence": [
+            {
+              "text": "across Docker daemon updates",
+              "span": [
+                51,
+                79
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-docker-patch-only-11:r3",
+          "label": "patch_support_limit",
+          "meaning": "Support is limited to installing patch releases, with the complete version pattern YY.MM.x; only and when limit the supported use of live restore.",
+          "binding": "support(live restore) only for patch-release installations",
+          "evidence": [
+            {
+              "text": "but is only supported when installing patch releases (YY.MM.x)",
+              "span": [
+                81,
+                143
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-docker-patch-only-11:r4",
+          "label": "major_upgrade_exclusion",
+          "meaning": "Major daemon upgrades, with version pattern YY.MM, are explicitly excluded from that support; this does not prove physical impossibility in every case.",
+          "binding": "negative support scope for major daemon upgrades",
+          "evidence": [
+            {
+              "text": "not for major (YY.MM) daemon upgrades",
+              "span": [
+                145,
+                182
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "text_only"
+            },
+            "v11_plain": {
+              "judgment": "text_only"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "text_only"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nr-docker-skip-releases-12",
+      "target_span": [
+        0,
+        100
+      ],
+      "target_text": "If you skip releases during an upgrade, the daemon may not restore its connection to the containers.",
+      "input_text_sha256": "11350f823099d97e1a549188b2baba2c006fe465fc12bd2d80b52178167d6430",
+      "source": {
+        "url": "https://docs.docker.com/engine/daemon/live-restore/",
+        "revision": "dc98e192e7879ab36c55905844feda9685487324",
+        "section": "Live restore during upgrades",
+        "raw_lines_inclusive": [
+          57,
+          59
+        ]
+      },
+      "requirements": [
+        {
+          "requirement_id": "nr-docker-skip-releases-12:r1",
+          "label": "skip_condition",
+          "meaning": "The antecedent is that the addressee skips releases during an upgrade; retain both skipped releases and the upgrade context.",
+          "binding": "condition for the described reconnection risk",
+          "evidence": [
+            {
+              "text": "If you skip releases during an upgrade",
+              "span": [
+                0,
+                38
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-docker-skip-releases-12:r2",
+          "label": "connection_restoration",
+          "meaning": "The daemon is the agent of restoring its own connection to the containers; do not replace the connection with containers themselves as the restored object.",
+          "binding": "daemon -> restore -> its connection, connected to containers",
+          "evidence": [
+            {
+              "text": "the daemon",
+              "span": [
+                40,
+                50
+              ],
+              "in_target": true
+            },
+            {
+              "text": "restore its connection to the containers",
+              "span": [
+                59,
+                99
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "partial"
+            },
+            "scope_removed_plain": {
+              "judgment": "partial"
+            }
+          }
+        },
+        {
+          "requirement_id": "nr-docker-skip-releases-12:r3",
+          "label": "possible_nonrestoration",
+          "meaning": "may not expresses the possibility of failing to restore the connection, under the antecedent. It is not certain failure or deontic permission/prohibition.",
+          "binding": "if(skip releases during upgrade), possible(not restore connection)",
+          "evidence": [
+            {
+              "text": "may not restore",
+              "span": [
+                51,
+                66
+              ],
+              "in_target": true
+            }
+          ],
+          "development_reviews": {
+            "v05_plain": {
+              "judgment": "partial"
+            },
+            "v11_plain": {
+              "judgment": "partial"
+            },
+            "svo_plain": {
+              "judgment": "missing"
+            },
+            "scope_removed_plain": {
+              "judgment": "missing"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
