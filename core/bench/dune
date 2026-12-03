@@ -1,0 +1,3 @@
+(executable
+ (name scale)
+ (libraries libri_core))

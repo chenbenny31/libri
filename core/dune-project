@@ -1,0 +1,15 @@
+(lang dune 3.0)
+
+(name libri)
+
+(generate_opam_files true)
+
+(package
+ (name libri)
+ (synopsis
+  "Semantic core: import, validate, query, save and reload extraction candidates")
+ (depends
+  (ocaml
+   (>= 5.2))
+  dune
+  yojson))

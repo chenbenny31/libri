@@ -1,0 +1,2545 @@
+{
+ "schema_version": "libri-b-candidate-0.11-local",
+ "rule_version": "hand-authored/1",
+ "artifact_type": "hand_authored_core_fixture_not_extractor_output",
+ "note": "Written by hand for core tests in the extractor's v0.11 shape, with only the fields the core requires and a hand-written parse per sentence. Not produced by the extractor or by any parser, and not evidence about either.",
+ "records": [
+  {
+   "id": "p-until",
+   "input": {
+    "id": "p-until",
+    "text": "The worker stops until the queue drains."
+   },
+   "target_span": [
+    0,
+    40
+   ],
+   "runtime_status": "ok",
+   "candidate": {
+    "status": "partial",
+    "reasons": [],
+    "evidence": {
+     "text": "The worker stops until the queue drains.",
+     "spans": [
+      [
+       0,
+       40
+      ]
+     ],
+     "word_ids": []
+    },
+    "candidate_structure": null,
+    "frames": [
+     {
+      "id": "f1",
+      "kind": "event",
+      "predicate": {
+       "text": "stops",
+       "spans": [
+        [
+         11,
+         16
+        ]
+       ],
+       "word_ids": [],
+       "lemma": "stop"
+      },
+      "roles": [
+       {
+        "role": "subject",
+        "phrase": {
+         "text": "The worker",
+         "spans": [
+          [
+           0,
+           10
+          ]
+         ],
+         "word_ids": []
+        },
+        "mention_type": "nominal",
+        "reference_status": "source_mention_only"
+       }
+      ],
+      "qualifier_ids": [
+       "q1"
+      ],
+      "subject_status": "explicit",
+      "is_independent_assertion": false
+     }
+    ],
+    "qualifiers": [
+     {
+      "id": "q1",
+      "kind": "unmodeled",
+      "cue": {
+       "text": "until the queue drains",
+       "spans": [
+        [
+         17,
+         39
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "unresolved"
+     }
+    ]
+   },
+   "syntax": [
+    {
+     "sentence_id": 1,
+     "text": "The worker stops until the queue drains.",
+     "words": [
+      {
+       "id": 1,
+       "text": "The",
+       "lemma": "the",
+       "upos": "DET",
+       "head": 2,
+       "deprel": "det",
+       "start_char": 0,
+       "end_char": 3
+      },
+      {
+       "id": 2,
+       "text": "worker",
+       "lemma": "worker",
+       "upos": "NOUN",
+       "head": 3,
+       "deprel": "nsubj",
+       "start_char": 4,
+       "end_char": 10
+      },
+      {
+       "id": 3,
+       "text": "stops",
+       "lemma": "stop",
+       "upos": "VERB",
+       "head": 0,
+       "deprel": "root",
+       "start_char": 11,
+       "end_char": 16
+      },
+      {
+       "id": 4,
+       "text": "until",
+       "lemma": "until",
+       "upos": "SCONJ",
+       "head": 7,
+       "deprel": "mark",
+       "start_char": 17,
+       "end_char": 22
+      },
+      {
+       "id": 5,
+       "text": "the",
+       "lemma": "the",
+       "upos": "DET",
+       "head": 6,
+       "deprel": "det",
+       "start_char": 23,
+       "end_char": 26
+      },
+      {
+       "id": 6,
+       "text": "queue",
+       "lemma": "queue",
+       "upos": "NOUN",
+       "head": 7,
+       "deprel": "nsubj",
+       "start_char": 27,
+       "end_char": 32
+      },
+      {
+       "id": 7,
+       "text": "drains",
+       "lemma": "drain",
+       "upos": "VERB",
+       "head": 3,
+       "deprel": "advcl",
+       "start_char": 33,
+       "end_char": 39
+      },
+      {
+       "id": 8,
+       "text": ".",
+       "lemma": ".",
+       "upos": "PUNCT",
+       "head": 3,
+       "deprel": "punct",
+       "start_char": 39,
+       "end_char": 40
+      }
+     ]
+    }
+   ],
+   "code_mentions": []
+  },
+  {
+   "id": "p-until-misattached",
+   "input": {
+    "id": "p-until-misattached",
+    "text": "The worker stops until the queue drains."
+   },
+   "target_span": [
+    0,
+    40
+   ],
+   "runtime_status": "ok",
+   "candidate": {
+    "status": "partial",
+    "reasons": [],
+    "evidence": {
+     "text": "The worker stops until the queue drains.",
+     "spans": [
+      [
+       0,
+       40
+      ]
+     ],
+     "word_ids": []
+    },
+    "candidate_structure": null,
+    "frames": [
+     {
+      "id": "f1",
+      "kind": "event",
+      "predicate": {
+       "text": "stops",
+       "spans": [
+        [
+         11,
+         16
+        ]
+       ],
+       "word_ids": [],
+       "lemma": "stop"
+      },
+      "roles": [
+       {
+        "role": "subject",
+        "phrase": {
+         "text": "The worker",
+         "spans": [
+          [
+           0,
+           10
+          ]
+         ],
+         "word_ids": []
+        },
+        "mention_type": "nominal",
+        "reference_status": "source_mention_only"
+       }
+      ],
+      "qualifier_ids": [
+       "q1"
+      ],
+      "subject_status": "explicit",
+      "is_independent_assertion": false
+     }
+    ],
+    "qualifiers": [
+     {
+      "id": "q1",
+      "kind": "unmodeled",
+      "cue": {
+       "text": "until the queue drains",
+       "spans": [
+        [
+         17,
+         39
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "unresolved"
+     }
+    ]
+   },
+   "syntax": [
+    {
+     "sentence_id": 1,
+     "text": "The worker stops until the queue drains.",
+     "words": [
+      {
+       "id": 1,
+       "text": "The",
+       "lemma": "the",
+       "upos": "DET",
+       "head": 2,
+       "deprel": "det",
+       "start_char": 0,
+       "end_char": 3
+      },
+      {
+       "id": 2,
+       "text": "worker",
+       "lemma": "worker",
+       "upos": "NOUN",
+       "head": 3,
+       "deprel": "nsubj",
+       "start_char": 4,
+       "end_char": 10
+      },
+      {
+       "id": 3,
+       "text": "stops",
+       "lemma": "stop",
+       "upos": "VERB",
+       "head": 0,
+       "deprel": "root",
+       "start_char": 11,
+       "end_char": 16
+      },
+      {
+       "id": 4,
+       "text": "until",
+       "lemma": "until",
+       "upos": "ADP",
+       "head": 6,
+       "deprel": "case",
+       "start_char": 17,
+       "end_char": 22
+      },
+      {
+       "id": 5,
+       "text": "the",
+       "lemma": "the",
+       "upos": "DET",
+       "head": 6,
+       "deprel": "det",
+       "start_char": 23,
+       "end_char": 26
+      },
+      {
+       "id": 6,
+       "text": "queue",
+       "lemma": "queue",
+       "upos": "NOUN",
+       "head": 7,
+       "deprel": "nsubj",
+       "start_char": 27,
+       "end_char": 32
+      },
+      {
+       "id": 7,
+       "text": "drains",
+       "lemma": "drain",
+       "upos": "VERB",
+       "head": 3,
+       "deprel": "ccomp",
+       "start_char": 33,
+       "end_char": 39
+      },
+      {
+       "id": 8,
+       "text": ".",
+       "lemma": ".",
+       "upos": "PUNCT",
+       "head": 3,
+       "deprel": "punct",
+       "start_char": 39,
+       "end_char": 40
+      }
+     ]
+    }
+   ],
+   "code_mentions": []
+  },
+  {
+   "id": "p-code-object",
+   "input": {
+    "id": "p-code-object",
+    "text": "The worker waits while you run git gc."
+   },
+   "target_span": [
+    0,
+    38
+   ],
+   "runtime_status": "ok",
+   "candidate": {
+    "status": "partial",
+    "reasons": [],
+    "evidence": {
+     "text": "The worker waits while you run git gc.",
+     "spans": [
+      [
+       0,
+       38
+      ]
+     ],
+     "word_ids": []
+    },
+    "candidate_structure": null,
+    "frames": [
+     {
+      "id": "f1",
+      "kind": "event",
+      "predicate": {
+       "text": "waits",
+       "spans": [
+        [
+         11,
+         16
+        ]
+       ],
+       "word_ids": [],
+       "lemma": "wait"
+      },
+      "roles": [
+       {
+        "role": "subject",
+        "phrase": {
+         "text": "The worker",
+         "spans": [
+          [
+           0,
+           10
+          ]
+         ],
+         "word_ids": []
+        },
+        "mention_type": "nominal",
+        "reference_status": "source_mention_only"
+       }
+      ],
+      "qualifier_ids": [
+       "q1"
+      ],
+      "subject_status": "explicit",
+      "is_independent_assertion": false
+     }
+    ],
+    "qualifiers": [
+     {
+      "id": "q1",
+      "kind": "unmodeled",
+      "cue": {
+       "text": "while you run git gc",
+       "spans": [
+        [
+         17,
+         37
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "unresolved"
+     }
+    ]
+   },
+   "syntax": [
+    {
+     "sentence_id": 1,
+     "text": "The worker waits while you run git gc.",
+     "words": [
+      {
+       "id": 1,
+       "text": "The",
+       "lemma": "the",
+       "upos": "DET",
+       "head": 2,
+       "deprel": "det",
+       "start_char": 0,
+       "end_char": 3
+      },
+      {
+       "id": 2,
+       "text": "worker",
+       "lemma": "worker",
+       "upos": "NOUN",
+       "head": 3,
+       "deprel": "nsubj",
+       "start_char": 4,
+       "end_char": 10
+      },
+      {
+       "id": 3,
+       "text": "waits",
+       "lemma": "wait",
+       "upos": "VERB",
+       "head": 0,
+       "deprel": "root",
+       "start_char": 11,
+       "end_char": 16
+      },
+      {
+       "id": 4,
+       "text": "while",
+       "lemma": "while",
+       "upos": "SCONJ",
+       "head": 6,
+       "deprel": "mark",
+       "start_char": 17,
+       "end_char": 22
+      },
+      {
+       "id": 5,
+       "text": "you",
+       "lemma": "you",
+       "upos": "PRON",
+       "head": 6,
+       "deprel": "nsubj",
+       "start_char": 23,
+       "end_char": 26
+      },
+      {
+       "id": 6,
+       "text": "run",
+       "lemma": "run",
+       "upos": "VERB",
+       "head": 3,
+       "deprel": "advcl",
+       "start_char": 27,
+       "end_char": 30
+      },
+      {
+       "id": 7,
+       "text": "git",
+       "lemma": "git",
+       "upos": "NOUN",
+       "head": 6,
+       "deprel": "obj",
+       "start_char": 31,
+       "end_char": 34
+      },
+      {
+       "id": 8,
+       "text": "gc",
+       "lemma": "gc",
+       "upos": "VERB",
+       "head": 6,
+       "deprel": "xcomp",
+       "start_char": 35,
+       "end_char": 37
+      },
+      {
+       "id": 9,
+       "text": ".",
+       "lemma": ".",
+       "upos": "PUNCT",
+       "head": 3,
+       "deprel": "punct",
+       "start_char": 37,
+       "end_char": 38
+      }
+     ]
+    }
+   ],
+   "code_mentions": [
+    {
+     "id": "c1",
+     "text": "git gc",
+     "span": [
+      31,
+      37
+     ],
+     "kind": "source_inline_code"
+    }
+   ]
+  },
+  {
+   "id": "p-code-grammar",
+   "input": {
+    "id": "p-code-grammar",
+    "text": "Use the --force flag."
+   },
+   "target_span": [
+    0,
+    21
+   ],
+   "runtime_status": "ok",
+   "candidate": {
+    "status": "partial",
+    "reasons": [],
+    "evidence": {
+     "text": "Use the --force flag.",
+     "spans": [
+      [
+       0,
+       21
+      ]
+     ],
+     "word_ids": []
+    },
+    "candidate_structure": null,
+    "frames": [
+     {
+      "id": "f1",
+      "kind": "event",
+      "predicate": {
+       "text": "Use",
+       "spans": [
+        [
+         0,
+         3
+        ]
+       ],
+       "word_ids": [],
+       "lemma": "use"
+      },
+      "roles": [],
+      "qualifier_ids": [
+       "q1"
+      ],
+      "subject_status": "explicit",
+      "is_independent_assertion": false
+     }
+    ],
+    "qualifiers": [
+     {
+      "id": "q1",
+      "kind": "unmodeled",
+      "cue": {
+       "text": "the --force flag",
+       "spans": [
+        [
+         4,
+         20
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "unresolved"
+     }
+    ]
+   },
+   "syntax": [
+    {
+     "sentence_id": 1,
+     "text": "Use the --force flag.",
+     "words": [
+      {
+       "id": 1,
+       "text": "Use",
+       "lemma": "use",
+       "upos": "VERB",
+       "head": 0,
+       "deprel": "root",
+       "start_char": 0,
+       "end_char": 3
+      },
+      {
+       "id": 2,
+       "text": "the",
+       "lemma": "the",
+       "upos": "DET",
+       "head": 5,
+       "deprel": "det",
+       "start_char": 4,
+       "end_char": 7
+      },
+      {
+       "id": 3,
+       "text": "--",
+       "lemma": "--",
+       "upos": "PUNCT",
+       "head": 4,
+       "deprel": "punct",
+       "start_char": 8,
+       "end_char": 10
+      },
+      {
+       "id": 4,
+       "text": "force",
+       "lemma": "force",
+       "upos": "VERB",
+       "head": 1,
+       "deprel": "conj",
+       "start_char": 10,
+       "end_char": 15
+      },
+      {
+       "id": 5,
+       "text": "flag",
+       "lemma": "flag",
+       "upos": "NOUN",
+       "head": 4,
+       "deprel": "obj",
+       "start_char": 16,
+       "end_char": 20
+      },
+      {
+       "id": 6,
+       "text": ".",
+       "lemma": ".",
+       "upos": "PUNCT",
+       "head": 1,
+       "deprel": "punct",
+       "start_char": 20,
+       "end_char": 21
+      }
+     ]
+    }
+   ],
+   "code_mentions": [
+    {
+     "id": "c1",
+     "text": "--force",
+     "span": [
+      8,
+      15
+     ],
+     "kind": "source_inline_code"
+    }
+   ]
+  },
+  {
+   "id": "p-even-if-passive",
+   "input": {
+    "id": "p-even-if-passive",
+    "text": "Exit quietly even if no files matched."
+   },
+   "target_span": [
+    0,
+    38
+   ],
+   "runtime_status": "ok",
+   "candidate": {
+    "status": "partial",
+    "reasons": [],
+    "evidence": {
+     "text": "Exit quietly even if no files matched.",
+     "spans": [
+      [
+       0,
+       38
+      ]
+     ],
+     "word_ids": []
+    },
+    "candidate_structure": null,
+    "frames": [
+     {
+      "id": "f1",
+      "kind": "event",
+      "predicate": {
+       "text": "Exit",
+       "spans": [
+        [
+         0,
+         4
+        ]
+       ],
+       "word_ids": [],
+       "lemma": "exit"
+      },
+      "roles": [],
+      "qualifier_ids": [
+       "q1"
+      ],
+      "subject_status": "explicit",
+      "is_independent_assertion": false
+     }
+    ],
+    "qualifiers": [
+     {
+      "id": "q1",
+      "kind": "unresolved_condition",
+      "cue": {
+       "text": "even if",
+       "spans": [
+        [
+         13,
+         20
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "unresolved"
+     }
+    ]
+   },
+   "syntax": [
+    {
+     "sentence_id": 1,
+     "text": "Exit quietly even if no files matched.",
+     "words": [
+      {
+       "id": 1,
+       "text": "Exit",
+       "lemma": "exit",
+       "upos": "VERB",
+       "head": 0,
+       "deprel": "root",
+       "start_char": 0,
+       "end_char": 4
+      },
+      {
+       "id": 2,
+       "text": "quietly",
+       "lemma": "quietly",
+       "upos": "ADV",
+       "head": 1,
+       "deprel": "advmod",
+       "start_char": 5,
+       "end_char": 12
+      },
+      {
+       "id": 3,
+       "text": "even",
+       "lemma": "even",
+       "upos": "ADV",
+       "head": 7,
+       "deprel": "advmod",
+       "start_char": 13,
+       "end_char": 17
+      },
+      {
+       "id": 4,
+       "text": "if",
+       "lemma": "if",
+       "upos": "SCONJ",
+       "head": 7,
+       "deprel": "mark",
+       "start_char": 18,
+       "end_char": 20
+      },
+      {
+       "id": 5,
+       "text": "no",
+       "lemma": "no",
+       "upos": "DET",
+       "head": 6,
+       "deprel": "det",
+       "start_char": 21,
+       "end_char": 23
+      },
+      {
+       "id": 6,
+       "text": "files",
+       "lemma": "file",
+       "upos": "NOUN",
+       "head": 7,
+       "deprel": "nsubj:pass",
+       "start_char": 24,
+       "end_char": 29
+      },
+      {
+       "id": 7,
+       "text": "matched",
+       "lemma": "match",
+       "upos": "VERB",
+       "head": 1,
+       "deprel": "advcl",
+       "start_char": 30,
+       "end_char": 37
+      },
+      {
+       "id": 8,
+       "text": ".",
+       "lemma": ".",
+       "upos": "PUNCT",
+       "head": 1,
+       "deprel": "punct",
+       "start_char": 37,
+       "end_char": 38
+      }
+     ]
+    }
+   ],
+   "code_mentions": []
+  },
+  {
+   "id": "p-even-if-empty",
+   "input": {
+    "id": "p-even-if-empty",
+    "text": "Exit quietly even if the queue is empty."
+   },
+   "target_span": [
+    0,
+    40
+   ],
+   "runtime_status": "ok",
+   "candidate": {
+    "status": "partial",
+    "reasons": [],
+    "evidence": {
+     "text": "Exit quietly even if the queue is empty.",
+     "spans": [
+      [
+       0,
+       40
+      ]
+     ],
+     "word_ids": []
+    },
+    "candidate_structure": null,
+    "frames": [
+     {
+      "id": "f1",
+      "kind": "event",
+      "predicate": {
+       "text": "Exit",
+       "spans": [
+        [
+         0,
+         4
+        ]
+       ],
+       "word_ids": [],
+       "lemma": "exit"
+      },
+      "roles": [],
+      "qualifier_ids": [
+       "q1"
+      ],
+      "subject_status": "explicit",
+      "is_independent_assertion": false
+     }
+    ],
+    "qualifiers": [
+     {
+      "id": "q1",
+      "kind": "unresolved_condition",
+      "cue": {
+       "text": "even if",
+       "spans": [
+        [
+         13,
+         20
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "unresolved"
+     }
+    ]
+   },
+   "syntax": [
+    {
+     "sentence_id": 1,
+     "text": "Exit quietly even if the queue is empty.",
+     "words": [
+      {
+       "id": 1,
+       "text": "Exit",
+       "lemma": "exit",
+       "upos": "VERB",
+       "head": 0,
+       "deprel": "root",
+       "start_char": 0,
+       "end_char": 4
+      },
+      {
+       "id": 2,
+       "text": "quietly",
+       "lemma": "quietly",
+       "upos": "ADV",
+       "head": 1,
+       "deprel": "advmod",
+       "start_char": 5,
+       "end_char": 12
+      },
+      {
+       "id": 3,
+       "text": "even",
+       "lemma": "even",
+       "upos": "ADV",
+       "head": 8,
+       "deprel": "advmod",
+       "start_char": 13,
+       "end_char": 17
+      },
+      {
+       "id": 4,
+       "text": "if",
+       "lemma": "if",
+       "upos": "SCONJ",
+       "head": 8,
+       "deprel": "mark",
+       "start_char": 18,
+       "end_char": 20
+      },
+      {
+       "id": 5,
+       "text": "the",
+       "lemma": "the",
+       "upos": "DET",
+       "head": 6,
+       "deprel": "det",
+       "start_char": 21,
+       "end_char": 24
+      },
+      {
+       "id": 6,
+       "text": "queue",
+       "lemma": "queue",
+       "upos": "NOUN",
+       "head": 8,
+       "deprel": "nsubj",
+       "start_char": 25,
+       "end_char": 30
+      },
+      {
+       "id": 7,
+       "text": "is",
+       "lemma": "be",
+       "upos": "AUX",
+       "head": 8,
+       "deprel": "cop",
+       "start_char": 31,
+       "end_char": 33
+      },
+      {
+       "id": 8,
+       "text": "empty",
+       "lemma": "empty",
+       "upos": "ADJ",
+       "head": 1,
+       "deprel": "advcl",
+       "start_char": 34,
+       "end_char": 39
+      },
+      {
+       "id": 9,
+       "text": ".",
+       "lemma": ".",
+       "upos": "PUNCT",
+       "head": 1,
+       "deprel": "punct",
+       "start_char": 39,
+       "end_char": 40
+      }
+     ]
+    }
+   ],
+   "code_mentions": []
+  },
+  {
+   "id": "p-but-not-if",
+   "input": {
+    "id": "p-but-not-if",
+    "text": "The daemon restarts the container, but not if you stopped it."
+   },
+   "target_span": [
+    0,
+    61
+   ],
+   "runtime_status": "ok",
+   "candidate": {
+    "status": "partial",
+    "reasons": [],
+    "evidence": {
+     "text": "The daemon restarts the container, but not if you stopped it.",
+     "spans": [
+      [
+       0,
+       61
+      ]
+     ],
+     "word_ids": []
+    },
+    "candidate_structure": null,
+    "frames": [
+     {
+      "id": "f1",
+      "kind": "event",
+      "predicate": {
+       "text": "restarts",
+       "spans": [
+        [
+         11,
+         19
+        ]
+       ],
+       "word_ids": [],
+       "lemma": "restart"
+      },
+      "roles": [
+       {
+        "role": "subject",
+        "phrase": {
+         "text": "The daemon",
+         "spans": [
+          [
+           0,
+           10
+          ]
+         ],
+         "word_ids": []
+        },
+        "mention_type": "nominal",
+        "reference_status": "source_mention_only"
+       }
+      ],
+      "qualifier_ids": [
+       "q1"
+      ],
+      "subject_status": "explicit",
+      "is_independent_assertion": false
+     }
+    ],
+    "qualifiers": [
+     {
+      "id": "q1",
+      "kind": "unmodeled",
+      "cue": {
+       "text": "but not if you stopped it",
+       "spans": [
+        [
+         35,
+         60
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "unresolved"
+     }
+    ]
+   },
+   "syntax": [
+    {
+     "sentence_id": 1,
+     "text": "The daemon restarts the container, but not if you stopped it.",
+     "words": [
+      {
+       "id": 1,
+       "text": "The",
+       "lemma": "the",
+       "upos": "DET",
+       "head": 2,
+       "deprel": "det",
+       "start_char": 0,
+       "end_char": 3
+      },
+      {
+       "id": 2,
+       "text": "daemon",
+       "lemma": "daemon",
+       "upos": "NOUN",
+       "head": 3,
+       "deprel": "nsubj",
+       "start_char": 4,
+       "end_char": 10
+      },
+      {
+       "id": 3,
+       "text": "restarts",
+       "lemma": "restart",
+       "upos": "VERB",
+       "head": 0,
+       "deprel": "root",
+       "start_char": 11,
+       "end_char": 19
+      },
+      {
+       "id": 4,
+       "text": "the",
+       "lemma": "the",
+       "upos": "DET",
+       "head": 5,
+       "deprel": "det",
+       "start_char": 20,
+       "end_char": 23
+      },
+      {
+       "id": 5,
+       "text": "container",
+       "lemma": "container",
+       "upos": "NOUN",
+       "head": 3,
+       "deprel": "obj",
+       "start_char": 24,
+       "end_char": 33
+      },
+      {
+       "id": 6,
+       "text": ",",
+       "lemma": ",",
+       "upos": "PUNCT",
+       "head": 11,
+       "deprel": "punct",
+       "start_char": 33,
+       "end_char": 34
+      },
+      {
+       "id": 7,
+       "text": "but",
+       "lemma": "but",
+       "upos": "CCONJ",
+       "head": 11,
+       "deprel": "cc",
+       "start_char": 35,
+       "end_char": 38
+      },
+      {
+       "id": 8,
+       "text": "not",
+       "lemma": "not",
+       "upos": "PART",
+       "head": 11,
+       "deprel": "advmod",
+       "start_char": 39,
+       "end_char": 42
+      },
+      {
+       "id": 9,
+       "text": "if",
+       "lemma": "if",
+       "upos": "SCONJ",
+       "head": 11,
+       "deprel": "mark",
+       "start_char": 43,
+       "end_char": 45
+      },
+      {
+       "id": 10,
+       "text": "you",
+       "lemma": "you",
+       "upos": "PRON",
+       "head": 11,
+       "deprel": "nsubj",
+       "start_char": 46,
+       "end_char": 49
+      },
+      {
+       "id": 11,
+       "text": "stopped",
+       "lemma": "stop",
+       "upos": "VERB",
+       "head": 3,
+       "deprel": "conj",
+       "start_char": 50,
+       "end_char": 57
+      },
+      {
+       "id": 12,
+       "text": "it",
+       "lemma": "it",
+       "upos": "PRON",
+       "head": 11,
+       "deprel": "obj",
+       "start_char": 58,
+       "end_char": 60
+      },
+      {
+       "id": 13,
+       "text": ".",
+       "lemma": ".",
+       "upos": "PUNCT",
+       "head": 3,
+       "deprel": "punct",
+       "start_char": 60,
+       "end_char": 61
+      }
+     ]
+    }
+   ],
+   "code_mentions": []
+  },
+  {
+   "id": "p-negated",
+   "input": {
+    "id": "p-negated",
+    "text": "The worker waits if the queue does not drain."
+   },
+   "target_span": [
+    0,
+    45
+   ],
+   "runtime_status": "ok",
+   "candidate": {
+    "status": "partial",
+    "reasons": [],
+    "evidence": {
+     "text": "The worker waits if the queue does not drain.",
+     "spans": [
+      [
+       0,
+       45
+      ]
+     ],
+     "word_ids": []
+    },
+    "candidate_structure": null,
+    "frames": [
+     {
+      "id": "f1",
+      "kind": "event",
+      "predicate": {
+       "text": "waits",
+       "spans": [
+        [
+         11,
+         16
+        ]
+       ],
+       "word_ids": [],
+       "lemma": "wait"
+      },
+      "roles": [
+       {
+        "role": "subject",
+        "phrase": {
+         "text": "The worker",
+         "spans": [
+          [
+           0,
+           10
+          ]
+         ],
+         "word_ids": []
+        },
+        "mention_type": "nominal",
+        "reference_status": "source_mention_only"
+       }
+      ],
+      "qualifier_ids": [
+       "q1"
+      ],
+      "subject_status": "explicit",
+      "is_independent_assertion": false
+     }
+    ],
+    "qualifiers": [
+     {
+      "id": "q1",
+      "kind": "unmodeled",
+      "cue": {
+       "text": "if the queue does not drain",
+       "spans": [
+        [
+         17,
+         44
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "unresolved"
+     }
+    ]
+   },
+   "syntax": [
+    {
+     "sentence_id": 1,
+     "text": "The worker waits if the queue does not drain.",
+     "words": [
+      {
+       "id": 1,
+       "text": "The",
+       "lemma": "the",
+       "upos": "DET",
+       "head": 2,
+       "deprel": "det",
+       "start_char": 0,
+       "end_char": 3
+      },
+      {
+       "id": 2,
+       "text": "worker",
+       "lemma": "worker",
+       "upos": "NOUN",
+       "head": 3,
+       "deprel": "nsubj",
+       "start_char": 4,
+       "end_char": 10
+      },
+      {
+       "id": 3,
+       "text": "waits",
+       "lemma": "wait",
+       "upos": "VERB",
+       "head": 0,
+       "deprel": "root",
+       "start_char": 11,
+       "end_char": 16
+      },
+      {
+       "id": 4,
+       "text": "if",
+       "lemma": "if",
+       "upos": "SCONJ",
+       "head": 9,
+       "deprel": "mark",
+       "start_char": 17,
+       "end_char": 19
+      },
+      {
+       "id": 5,
+       "text": "the",
+       "lemma": "the",
+       "upos": "DET",
+       "head": 6,
+       "deprel": "det",
+       "start_char": 20,
+       "end_char": 23
+      },
+      {
+       "id": 6,
+       "text": "queue",
+       "lemma": "queue",
+       "upos": "NOUN",
+       "head": 9,
+       "deprel": "nsubj",
+       "start_char": 24,
+       "end_char": 29
+      },
+      {
+       "id": 7,
+       "text": "does",
+       "lemma": "do",
+       "upos": "AUX",
+       "head": 9,
+       "deprel": "aux",
+       "start_char": 30,
+       "end_char": 34
+      },
+      {
+       "id": 8,
+       "text": "not",
+       "lemma": "not",
+       "upos": "PART",
+       "head": 9,
+       "deprel": "advmod",
+       "start_char": 35,
+       "end_char": 38
+      },
+      {
+       "id": 9,
+       "text": "drain",
+       "lemma": "drain",
+       "upos": "VERB",
+       "head": 3,
+       "deprel": "advcl",
+       "start_char": 39,
+       "end_char": 44
+      },
+      {
+       "id": 10,
+       "text": ".",
+       "lemma": ".",
+       "upos": "PUNCT",
+       "head": 3,
+       "deprel": "punct",
+       "start_char": 44,
+       "end_char": 45
+      }
+     ]
+    }
+   ],
+   "code_mentions": []
+  },
+  {
+   "id": "p-nested",
+   "input": {
+    "id": "p-nested",
+    "text": "Docker provides policies to control whether containers start when they exit."
+   },
+   "target_span": [
+    0,
+    76
+   ],
+   "runtime_status": "ok",
+   "candidate": {
+    "status": "partial",
+    "reasons": [],
+    "evidence": {
+     "text": "Docker provides policies to control whether containers start when they exit.",
+     "spans": [
+      [
+       0,
+       76
+      ]
+     ],
+     "word_ids": []
+    },
+    "candidate_structure": null,
+    "frames": [
+     {
+      "id": "f1",
+      "kind": "event",
+      "predicate": {
+       "text": "provides",
+       "spans": [
+        [
+         7,
+         15
+        ]
+       ],
+       "word_ids": [],
+       "lemma": "provide"
+      },
+      "roles": [
+       {
+        "role": "subject",
+        "phrase": {
+         "text": "Docker",
+         "spans": [
+          [
+           0,
+           6
+          ]
+         ],
+         "word_ids": []
+        },
+        "mention_type": "nominal",
+        "reference_status": "source_mention_only"
+       }
+      ],
+      "qualifier_ids": [
+       "q1"
+      ],
+      "subject_status": "explicit",
+      "is_independent_assertion": false
+     }
+    ],
+    "qualifiers": [
+     {
+      "id": "q1",
+      "kind": "unmodeled",
+      "cue": {
+       "text": "to control whether containers start when they exit",
+       "spans": [
+        [
+         25,
+         75
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "unresolved"
+     }
+    ]
+   },
+   "syntax": [
+    {
+     "sentence_id": 1,
+     "text": "Docker provides policies to control whether containers start when they exit.",
+     "words": [
+      {
+       "id": 1,
+       "text": "Docker",
+       "lemma": "Docker",
+       "upos": "PROPN",
+       "head": 2,
+       "deprel": "nsubj",
+       "start_char": 0,
+       "end_char": 6
+      },
+      {
+       "id": 2,
+       "text": "provides",
+       "lemma": "provide",
+       "upos": "VERB",
+       "head": 0,
+       "deprel": "root",
+       "start_char": 7,
+       "end_char": 15
+      },
+      {
+       "id": 3,
+       "text": "policies",
+       "lemma": "policy",
+       "upos": "NOUN",
+       "head": 2,
+       "deprel": "obj",
+       "start_char": 16,
+       "end_char": 24
+      },
+      {
+       "id": 4,
+       "text": "to",
+       "lemma": "to",
+       "upos": "PART",
+       "head": 5,
+       "deprel": "mark",
+       "start_char": 25,
+       "end_char": 27
+      },
+      {
+       "id": 5,
+       "text": "control",
+       "lemma": "control",
+       "upos": "VERB",
+       "head": 2,
+       "deprel": "advcl",
+       "start_char": 28,
+       "end_char": 35
+      },
+      {
+       "id": 6,
+       "text": "whether",
+       "lemma": "whether",
+       "upos": "SCONJ",
+       "head": 8,
+       "deprel": "mark",
+       "start_char": 36,
+       "end_char": 43
+      },
+      {
+       "id": 7,
+       "text": "containers",
+       "lemma": "container",
+       "upos": "NOUN",
+       "head": 8,
+       "deprel": "nsubj",
+       "start_char": 44,
+       "end_char": 54
+      },
+      {
+       "id": 8,
+       "text": "start",
+       "lemma": "start",
+       "upos": "VERB",
+       "head": 5,
+       "deprel": "ccomp",
+       "start_char": 55,
+       "end_char": 60
+      },
+      {
+       "id": 9,
+       "text": "when",
+       "lemma": "when",
+       "upos": "ADV",
+       "head": 11,
+       "deprel": "advmod",
+       "start_char": 61,
+       "end_char": 65
+      },
+      {
+       "id": 10,
+       "text": "they",
+       "lemma": "they",
+       "upos": "PRON",
+       "head": 11,
+       "deprel": "nsubj",
+       "start_char": 66,
+       "end_char": 70
+      },
+      {
+       "id": 11,
+       "text": "exit",
+       "lemma": "exit",
+       "upos": "VERB",
+       "head": 8,
+       "deprel": "advcl",
+       "start_char": 71,
+       "end_char": 75
+      },
+      {
+       "id": 12,
+       "text": ".",
+       "lemma": ".",
+       "upos": "PUNCT",
+       "head": 2,
+       "deprel": "punct",
+       "start_char": 75,
+       "end_char": 76
+      }
+     ]
+    }
+   ],
+   "code_mentions": []
+  },
+  {
+   "id": "p-phrase",
+   "input": {
+    "id": "p-phrase",
+    "text": "The worker starts with the flag."
+   },
+   "target_span": [
+    0,
+    32
+   ],
+   "runtime_status": "ok",
+   "candidate": {
+    "status": "partial",
+    "reasons": [],
+    "evidence": {
+     "text": "The worker starts with the flag.",
+     "spans": [
+      [
+       0,
+       32
+      ]
+     ],
+     "word_ids": []
+    },
+    "candidate_structure": null,
+    "frames": [
+     {
+      "id": "f1",
+      "kind": "event",
+      "predicate": {
+       "text": "starts",
+       "spans": [
+        [
+         11,
+         17
+        ]
+       ],
+       "word_ids": [],
+       "lemma": "start"
+      },
+      "roles": [
+       {
+        "role": "subject",
+        "phrase": {
+         "text": "The worker",
+         "spans": [
+          [
+           0,
+           10
+          ]
+         ],
+         "word_ids": []
+        },
+        "mention_type": "nominal",
+        "reference_status": "source_mention_only"
+       }
+      ],
+      "qualifier_ids": [
+       "q1"
+      ],
+      "subject_status": "explicit",
+      "is_independent_assertion": false
+     }
+    ],
+    "qualifiers": [
+     {
+      "id": "q1",
+      "kind": "unmodeled",
+      "cue": {
+       "text": "with the flag",
+       "spans": [
+        [
+         18,
+         31
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "unresolved"
+     }
+    ]
+   },
+   "syntax": [
+    {
+     "sentence_id": 1,
+     "text": "The worker starts with the flag.",
+     "words": [
+      {
+       "id": 1,
+       "text": "The",
+       "lemma": "the",
+       "upos": "DET",
+       "head": 2,
+       "deprel": "det",
+       "start_char": 0,
+       "end_char": 3
+      },
+      {
+       "id": 2,
+       "text": "worker",
+       "lemma": "worker",
+       "upos": "NOUN",
+       "head": 3,
+       "deprel": "nsubj",
+       "start_char": 4,
+       "end_char": 10
+      },
+      {
+       "id": 3,
+       "text": "starts",
+       "lemma": "start",
+       "upos": "VERB",
+       "head": 0,
+       "deprel": "root",
+       "start_char": 11,
+       "end_char": 17
+      },
+      {
+       "id": 4,
+       "text": "with",
+       "lemma": "with",
+       "upos": "ADP",
+       "head": 6,
+       "deprel": "case",
+       "start_char": 18,
+       "end_char": 22
+      },
+      {
+       "id": 5,
+       "text": "the",
+       "lemma": "the",
+       "upos": "DET",
+       "head": 6,
+       "deprel": "det",
+       "start_char": 23,
+       "end_char": 26
+      },
+      {
+       "id": 6,
+       "text": "flag",
+       "lemma": "flag",
+       "upos": "NOUN",
+       "head": 3,
+       "deprel": "obl",
+       "start_char": 27,
+       "end_char": 31
+      },
+      {
+       "id": 7,
+       "text": ".",
+       "lemma": ".",
+       "upos": "PUNCT",
+       "head": 3,
+       "deprel": "punct",
+       "start_char": 31,
+       "end_char": 32
+      }
+     ]
+    }
+   ],
+   "code_mentions": []
+  },
+  {
+   "id": "p-two-heads",
+   "input": {
+    "id": "p-two-heads",
+    "text": "The worker stops, exits, restarts."
+   },
+   "target_span": [
+    0,
+    34
+   ],
+   "runtime_status": "ok",
+   "candidate": {
+    "status": "partial",
+    "reasons": [],
+    "evidence": {
+     "text": "The worker stops, exits, restarts.",
+     "spans": [
+      [
+       0,
+       34
+      ]
+     ],
+     "word_ids": []
+    },
+    "candidate_structure": null,
+    "frames": [
+     {
+      "id": "f1",
+      "kind": "event",
+      "predicate": {
+       "text": "stops",
+       "spans": [
+        [
+         11,
+         16
+        ]
+       ],
+       "word_ids": [],
+       "lemma": "stop"
+      },
+      "roles": [
+       {
+        "role": "subject",
+        "phrase": {
+         "text": "The worker",
+         "spans": [
+          [
+           0,
+           10
+          ]
+         ],
+         "word_ids": []
+        },
+        "mention_type": "nominal",
+        "reference_status": "source_mention_only"
+       }
+      ],
+      "qualifier_ids": [
+       "q1"
+      ],
+      "subject_status": "explicit",
+      "is_independent_assertion": false
+     }
+    ],
+    "qualifiers": [
+     {
+      "id": "q1",
+      "kind": "unmodeled",
+      "cue": {
+       "text": "exits, restarts",
+       "spans": [
+        [
+         18,
+         33
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "unresolved"
+     }
+    ]
+   },
+   "syntax": [
+    {
+     "sentence_id": 1,
+     "text": "The worker stops, exits, restarts.",
+     "words": [
+      {
+       "id": 1,
+       "text": "The",
+       "lemma": "the",
+       "upos": "DET",
+       "head": 2,
+       "deprel": "det",
+       "start_char": 0,
+       "end_char": 3
+      },
+      {
+       "id": 2,
+       "text": "worker",
+       "lemma": "worker",
+       "upos": "NOUN",
+       "head": 3,
+       "deprel": "nsubj",
+       "start_char": 4,
+       "end_char": 10
+      },
+      {
+       "id": 3,
+       "text": "stops",
+       "lemma": "stop",
+       "upos": "VERB",
+       "head": 0,
+       "deprel": "root",
+       "start_char": 11,
+       "end_char": 16
+      },
+      {
+       "id": 4,
+       "text": ",",
+       "lemma": ",",
+       "upos": "PUNCT",
+       "head": 5,
+       "deprel": "punct",
+       "start_char": 16,
+       "end_char": 17
+      },
+      {
+       "id": 5,
+       "text": "exits",
+       "lemma": "exit",
+       "upos": "VERB",
+       "head": 3,
+       "deprel": "conj",
+       "start_char": 18,
+       "end_char": 23
+      },
+      {
+       "id": 6,
+       "text": ",",
+       "lemma": ",",
+       "upos": "PUNCT",
+       "head": 7,
+       "deprel": "punct",
+       "start_char": 23,
+       "end_char": 24
+      },
+      {
+       "id": 7,
+       "text": "restarts",
+       "lemma": "restart",
+       "upos": "VERB",
+       "head": 3,
+       "deprel": "conj",
+       "start_char": 25,
+       "end_char": 33
+      },
+      {
+       "id": 8,
+       "text": ".",
+       "lemma": ".",
+       "upos": "PUNCT",
+       "head": 3,
+       "deprel": "punct",
+       "start_char": 33,
+       "end_char": 34
+      }
+     ]
+    }
+   ],
+   "code_mentions": []
+  },
+  {
+   "id": "p-broken",
+   "input": {
+    "id": "p-broken",
+    "text": "The worker stops until the queue soon old drains."
+   },
+   "target_span": [
+    0,
+    49
+   ],
+   "runtime_status": "ok",
+   "candidate": {
+    "status": "partial",
+    "reasons": [],
+    "evidence": {
+     "text": "The worker stops until the queue soon old drains.",
+     "spans": [
+      [
+       0,
+       49
+      ]
+     ],
+     "word_ids": []
+    },
+    "candidate_structure": null,
+    "frames": [
+     {
+      "id": "f1",
+      "kind": "event",
+      "predicate": {
+       "text": "stops",
+       "spans": [
+        [
+         11,
+         16
+        ]
+       ],
+       "word_ids": [],
+       "lemma": "stop"
+      },
+      "roles": [
+       {
+        "role": "subject",
+        "phrase": {
+         "text": "The worker",
+         "spans": [
+          [
+           0,
+           10
+          ]
+         ],
+         "word_ids": []
+        },
+        "mention_type": "nominal",
+        "reference_status": "source_mention_only"
+       }
+      ],
+      "qualifier_ids": [
+       "q1"
+      ],
+      "subject_status": "explicit",
+      "is_independent_assertion": false
+     }
+    ],
+    "qualifiers": [
+     {
+      "id": "q1",
+      "kind": "unmodeled",
+      "cue": {
+       "text": "until the queue soon old drains",
+       "spans": [
+        [
+         17,
+         48
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "unresolved"
+     }
+    ]
+   },
+   "syntax": [
+    {
+     "sentence_id": 1,
+     "text": "The worker stops until the queue soon old drains.",
+     "words": [
+      {
+       "id": 1,
+       "text": "The",
+       "lemma": "the",
+       "upos": "DET",
+       "head": 2,
+       "deprel": "det",
+       "start_char": 0,
+       "end_char": 3
+      },
+      {
+       "id": 2,
+       "text": "worker",
+       "lemma": "worker",
+       "upos": "NOUN",
+       "head": 3,
+       "deprel": "nsubj",
+       "start_char": 4,
+       "end_char": 10
+      },
+      {
+       "id": 3,
+       "text": "stops",
+       "lemma": "stop",
+       "upos": "VERB",
+       "head": 0,
+       "deprel": "root",
+       "start_char": 11,
+       "end_char": 16
+      },
+      {
+       "id": 4,
+       "text": "until",
+       "lemma": "until",
+       "upos": "SCONJ",
+       "head": 9,
+       "deprel": "mark",
+       "start_char": 17,
+       "end_char": 22
+      },
+      {
+       "id": 5,
+       "text": "the",
+       "lemma": "the",
+       "upos": "DET",
+       "head": 6,
+       "deprel": "det",
+       "start_char": 23,
+       "end_char": 26
+      },
+      {
+       "id": 6,
+       "text": "queue",
+       "lemma": "queue",
+       "upos": "NOUN",
+       "head": 9,
+       "deprel": "nsubj",
+       "start_char": 27,
+       "end_char": 32
+      },
+      {
+       "id": 7,
+       "text": "soon",
+       "lemma": "soon",
+       "upos": "ADV",
+       "head": 9,
+       "deprel": "advmod",
+       "start_char": 33,
+       "end_char": 37
+      },
+      {
+       "id": 8,
+       "text": "old",
+       "lemma": "old",
+       "upos": "ADJ",
+       "head": 6,
+       "deprel": "amod",
+       "start_char": 38,
+       "end_char": 41
+      },
+      {
+       "id": 9,
+       "text": "drains",
+       "lemma": "drain",
+       "upos": "VERB",
+       "head": 3,
+       "deprel": "advcl",
+       "start_char": 42,
+       "end_char": 48
+      },
+      {
+       "id": 10,
+       "text": ".",
+       "lemma": ".",
+       "upos": "PUNCT",
+       "head": 3,
+       "deprel": "punct",
+       "start_char": 48,
+       "end_char": 49
+      }
+     ]
+    }
+   ],
+   "code_mentions": []
+  },
+  {
+   "id": "p-particle",
+   "input": {
+    "id": "p-particle",
+    "text": "The daemon waits when the worker shuts down."
+   },
+   "target_span": [
+    0,
+    44
+   ],
+   "runtime_status": "ok",
+   "candidate": {
+    "status": "partial",
+    "reasons": [],
+    "evidence": {
+     "text": "The daemon waits when the worker shuts down.",
+     "spans": [
+      [
+       0,
+       44
+      ]
+     ],
+     "word_ids": []
+    },
+    "candidate_structure": null,
+    "frames": [
+     {
+      "id": "f1",
+      "kind": "event",
+      "predicate": {
+       "text": "waits",
+       "spans": [
+        [
+         11,
+         16
+        ]
+       ],
+       "word_ids": [],
+       "lemma": "wait"
+      },
+      "roles": [
+       {
+        "role": "subject",
+        "phrase": {
+         "text": "The daemon",
+         "spans": [
+          [
+           0,
+           10
+          ]
+         ],
+         "word_ids": []
+        },
+        "mention_type": "nominal",
+        "reference_status": "source_mention_only"
+       }
+      ],
+      "qualifier_ids": [
+       "q1"
+      ],
+      "subject_status": "explicit",
+      "is_independent_assertion": false
+     }
+    ],
+    "qualifiers": [
+     {
+      "id": "q1",
+      "kind": "unmodeled",
+      "cue": {
+       "text": "when the worker shuts down",
+       "spans": [
+        [
+         17,
+         43
+        ]
+       ],
+       "word_ids": []
+      },
+      "target": "f1",
+      "interpretation_status": "unresolved"
+     }
+    ]
+   },
+   "syntax": [
+    {
+     "sentence_id": 1,
+     "text": "The daemon waits when the worker shuts down.",
+     "words": [
+      {
+       "id": 1,
+       "text": "The",
+       "lemma": "the",
+       "upos": "DET",
+       "head": 2,
+       "deprel": "det",
+       "start_char": 0,
+       "end_char": 3
+      },
+      {
+       "id": 2,
+       "text": "daemon",
+       "lemma": "daemon",
+       "upos": "NOUN",
+       "head": 3,
+       "deprel": "nsubj",
+       "start_char": 4,
+       "end_char": 10
+      },
+      {
+       "id": 3,
+       "text": "waits",
+       "lemma": "wait",
+       "upos": "VERB",
+       "head": 0,
+       "deprel": "root",
+       "start_char": 11,
+       "end_char": 16
+      },
+      {
+       "id": 4,
+       "text": "when",
+       "lemma": "when",
+       "upos": "ADV",
+       "head": 7,
+       "deprel": "advmod",
+       "start_char": 17,
+       "end_char": 21
+      },
+      {
+       "id": 5,
+       "text": "the",
+       "lemma": "the",
+       "upos": "DET",
+       "head": 6,
+       "deprel": "det",
+       "start_char": 22,
+       "end_char": 25
+      },
+      {
+       "id": 6,
+       "text": "worker",
+       "lemma": "worker",
+       "upos": "NOUN",
+       "head": 7,
+       "deprel": "nsubj",
+       "start_char": 26,
+       "end_char": 32
+      },
+      {
+       "id": 7,
+       "text": "shuts",
+       "lemma": "shut",
+       "upos": "VERB",
+       "head": 3,
+       "deprel": "advcl",
+       "start_char": 33,
+       "end_char": 38
+      },
+      {
+       "id": 8,
+       "text": "down",
+       "lemma": "down",
+       "upos": "ADP",
+       "head": 7,
+       "deprel": "compound:prt",
+       "start_char": 39,
+       "end_char": 43
+      },
+      {
+       "id": 9,
+       "text": ".",
+       "lemma": ".",
+       "upos": "PUNCT",
+       "head": 3,
+       "deprel": "punct",
+       "start_char": 43,
+       "end_char": 44
+      }
+     ]
+    }
+   ],
+   "code_mentions": []
+  },
+  {
+   "id": "p-sentence-read",
+   "input": {
+    "id": "p-sentence-read",
+    "text": "Restart the worker."
+   },
+   "target_span": [
+    0,
+    19
+   ],
+   "runtime_status": "ok",
+   "candidate": {
+    "status": "unsupported",
+    "reasons": [],
+    "evidence": {
+     "text": "Restart the worker.",
+     "spans": [
+      [
+       0,
+       19
+      ]
+     ],
+     "word_ids": []
+    },
+    "candidate_structure": null,
+    "frames": [],
+    "qualifiers": []
+   },
+   "syntax": [
+    {
+     "sentence_id": 1,
+     "text": "Restart the worker.",
+     "words": [
+      {
+       "id": 1,
+       "text": "Restart",
+       "lemma": "restart",
+       "upos": "VERB",
+       "head": 0,
+       "deprel": "root",
+       "start_char": 0,
+       "end_char": 7
+      },
+      {
+       "id": 2,
+       "text": "the",
+       "lemma": "the",
+       "upos": "DET",
+       "head": 3,
+       "deprel": "det",
+       "start_char": 8,
+       "end_char": 11
+      },
+      {
+       "id": 3,
+       "text": "worker",
+       "lemma": "worker",
+       "upos": "NOUN",
+       "head": 1,
+       "deprel": "obj",
+       "start_char": 12,
+       "end_char": 18
+      },
+      {
+       "id": 4,
+       "text": ".",
+       "lemma": ".",
+       "upos": "PUNCT",
+       "head": 1,
+       "deprel": "punct",
+       "start_char": 18,
+       "end_char": 19
+      }
+     ]
+    }
+   ],
+   "code_mentions": []
+  },
+  {
+   "id": "p-sentence-pronoun",
+   "input": {
+    "id": "p-sentence-pronoun",
+    "text": "The index is what you use."
+   },
+   "target_span": [
+    0,
+    26
+   ],
+   "runtime_status": "ok",
+   "candidate": {
+    "status": "unsupported",
+    "reasons": [],
+    "evidence": {
+     "text": "The index is what you use.",
+     "spans": [
+      [
+       0,
+       26
+      ]
+     ],
+     "word_ids": []
+    },
+    "candidate_structure": null,
+    "frames": [],
+    "qualifiers": []
+   },
+   "syntax": [
+    {
+     "sentence_id": 1,
+     "text": "The index is what you use.",
+     "words": [
+      {
+       "id": 1,
+       "text": "The",
+       "lemma": "the",
+       "upos": "DET",
+       "head": 2,
+       "deprel": "det",
+       "start_char": 0,
+       "end_char": 3
+      },
+      {
+       "id": 2,
+       "text": "index",
+       "lemma": "index",
+       "upos": "NOUN",
+       "head": 4,
+       "deprel": "nsubj",
+       "start_char": 4,
+       "end_char": 9
+      },
+      {
+       "id": 3,
+       "text": "is",
+       "lemma": "be",
+       "upos": "AUX",
+       "head": 4,
+       "deprel": "cop",
+       "start_char": 10,
+       "end_char": 12
+      },
+      {
+       "id": 4,
+       "text": "what",
+       "lemma": "what",
+       "upos": "PRON",
+       "head": 0,
+       "deprel": "root",
+       "start_char": 13,
+       "end_char": 17
+      },
+      {
+       "id": 5,
+       "text": "you",
+       "lemma": "you",
+       "upos": "PRON",
+       "head": 6,
+       "deprel": "nsubj",
+       "start_char": 18,
+       "end_char": 21
+      },
+      {
+       "id": 6,
+       "text": "use",
+       "lemma": "use",
+       "upos": "VERB",
+       "head": 4,
+       "deprel": "acl:relcl",
+       "start_char": 22,
+       "end_char": 25
+      },
+      {
+       "id": 7,
+       "text": ".",
+       "lemma": ".",
+       "upos": "PUNCT",
+       "head": 4,
+       "deprel": "punct",
+       "start_char": 25,
+       "end_char": 26
+      }
+     ]
+    }
+   ],
+   "code_mentions": []
+  }
+ ]
+}

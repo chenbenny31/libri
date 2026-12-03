@@ -1,0 +1,10 @@
+{
+  "note": "Example query set for tests and for trying the command. Not the annotated retrieval reference: that set and its relevant statements are the benchmark's to define.",
+  "queries": [
+    { "id": "kw-policy", "keyword": "policy" },
+    { "id": "kw-patch-releases", "keyword": "patch releases" },
+    { "id": "kw-not", "keyword": "not" },
+    { "id": "kw-kubernetes", "keyword": "kubernetes" },
+    { "id": "pred-start", "predicate": "start" }
+  ]
+}
