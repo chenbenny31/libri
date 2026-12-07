@@ -4,16 +4,24 @@
 #
 #   LIBRI=path/to/libri  DOCS_A=bundle.json  DOCS_B=bundle.json  ./demo.sh
 #
-# DOCS_A and DOCS_B are bundles written by the Part B extractor. The defaults are the two
-# runs kept beside the repository: 60 sentences from Git, Docker and Linux documentation,
-# and 105 from Kubernetes documentation, PEP 8 and The Elements of Style.
+# DOCS_A and DOCS_B must name bundles written by the Python extractor.
+# Relative paths are resolved from the directory where this script is invoked.
 set -u
-here=$(cd "$(dirname "$0")" && pwd)
+here=$(cd "$(dirname "$0")" && pwd) || exit 1
 : "${LIBRI:=$here/../_build/default/bin/main.exe}"
-: "${DOCS_A:=$here/../../handoff-2026-12-03/dev/bundle.json}"
-: "${DOCS_B:=$here/../../e2e-run/bundle.stanza.json}"
-work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
-cd "$work"; cp "$DOCS_A" docs-a.json; cp "$DOCS_B" docs-b.json; cp "$here/queries.json" .
+fail() { printf 'demo: %s\n' "$*" >&2; exit 2; }
+[ -n "${DOCS_A:-}" ] || fail 'Set DOCS_A to the first extractor bundle.'
+[ -n "${DOCS_B:-}" ] || fail 'Set DOCS_B to the second extractor bundle.'
+case "$LIBRI" in /*) ;; *) LIBRI="$PWD/$LIBRI" ;; esac
+case "$DOCS_A" in /*) ;; *) DOCS_A="$PWD/$DOCS_A" ;; esac
+case "$DOCS_B" in /*) ;; *) DOCS_B="$PWD/$DOCS_B" ;; esac
+[ -f "$LIBRI" ] && [ -x "$LIBRI" ] || fail "Executable not found or not executable: $LIBRI"
+[ -f "$DOCS_A" ] && [ -r "$DOCS_A" ] || fail "Bundle not found or not readable: $DOCS_A"
+[ -f "$DOCS_B" ] && [ -r "$DOCS_B" ] || fail "Bundle not found or not readable: $DOCS_B"
+work=$(mktemp -d) || exit 1
+trap 'rm -rf "$work"' EXIT
+cd "$work" || exit 1
+cp "$DOCS_A" docs-a.json && cp "$DOCS_B" docs-b.json && cp "$here/queries.json" . || exit 1
 libri() { "$LIBRI" "$@"; }
 say() { printf '\n\n### %s\n' "$*"; }
 run() { printf '\n$ %s\n' "$*"; eval "$*"; }

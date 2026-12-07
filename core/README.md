@@ -52,9 +52,9 @@ in the extractor's `fixtures/replay.sha256.json`.
 
 ## Demo
 
-`demo/demo.sh` runs the core on 165 sentences of real documentation and prints every
-command it runs; `demo/transcript.txt` is its output from 2026-12-03. It shows the two
-things the core is for.
+`demo/demo.sh` runs the core on two extractor bundles and prints every command it
+runs. `demo/transcript.txt` records a run on 165 sentences of real documentation
+from 2026-12-03. It shows the two things the core is for.
 
 **Persistence.** The extractor's output is imported once and saved. After that a new
 process reads the store with no Python, no parser and no model. On the 60 Git, Docker
@@ -87,9 +87,20 @@ The 19 queries of `demo/queries.json` on the 165 records: median latency 0.008 m
 slowest query 0.032 ms. The collection is small; "Rough scale check" below has larger
 numbers.
 
-The two bundles are not in the repository. The script reads them from
-`../handoff-2026-12-03/dev/bundle.json` and `../e2e-run/bundle.stanza.json`, or from
-`DOCS_A` and `DOCS_B`.
+The two bundles used in that transcript are not in the repository: 60 sentences
+from Git, Docker and Linux documentation, and 105 from Kubernetes documentation,
+PEP 8 and The Elements of Style. Provide both bundle paths explicitly:
+
+```sh
+DOCS_A="/path/to/first-bundle.json" \
+DOCS_B="/path/to/second-bundle.json" \
+./demo/demo.sh
+```
+
+Paths may be absolute or relative to the directory where the script is invoked;
+quote paths containing spaces. `LIBRI` optionally selects another executable path;
+the default is `core/_build/default/bin/main.exe`. The script checks these paths
+before starting. Different bundles will produce different counts and query results.
 
 ## What a query returns
 
@@ -348,11 +359,11 @@ Reading order for the design: `model.ml`, `record.mli`, `query.mli`,
 ## Fixtures
 
 `test/fixtures/b-v0.11/examples.candidates.plain.json` is a byte-for-byte
-copy of `nlp/examples/candidates.plain.json` from branch
-`codex/part-b-nlp-v0.11` at commit `aa9cccd`. It holds four real extractor
+copy of `nlp/examples/candidates.plain.json` at commit `aa9cccd`.
+It holds four real extractor
 records. Do not edit it.
 
-`test/fixtures/b-v0.13/` holds byte-for-byte copies from the same branch at
+`test/fixtures/b-v0.13/` holds byte-for-byte copies at
 commit `ca86b28`: `nlp/examples/nominal_pep8.json` (a state with a noun
 phrase as its predicate, under a modal) and the six bundles of
 `nlp/examples/failures/`. Some of those failures are injected on purpose by

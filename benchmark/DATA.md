@@ -1,10 +1,10 @@
 # Benchmark data
 
-Status: the 120 target sentences are final (`selection/dev.jsonl`, `selection/heldout.jsonl`); only the 14 pilot sentences are annotated so far.
+Status: the 120 target sentences are final (`selection/dev.jsonl`, `selection/heldout.jsonl`); references are available for all 120 targets: 14 pilot annotations and 106 LLM-assisted annotations. The latter have accepted review status; independent human verification is not established by the archived records.
 
 ## Size and split (decided 2026-12-02)
 
-**120 target sentences: 60 dev + 60 held-out**, as in the proposal. The 14 pilot sentences count toward dev. 20-30 of the 120, from both splits, are annotated independently by two people for agreement. Held-out may grow to 80 only if decided before rules are frozen.
+**120 target sentences: 60 dev + 60 held-out**, as in the proposal. The 14 pilot sentences count toward dev. The plan calls for 20-30 of the 120, from both splits, to be annotated independently by two people for agreement. Independent paired annotations and agreement results are not archived in this repository. Held-out may grow to 80 only if decided before rules are frozen.
 
 The split is **by document and mixed by domain**: each split has Git, Docker and Linux documents, so a dev/held-out difference is not also a domain difference. `splits.json` assigns every document to one split.
 
@@ -19,7 +19,7 @@ The split is **by document and mixed by domain**: each split has Git, Docker and
 
 | Directory | What | Provenance |
 | --- | --- | --- |
-| `sources/b-dev-docs/` | the four Part B documents | byte-identical copies from branch `codex/part-b-nlp-v0.11` (commit ca86b28) |
+| `sources/b-dev-docs/` | the four Part B documents | byte-identical copies from commit `ca86b28` |
 | `sources/gitdocker-2026-12-02/` | git-stash, git-commit, Docker volumes, logging/configure | `raw.githubusercontent.com`: git tag v2.56.0; docker/docs commit 7e404ea6b4b6 |
 | `sources/linux-man7-2026-12-02/html/` | 8 man pages | man7.org, one HTML page per request |
 

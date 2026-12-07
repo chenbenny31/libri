@@ -112,4 +112,4 @@ The pip example comes from [Python's installation guide at 2dc476bc](https://git
 
 The PEP 8 example preserves one exact sentence from the [Comments section](https://peps.python.org/pep-0008/#comments), verified on 2026-12-01; it is an attributed excerpt, not a full page or Git revision snapshot. Selected parses retain original model/run identities and hash-based derivations; subset export does not claim a fresh parser run.
 
-Implementation and development checks used AI assistance. Development judgments remain distinct from independent human annotations.
+Development judgments remain distinct from independent human annotations; see [their provenance and limitations](development/README.md).

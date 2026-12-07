@@ -1,5 +1,5 @@
 {
-  "_note": "Git and Docker sources for prepare_markup.py. b-dev-docs are byte-identical copies of Part B's saved sources (branch codex/part-b-nlp-v0.11, commit ca86b28).",
+  "_note": "Git and Docker sources for prepare_markup.py. b-dev-docs are byte-identical copies of Part B's saved sources (commit ca86b28).",
   "documents": [
     {
       "id": "git-add-manual",
